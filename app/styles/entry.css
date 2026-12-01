@@ -278,7 +278,7 @@
 }
 
 /* Morning: LocaPerson barista (layered artwork + SVG overlays) */
-.loki.is-person { width:clamp(50px,7.6vh,68px); translate:0 -96%; }
+.loki.is-person { width:clamp(50px,7.6vh,68px); translate:0 -100%; }
 .loki.is-person .loki-bubble { left:auto; right:calc(100% + 6px); bottom:auto; top:2%; transform-origin:100% 50%; }
 .loki.is-person .loki-bubble span:not(.is-on) { display:none; }
 .loki.is-person .loki-bubble::after { left:auto; right:-5px; bottom:auto; top:calc(50% - 6px); }
@@ -301,4 +301,27 @@
 @keyframes lp-heart-a { 0%,60% { opacity:0; transform:translate(2200px,2420px) scale(.4); } 68% { opacity:1; } 100% { opacity:0; transform:translate(2380px,1900px) scale(1.6) rotate(14deg); } }
 @keyframes lp-heart-b { 0%,66% { opacity:0; transform:translate(2120px,2420px) scale(.3); } 74% { opacity:1; } 100% { opacity:0; transform:translate(2240px,1700px) scale(1.2) rotate(-12deg); } }
 @media (max-width:640px) { .loki.is-person { width:50px; } }
+/* Siang: same barista, cap on, iced coffee (ice cubes + condensation instead of steam), sweat drop and humming */
+.lp-cap, .lp-sweat, .lp-ice, .lp-drops, .lp-notes { opacity:0; transition:opacity .6s ease; }
+.lp-cap { transform-origin:1330px 300px; transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.5,.5,1); transform:translateY(-260px) rotate(-10deg); }
+.loki[data-mood="siang"] .lp-cap { opacity:1; transform:none; }
+.loki[data-mood="siang"] .lp-ice, .loki[data-mood="siang"] .lp-drops, .loki[data-mood="siang"] .lp-notes { opacity:1; }
+.loki[data-mood="siang"] .lp-steam { display:none; }
+.loki[data-mood="siang"] .lp-head { animation:lp-head-bop 1.2s ease-in-out infinite; }
+@keyframes lp-head-bop { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(4deg) translateY(18px); } }
+.lp-cube { transform-box:fill-box; transform-origin:50% 50%; }
+.loki[data-mood="siang"] .lp-cube.c1 { animation:lp-clink 1.2s ease-in-out infinite; }
+.loki[data-mood="siang"] .lp-cube.c2 { animation:lp-clink 1.2s ease-in-out -.6s infinite; }
+@keyframes lp-clink { 0%,100% { transform:translateY(0) rotate(-8deg); } 50% { transform:translateY(-24px) rotate(8deg); } }
+.lp-drop { transform-box:fill-box; }
+.loki[data-mood="siang"] .lp-drop { animation:lp-drip 2.4s ease-in infinite; }
+.loki[data-mood="siang"] .lp-drop.d2 { animation-delay:-1.1s; }
+@keyframes lp-drip { 0%,20% { opacity:0; transform:translateY(0); } 35% { opacity:1; } 100% { opacity:0; transform:translateY(160px); } }
+.loki[data-mood="siang"] .lp-sweat { animation:lp-sweat 2.6s ease-in infinite; }
+@keyframes lp-sweat { 0%,30% { opacity:0; transform:translate(0,0) scale(.6); } 45% { opacity:1; transform:translate(0,0) scale(1); } 100% { opacity:0; transform:translate(60px,320px) scale(1); } }
+.lp-note { opacity:0; }
+.loki[data-mood="siang"] .lp-note.n1 { animation:lp-note-a 2.4s ease-out infinite; }
+.loki[data-mood="siang"] .lp-note.n2 { animation:lp-note-b 2.4s ease-out 1.2s infinite; }
+@keyframes lp-note-a { 0% { opacity:0; transform:translate(1850px,500px); } 25% { opacity:1; } 100% { opacity:0; transform:translate(2150px,-150px) rotate(15deg); } }
+@keyframes lp-note-b { 0% { opacity:0; transform:translate(1900px,700px); } 25% { opacity:1; } 100% { opacity:0; transform:translate(2300px,100px) rotate(-12deg); } }
 @media (prefers-reduced-motion:reduce) { .lp-svg * { animation:none !important; } }
