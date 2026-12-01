@@ -12,44 +12,50 @@ function Limb({ d }: { d: string }) {
 const HEART = "M0 60C-30 30-90 0-90-45-90-80-60-100-35-100-15-100 0-85 0-70 0-85 15-100 35-100 60-100 90-80 90-45 90 0 30 30 0 60Z";
 
 /**
- * Morning barista (LocaPerson artwork): the body and the pin head are separate layers so the head can bob,
- * with SVG overlays for the milk pour, the latte art blooming, steam and little hearts. Coordinates are in
- * the original artwork's pixel space (2312 x 8181).
+ * The barista (LocaPerson artwork) rigged from five layers cut out of the drawing: both legs, the torso, the
+ * pouring hands (pitcher + cup) and the pin head, so it can shift its weight, tap a foot, tilt the pitcher and
+ * bob its head. Pagi pours a latte; siang grooves with an iced coffee. Coordinates are in the artwork's pixel
+ * space (2312 x 8181); every layer image covers the full canvas.
  */
 function LocaPerson() {
+  const layer = (name: string) => <image href={`/loca-person-${name}.webp`} x="0" y="0" width="2312" height="8181" />;
   return (
     <svg className="lp-svg" viewBox="0 0 2312 8181">
       <defs><filter id="lp-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="45" /></filter></defs>
-      <ellipse className="lp-shadow" cx="1280" cy="7990" rx="860" ry="170" fill="#3a0a06" opacity=".34" filter="url(#lp-blur)" />
-      <g className="lp-body">
-        <image href="/loca-person-body.webp" x="0" y="990" width="2312" height="7191" />
-        <g className="lp-pour">
-          <path className="lp-stream" d="M2128 2430Q2112 2490 2084 2560" fill="none" stroke="#fffaf0" strokeWidth="46" strokeLinecap="round" />
-          <ellipse className="lp-art" cx="2070" cy="2590" rx="70" ry="34" fill="#fffaf0" />
-        </g>
-        <g className="lp-ice" stroke="#5aa9d6" strokeWidth="10">
-          <rect className="lp-cube c1" x="2120" y="2440" width="90" height="80" rx="16" fill="#e8f7ff" />
-          <rect className="lp-cube c2" x="2040" y="2500" width="76" height="70" rx="14" fill="#d6f0ff" />
-        </g>
-        <g className="lp-drops" fill="#bfe6ff">
-          <path className="lp-drop d1" d="M2250 2560q-22 34 0 50 22-16 0-50z" /><path className="lp-drop d2" d="M2215 2640q-18 28 0 41 18-13 0-41z" />
-        </g>
-        <g className="lp-steam" fill="none" stroke="#fff" strokeWidth="34" strokeLinecap="round">
-          <path d="M2210 2420q-60-80 0-160t0-160" /><path d="M2290 2460q-60-80 0-160t0-160" />
+      <ellipse className="lp-shadow" cx="1200" cy="8080" rx="820" ry="120" fill="#3a0a06" opacity=".34" filter="url(#lp-blur)" />
+      <g className="lp-all">
+        <g className="lp-leg-r">{layer("leg-r")}</g>
+        <g className="lp-leg-l">{layer("leg-l")}</g>
+        <g className="lp-torso">
+          {layer("torso")}
+          <g className="lp-pour">
+            {layer("pour")}
+            <path className="lp-stream" d="M2128 2430Q2112 2490 2084 2560" fill="none" stroke="#fffaf0" strokeWidth="46" strokeLinecap="round" />
+            <ellipse className="lp-art" cx="2070" cy="2590" rx="70" ry="34" fill="#fffaf0" />
+            <g className="lp-ice" stroke="#5aa9d6" strokeWidth="10">
+              <rect className="lp-cube c1" x="2120" y="2440" width="90" height="80" rx="16" fill="#e8f7ff" />
+              <rect className="lp-cube c2" x="2040" y="2500" width="76" height="70" rx="14" fill="#d6f0ff" />
+            </g>
+            <g className="lp-drops" fill="#bfe6ff">
+              <path className="lp-drop d1" d="M2250 2560q-22 34 0 50 22-16 0-50z" /><path className="lp-drop d2" d="M2215 2640q-18 28 0 41 18-13 0-41z" />
+            </g>
+            <g className="lp-steam" fill="none" stroke="#fff" strokeWidth="34" strokeLinecap="round">
+              <path d="M2210 2420q-60-80 0-160t0-160" /><path d="M2290 2460q-60-80 0-160t0-160" />
+            </g>
+          </g>
+          <g className="lp-head">
+            {layer("head")}
+            <g className="lp-cap" stroke="#1a0d06" strokeWidth="16" strokeLinejoin="round">
+              <path d="M1560 300Q1830 250 2080 380Q1900 440 1640 410Z" fill="#fff4dc" />
+              <path d="M860 400Q860 -120 1330 -120Q1800 -110 1800 330Q1320 210 860 400Z" fill="#4a2414" />
+              <path d="M880 330Q1320 150 1795 265" fill="none" stroke="#fff4dc" strokeWidth="44" />
+              <circle cx="1330" cy="-118" r="44" fill="#ec321e" />
+            </g>
+            <path className="lp-sweat" d="M1840 470q-40 70 0 100 40-30 0-100z" fill="#bfe6ff" stroke="#5aa9d6" strokeWidth="10" />
+          </g>
         </g>
         <g className="lp-hearts" fill="#ff5a5f">
-          <path className="lp-heart h1" d={HEART} transform="translate(2200 2300) scale(1.4)" />
-          <path className="lp-heart h2" d={HEART} transform="translate(2120 2260) scale(1)" />
-        </g>
-        <g className="lp-head">
-          <image href="/loca-person-head.webp" x="0" y="0" width="2312" height="1250" />
-          <g className="lp-cap" stroke="#1a0d06" strokeWidth="16" strokeLinejoin="round">
-            <path d="M1560 300Q1830 250 2080 380Q1900 440 1640 410Z" fill="#fff4dc" />
-            <path d="M860 400Q860 -120 1330 -120Q1800 -110 1800 330Q1320 210 860 400Z" fill="#4a2414" />
-            <path d="M880 330Q1320 150 1795 265" fill="none" stroke="#fff4dc" strokeWidth="44" />
-            <circle cx="1330" cy="-118" r="44" fill="#ec321e" />
-          </g>
-          <path className="lp-sweat" d="M1840 470q-40 70 0 100 40-30 0-100z" fill="#bfe6ff" stroke="#5aa9d6" strokeWidth="10" />
+          <path className="lp-heart h1" d={HEART} /><path className="lp-heart h2" d={HEART} />
         </g>
         <g className="lp-notes" fill="#7a1519" fontSize="300" fontWeight="800"><text className="lp-note n1" x="0" y="0">♪</text><text className="lp-note n2" x="0" y="0">♫</text></g>
       </g>
