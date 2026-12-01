@@ -8,6 +8,37 @@ function Limb({ d }: { d: string }) {
   return <><path d={d} fill="none" stroke="#ec321e" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" /><path d={d} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></>;
 }
 
+/** A small heart path centred on 0,0 (person viewBox units). */
+const HEART = "M0 60C-30 30-90 0-90-45-90-80-60-100-35-100-15-100 0-85 0-70 0-85 15-100 35-100 60-100 90-80 90-45 90 0 30 30 0 60Z";
+
+/**
+ * Morning barista (LocaPerson artwork): the body and the pin head are separate layers so the head can bob,
+ * with SVG overlays for the milk pour, the latte art blooming, steam and little hearts. Coordinates are in
+ * the original artwork's pixel space (2312 x 8181).
+ */
+function LocaPerson() {
+  return (
+    <svg className="lp-svg" viewBox="0 0 2312 8181">
+      <ellipse className="lp-shadow" cx="1180" cy="8120" rx="760" ry="90" fill="#000" opacity=".22" />
+      <g className="lp-body">
+        <image href="/loca-person-body.webp" x="0" y="990" width="2312" height="7191" />
+        <g className="lp-pour">
+          <path className="lp-stream" d="M2128 2430Q2112 2490 2084 2560" fill="none" stroke="#fffaf0" strokeWidth="46" strokeLinecap="round" />
+          <ellipse className="lp-art" cx="2070" cy="2590" rx="70" ry="34" fill="#fffaf0" />
+        </g>
+        <g className="lp-steam" fill="none" stroke="#fff" strokeWidth="34" strokeLinecap="round">
+          <path d="M2210 2420q-60-80 0-160t0-160" /><path d="M2290 2460q-60-80 0-160t0-160" />
+        </g>
+        <g className="lp-hearts" fill="#ff5a5f">
+          <path className="lp-heart h1" d={HEART} transform="translate(2200 2300) scale(1.4)" />
+          <path className="lp-heart h2" d={HEART} transform="translate(2120 2260) scale(1)" />
+        </g>
+        <image className="lp-head" href="/loca-person-head.webp" x="0" y="0" width="2312" height="1250" />
+      </g>
+    </svg>
+  );
+}
+
 /** The night fan of cards: Loki holds them facing himself, so the viewer sees the card backs. */
 const RIFT = [0, 1, 2, 3];
 
@@ -47,15 +78,17 @@ export default function LocaMascot({ period }: { period: DayPeriod }) {
     return () => { window.clearTimeout(show); window.clearTimeout(hide); };
   }, [period]);
 
+  const person = period === "pagi";
+
   return (
-    <div className="loki" data-mood={period} aria-hidden="true">
+    <div className={`loki${person ? " is-person" : ""}`} data-mood={period} aria-hidden="true">
       <div className={`loki-bubble${talking ? " is-show" : ""}`}>
         {(Object.keys(SAYS) as DayPeriod[]).map((key) => <span key={key} className={key === period ? "is-on" : ""}>{SAYS[key]}</span>)}
       </div>
       <div className="loki-hop" ref={ref}>
         <span className="loki-note">♪</span>
         <span className="loki-zzz z1">z</span><span className="loki-zzz z2">Z</span>
-        <svg className="loki-svg" viewBox="-14 -14 168 208">
+        {person ? <LocaPerson /> : <svg className="loki-svg" viewBox="-14 -14 168 208">
           <defs><radialGradient id="loki-back"><stop offset="0" stopColor="#1f4f8f" /><stop offset="1" stopColor="#0d1830" /></radialGradient><linearGradient id="loki-bf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3a2f8f" /><stop offset=".55" stopColor="#2b6fd6" /><stop offset="1" stopColor="#d9b45a" /></linearGradient></defs>
           <ellipse className="loki-shadow" cx="70" cy="183" rx="36" ry="5.5" fill="#000" opacity=".22" />
           <g className="loki-squat-legs">
@@ -131,7 +164,7 @@ export default function LocaMascot({ period }: { period: DayPeriod }) {
             <circle cx="70" cy="146.6" r="2.4" fill="#fff" />
             <path d="M28 169H112L106 177H34Z" fill="#6b707c" />
           </g>
-        </svg>
+        </svg>}
       </div>
     </div>
   );

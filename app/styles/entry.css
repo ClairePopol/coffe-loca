@@ -276,3 +276,26 @@
   .entry-dev span { width:100%; text-align:center; margin:0; }
   .entry-dev button { padding:5px 8px; }
 }
+
+/* Morning: LocaPerson barista (layered artwork + SVG overlays) */
+.loki.is-person { width:clamp(60px,9.6vh,86px); translate:0 -98%; }
+.lp-svg { display:block; width:100%; height:auto; overflow:visible; }
+.lp-svg * { transform-box:view-box; }
+.lp-body { transform-origin:1180px 8150px; animation:lp-breathe 3.6s ease-in-out infinite alternate; }
+@keyframes lp-breathe { from { transform:scale(1,1); } to { transform:scale(1.01,1.014); } }
+.lp-head { transform-origin:1200px 1180px; animation:lp-head 4.8s ease-in-out infinite; }
+@keyframes lp-head { 0%,100% { transform:rotate(-2deg); } 30% { transform:rotate(3deg) translateY(10px); } 55% { transform:rotate(-1deg); } 75% { transform:rotate(2.5deg) translateY(14px); } }
+.lp-stream { stroke-dasharray:160 200; animation:lp-stream 4.8s linear infinite; }
+@keyframes lp-stream { 0%,10% { stroke-dashoffset:160; opacity:0; } 14% { opacity:1; } 58% { stroke-dashoffset:-560; opacity:1; } 62%,100% { stroke-dashoffset:-600; opacity:0; } }
+.lp-art { transform-origin:2070px 2590px; animation:lp-art 4.8s ease-out infinite; }
+@keyframes lp-art { 0%,12% { transform:scale(0); opacity:0; } 20% { opacity:1; } 60% { transform:scale(1); opacity:1; } 92% { transform:scale(1); opacity:1; } 100% { transform:scale(1.1); opacity:0; } }
+.lp-steam path { opacity:0; animation:lp-steam 3s ease-in-out infinite; }
+.lp-steam path:nth-child(2) { animation-delay:-1.5s; }
+@keyframes lp-steam { 0% { opacity:0; transform:translateY(60px); } 40% { opacity:.85; } 100% { opacity:0; transform:translateY(-220px); } }
+.lp-heart { opacity:0; }
+.lp-hearts .h1 { animation:lp-heart-a 4.8s ease-out infinite; }
+.lp-hearts .h2 { animation:lp-heart-b 4.8s ease-out infinite; }
+@keyframes lp-heart-a { 0%,60% { opacity:0; transform:translate(2200px,2420px) scale(.4); } 68% { opacity:1; } 100% { opacity:0; transform:translate(2380px,1900px) scale(1.6) rotate(14deg); } }
+@keyframes lp-heart-b { 0%,66% { opacity:0; transform:translate(2120px,2420px) scale(.3); } 74% { opacity:1; } 100% { opacity:0; transform:translate(2240px,1700px) scale(1.2) rotate(-12deg); } }
+@media (max-width:640px) { .loki.is-person { width:62px; } }
+@media (prefers-reduced-motion:reduce) { .lp-svg * { animation:none !important; } }
