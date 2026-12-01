@@ -54,8 +54,8 @@ function LocaPerson() {
         <g className="lp-leg-r">{layer("leg-r")}</g>
         <g className="lp-leg-l">{layer("leg-l")}</g>
         <g className="lp-torso">
-          {/* sore + malam: the left arm comes out of the sleeve and rests down behind the table */}
-          <g className="lp-leftarm"><path d="M1960 2050L2110 2640" stroke="#111" strokeWidth="252" strokeLinecap="round" /><path d="M1960 2050L2110 2640" stroke="#fff" strokeWidth="226" strokeLinecap="round" /></g>
+          {/* sore + malam: the left arm comes out of the sleeve down to the table (its hand grips the edge, see lp-arms) */}
+          <g className="lp-leftarm"><path d="M1850 2080L2120 2470" stroke="#111" strokeWidth="290" strokeLinecap="round" /><path d="M1850 2080L2120 2470" stroke="#fff" strokeWidth="262" strokeLinecap="round" /></g>
           {/* fills the gap the pouring hands were cut from (hidden under the pitcher in the morning) */}
           <g stroke="#111" strokeWidth="14" strokeLinejoin="round">
             <path d="M1640 1780H1905L2045 2100Q1850 2170 1660 2150Z" fill="#42210f" />
@@ -139,6 +139,8 @@ function LocaPerson() {
             tile/card held in its fist onto the table. It follows the torso's motion so the shoulder never splits. */}
         <g className="lp-arms">
           <g className="lp-follow">
+            {/* left hand: the artwork's fist, mirrored, gripping the front edge of the table */}
+            <image className="lp-lefthand" href="/loca-person-fist-l.webp" x="1977" y="2450" width="322" height="258" />
             <g className="lp-chop">
               <g className="lp-item">
                 <g className="lp-tile"><rect x="1760" y="2090" width="170" height="240" rx="24" fill="#fffaf0" stroke="#1d6440" strokeWidth="12" /><rect x="1760" y="2280" width="170" height="50" rx="14" fill="#1f8a70" /><text x="1845" y="2262" fontSize="130" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
