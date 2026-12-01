@@ -283,9 +283,6 @@ export default function ProfilePage() {
                       </div>
                       <div className="mc-back-text">
                         <strong className="mc-back-title">COFFEE LOCA</strong>
-                        <span>SIP SIP GET FREE SIP CARD</span>
-                        <span>collect {STAMP_GOAL} loca stamp get</span>
-                        <b>FREE 1 CUP OF COFFEE</b>
                       </div>
                     </section>
                   )}
