@@ -154,7 +154,7 @@
 .loki[data-mood="pagi"] .lp-shadow { animation:lp-shadow 5s cubic-bezier(.45,0,.55,1) infinite alternate; }
 @keyframes lp-shadow { from { transform:translateX(-20px); } to { transform:translateX(20px); } }
 
-.lp-stream, .lp-art, .lp-steam, .lp-hearts, .lp-phones, .lp-sip, .lp-desk, .lp-table, .lp-mj, .lp-tcg, .lp-arms, .lp-hotcup, .lp-fan, .lp-tile, .lp-card, .lp-scarf, .lp-beanie { opacity:0; transition:opacity .6s ease; }
+.lp-stream, .lp-art, .lp-steam, .lp-hearts, .lp-phones, .lp-sip, .lp-desk, .lp-table, .lp-mj, .lp-tcg, .lp-arms, .lp-hotcup, .lp-fan, .lp-tile, .lp-card, .lp-scarf, .lp-beanie, .lp-uparm { opacity:0; transition:opacity .6s ease; }
 .loki[data-mood="pagi"] :is(.lp-steam, .lp-hearts) { opacity:1; }
 .lp-stream { stroke-dasharray:160 200; }
 .loki[data-mood="pagi"] .lp-stream { animation:lp-stream 5s linear infinite; }
@@ -193,13 +193,13 @@
 
 /* Sore + malam: a high table seen slightly from above; right forearm plays (swings from the elbow while the
    held tile/card counter-rotates so it stays upright), left hand holds a hot coffee or a fan of cards */
-.loki:is([data-mood="sore"], [data-mood="malam"]) :is(.lp-table, .lp-arms) { opacity:1; }
+.loki:is([data-mood="sore"], [data-mood="malam"]) :is(.lp-table, .lp-arms, .lp-uparm) { opacity:1; }
 .loki[data-mood="sore"] :is(.lp-mj, .lp-hotcup, .lp-tile, .lp-scarf) { opacity:1; }
 .loki[data-mood="malam"] :is(.lp-tcg, .lp-fan, .lp-card, .lp-beanie) { opacity:1; }
 .lp-top { fill:#2f8f5b; transition:fill .6s ease; } .lp-slab { fill:#8a5a32; transition:fill .6s ease; }
 .loki[data-mood="malam"] .lp-top { fill:#3b2618; } .loki[data-mood="malam"] .lp-slab { fill:#2a1a10; }
-.lp-fore { transform-origin:0 0; transform:translate(2250px,2450px) rotate(103deg); }
-.lp-item { transform-origin:0 0; transform:translate(0px,320px) rotate(-103deg); }
+.lp-fore { transform-origin:0 0; transform:translate(2250px,2450px) rotate(123deg); }
+.lp-item { transform-origin:0 0; transform:translate(0px,360px) rotate(-123deg); }
 .lp-beanie { transform:translateY(-240px); transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.5,.5,1); }
 .loki[data-mood="malam"] .lp-beanie { transform:none; }
 .lp-mugsteam path { animation:lp-mugsteam 2.8s ease-in-out infinite; }
@@ -211,8 +211,8 @@
 /* sore: klak! picks a tile, winds up and slams it, nodding along; humming */
 .loki[data-mood="sore"] .lp-fore { animation:lp-fore 4s cubic-bezier(.45,0,.55,1) infinite; }
 .loki[data-mood="sore"] .lp-item { animation:lp-item 4s cubic-bezier(.45,0,.55,1) infinite; }
-@keyframes lp-fore { 0%,30%,84%,100% { transform:translate(2250px,2450px) rotate(103deg); } 42% { transform:translate(2250px,2450px) rotate(131deg); } 52%,66% { transform:translate(2250px,2450px) rotate(77deg); } }
-@keyframes lp-item { 0%,30%,84%,100% { transform:translate(0px,320px) rotate(-103deg); } 42% { transform:translate(0px,320px) rotate(-131deg); } 52%,66% { transform:translate(0px,320px) rotate(-77deg); } }
+@keyframes lp-fore { 0%,30%,84%,100% { transform:translate(2250px,2450px) rotate(123deg); } 42% { transform:translate(2250px,2450px) rotate(153deg); } 52%,66% { transform:translate(2250px,2450px) rotate(90deg); } }
+@keyframes lp-item { 0%,30%,84%,100% { transform:translate(0px,360px) rotate(-123deg); } 42% { transform:translate(0px,360px) rotate(-153deg); } 52%,66% { transform:translate(0px,360px) rotate(-90deg); } }
 .loki[data-mood="sore"] .lp-mj-slam { animation:lp-slam 4s linear infinite; }
 @keyframes lp-slam { 0%,51%,64%,100% { opacity:0; } 53%,60% { opacity:1; } }
 .loki[data-mood="sore"] .lp-torso { animation:lp-lean 4s cubic-bezier(.45,0,.55,1) infinite; }
@@ -233,10 +233,10 @@
 @keyframes lp-slump { 0%,44%,100% { transform:none; } 34% { transform:translateY(24px) rotate(.8deg); } 38% { transform:translateY(-14px); } 62%,74% { transform:translateY(12px) rotate(.6deg); } }
 .loki[data-mood="malam"] .lp-fore { animation:lp-fore-c 5s cubic-bezier(.45,0,.55,1) infinite; }
 .loki[data-mood="malam"] .lp-item { animation:lp-item-c 5s cubic-bezier(.45,0,.55,1) infinite; }
-@keyframes lp-fore-c { 0%,46%,90%,100% { transform:translate(2250px,2450px) rotate(103deg); } 54% { transform:translate(2250px,2450px) rotate(131deg); } 62%,74% { transform:translate(2250px,2450px) rotate(77deg); } }
-@keyframes lp-item-c { 0%,46%,90%,100% { transform:translate(0px,320px) rotate(-103deg); } 54% { transform:translate(0px,320px) rotate(-131deg); } 62%,74% { transform:translate(0px,320px) rotate(-77deg); } }
+@keyframes lp-fore-c { 0%,46%,90%,100% { transform:translate(2250px,2450px) rotate(123deg); } 54% { transform:translate(2250px,2450px) rotate(153deg); } 62%,74% { transform:translate(2250px,2450px) rotate(90deg); } }
+@keyframes lp-item-c { 0%,46%,90%,100% { transform:translate(0px,360px) rotate(-123deg); } 54% { transform:translate(0px,360px) rotate(-153deg); } 62%,74% { transform:translate(0px,360px) rotate(-90deg); } }
 .loki[data-mood="malam"] .lp-spark { animation:lp-spark 5s ease-out infinite; }
-.lp-spark { transform-origin:1950px 2570px; }
+.lp-spark { transform-origin:1890px 2570px; }
 @keyframes lp-spark { 0%,61% { opacity:0; transform:scale(.3); } 64% { opacity:1; transform:scale(1.2) rotate(20deg); } 76%,100% { opacity:0; transform:scale(.6) rotate(45deg); } }
 .loki[data-mood="malam"] .lp-left { animation:lp-fan 5s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes lp-fan { 0%,44%,100% { transform:none; } 34% { transform:translateY(40px) rotate(2deg); } }

@@ -43,7 +43,6 @@ function Mug() {
 
 function LocaPerson() {
   const layer = (name: string) => <image href={`/loca-person-${name}.webp`} x="0" y="0" width="2312" height="8181" />;
-  const hand = <ellipse cx="0" cy="0" rx="104" ry="84" fill="#fff" stroke="#111" strokeWidth="16" />;
   return (
     <svg className="lp-svg" viewBox="0 0 2312 8181">
       <defs>
@@ -55,6 +54,8 @@ function LocaPerson() {
         <g className="lp-leg-r">{layer("leg-r")}</g>
         <g className="lp-leg-l">{layer("leg-l")}</g>
         <g className="lp-torso">
+          {/* sore + malam: right upper arm, coming out from under the sleeve */}
+          <g className="lp-uparm"><path d="M2000 2050L2250 2450" stroke="#111" strokeWidth="300" strokeLinecap="round" /><path d="M2000 2050L2250 2450" stroke="#fff" strokeWidth="268" strokeLinecap="round" /></g>
           {/* fills the gap the pouring hands were cut from (hidden under the pitcher in the morning) */}
           <g stroke="#111" strokeWidth="14" strokeLinejoin="round">
             <path d="M1640 1780H1905L2045 2100Q1850 2170 1660 2150Z" fill="#42210f" />
@@ -124,40 +125,34 @@ function LocaPerson() {
           <g className="lp-mj">
             {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <g key={i}><rect x={1000 + i * 92} y="2410" width="86" height="135" rx="14" fill="#1f8a70" stroke="#145c4a" strokeWidth="8" /><rect x={1000 + i * 92} y="2410" width="86" height="40" rx="12" fill="#fffaf0" /></g>)}
             {[[820, 2610], [1000, 2640], [1240, 2600], [2120, 2610], [2300, 2650]].map(([x, y]) => <g key={x}><path d={`M${x} ${y}h100l14 46h-100z`} fill="#fffaf0" stroke="#1d6440" strokeWidth="6" /><circle cx={x + 57} cy={y + 23} r="12" fill={x % 2 ? "#1f5fae" : "#ec321e"} /></g>)}
-            <g className="lp-mj-slam" stroke="#fff" strokeWidth="26" strokeLinecap="round"><path d="M1820 2470l-60-60M1950 2420v-90M2080 2470l60-60" /></g>
+            <g className="lp-mj-slam" stroke="#fff" strokeWidth="26" strokeLinecap="round"><path d="M1740 2500l-60-60M1890 2450v-90M2040 2500l60-60" /></g>
           </g>
           <g className="lp-tcg">
             <path d="M950 2565H2270L2350 2685H880Z" fill="#3a2f8f" stroke="#d9b45a" strokeWidth="10" />
             {[[1060, 2585], [1220, 2585], [2040, 2585]].map(([x, y]) => <path key={x} d={`M${x} ${y}h120l14 80h-120z`} fill="#14121c" stroke="#d9b45a" strokeWidth="8" />)}
             <g stroke="#14121c" strokeWidth="6"><circle cx="2200" cy="2620" r="26" fill="#e0622a" /><circle cx="2260" cy="2650" r="24" fill="#2f9e5b" /><circle cx="1420" cy="2650" r="24" fill="#8a3fc7" /></g>
             <g transform="translate(830 2660) scale(.8)"><Mug /></g>
-            <path className="lp-spark" d="M1950 2470l30 70 70 30-70 30-30 70-30-70-70-30 70-30z" fill="#ffe08a" />
+            <path className="lp-spark" d="M1890 2470l30 70 70 30-70 30-30 70-30-70-70-30 70-30z" fill="#ffe08a" />
           </g>
         </g>
 
-        {/* sore + malam: arms. Left hand holds a hot coffee (sore) or a fan of cards (malam); right hand plays */}
+        {/* sore + malam: hands cut from the artwork itself (the fist that grips the pitcher in the morning).
+            Left: the original arm and fist holding a mug by its handle (sore) or a fan of cards (malam).
+            Right: the same fist mirrored on a thick arm that swings from the elbow to play a tile/card. */}
         <g className="lp-arms">
-          <path d="M1990 2040L2250 2450" stroke="#111" strokeWidth="130" strokeLinecap="round" /><path d="M1990 2040L2250 2450" stroke="#fff" strokeWidth="96" strokeLinecap="round" />
           <g className="lp-left">
-            <g className="lp-hotcup">
-              <g transform="translate(1870 2080)"><Mug /></g>
-              <ellipse cx="1690" cy="1990" rx="96" ry="84" fill="#fff" stroke="#111" strokeWidth="16" />
-              <g fill="#fff" stroke="#111" strokeWidth="14">
-                <rect x="1700" y="1870" width="150" height="58" rx="29" /><rect x="1700" y="1935" width="160" height="58" rx="29" /><rect x="1700" y="2000" width="150" height="58" rx="29" />
-                <ellipse cx="1760" cy="1790" rx="62" ry="40" />
-              </g>
-            </g>
+            <g className="lp-hotcup"><g transform="translate(1600 2370)"><Mug /></g></g>
             <g className="lp-fan">
-              {[-30, -10, 10, 30].map((r) => <g key={r} transform={`rotate(${r} 1720 2060)`}><rect x="1650" y="1740" width="150" height="220" rx="16" fill="#0d1830" stroke="#d9b45a" strokeWidth="10" /><path d="M1725 1790l40 60-40 60-40-60z" fill="none" stroke="#d9b45a" strokeWidth="8" /></g>)}
+              {[-34, -12, 10, 32].map((r) => <g key={r} transform={`rotate(${r} 1800 2050)`}><rect x="1715" y="1660" width="170" height="250" rx="18" fill="#0d1830" stroke="#d9b45a" strokeWidth="12" /><path d="M1800 1715l45 65-45 65-45-65z" fill="none" stroke="#d9b45a" strokeWidth="10" /></g>)}
             </g>
-            <g className="lp-fanhand" transform="translate(1720 2010)">{hand}</g>
+            <image href="/loca-person-grip.webp" x="1620" y="1760" width="420" height="500" />
           </g>
           <g className="lp-fore">
-            <path d="M0 0L0 320" stroke="#111" strokeWidth="130" strokeLinecap="round" /><path d="M0 0L0 320" stroke="#fff" strokeWidth="96" strokeLinecap="round" />
+            <path d="M0 0L0 160" stroke="#111" strokeWidth="290" strokeLinecap="round" /><path d="M0 0L0 160" stroke="#fff" strokeWidth="258" strokeLinecap="round" />
+            <image href="/loca-person-grip.webp" x="0" y="0" width="420" height="500" transform="translate(230 160) rotate(90)" />
             <g className="lp-item">
-              <g className="lp-tile"><rect x="-62" y="-10" width="124" height="165" rx="18" fill="#fffaf0" stroke="#1d6440" strokeWidth="10" /><rect x="-62" y="120" width="124" height="35" rx="10" fill="#1f8a70" /><text x="0" y="100" fontSize="110" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
-              <g className="lp-card"><rect x="-78" y="-20" width="156" height="215" rx="16" fill="#14121c" stroke="#d9b45a" strokeWidth="10" /><rect x="-62" y="0" width="124" height="110" rx="8" fill="url(#lp-art)" /><rect x="-62" y="122" width="124" height="56" rx="6" fill="#efe6d2" /></g>
-              {hand}
+              <g className="lp-tile"><rect x="-80" y="60" width="160" height="210" rx="22" fill="#fffaf0" stroke="#1d6440" strokeWidth="12" /><rect x="-80" y="225" width="160" height="45" rx="12" fill="#1f8a70" /><text x="0" y="195" fontSize="140" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
+              <g className="lp-card"><rect x="-100" y="30" width="200" height="270" rx="20" fill="#14121c" stroke="#d9b45a" strokeWidth="12" /><rect x="-80" y="55" width="160" height="135" rx="10" fill="url(#lp-art)" /><rect x="-80" y="205" width="160" height="72" rx="8" fill="#efe6d2" /></g>
             </g>
           </g>
         </g>
