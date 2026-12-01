@@ -55,7 +55,7 @@ function LocaPerson() {
         <g className="lp-leg-l">{layer("leg-l")}</g>
         <g className="lp-torso">
           {/* sore + malam: right upper arm, coming out from under the sleeve */}
-          <g className="lp-uparm"><path d="M2000 2050L2280 2300" stroke="#111" strokeWidth="250" strokeLinecap="round" /><path d="M2000 2050L2280 2300" stroke="#fff" strokeWidth="220" strokeLinecap="round" /></g>
+          <g className="lp-uparm"><path d="M2010 1900L2230 2330" stroke="#111" strokeWidth="236" strokeLinecap="round" /><path d="M2010 1900L2230 2330" stroke="#fff" strokeWidth="208" strokeLinecap="round" /></g>
           {/* fills the gap the pouring hands were cut from (hidden under the pitcher in the morning) */}
           <g stroke="#111" strokeWidth="14" strokeLinejoin="round">
             <path d="M1640 1780H1905L2045 2100Q1850 2170 1660 2150Z" fill="#42210f" />
@@ -120,16 +120,16 @@ function LocaPerson() {
           <g className="lp-mj">
             {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <g key={i}><rect x={1000 + i * 92} y="2410" width="86" height="135" rx="14" fill="#1f8a70" stroke="#145c4a" strokeWidth="8" /><rect x={1000 + i * 92} y="2410" width="86" height="40" rx="12" fill="#fffaf0" /></g>)}
             {[[820, 2610], [1000, 2640], [1240, 2600], [2120, 2610], [2300, 2650]].map(([x, y]) => <g key={x}><path d={`M${x} ${y}h100l14 46h-100z`} fill="#fffaf0" stroke="#1d6440" strokeWidth="6" /><circle cx={x + 57} cy={y + 23} r="12" fill={x % 2 ? "#1f5fae" : "#ec321e"} /></g>)}
-            <g className="lp-placed"><path d="M1900 2600h120l16 50h-120z" fill="#fffaf0" stroke="#1d6440" strokeWidth="8" /><text x="1966" y="2642" fontSize="44" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
-            <g className="lp-mj-slam" stroke="#fff" strokeWidth="26" strokeLinecap="round"><path d="M1740 2500l-60-60M1890 2450v-90M2040 2500l60-60" /></g>
+            <g className="lp-placed"><path d="M1815 2600h120l16 50h-120z" fill="#fffaf0" stroke="#1d6440" strokeWidth="8" /><text x="1881" y="2642" fontSize="44" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
+            <g className="lp-mj-slam" stroke="#fff" strokeWidth="26" strokeLinecap="round"><path d="M1740 2520l-60-60M1880 2470v-90M2020 2520l60-60" /></g>
           </g>
           <g className="lp-tcg">
             <path d="M950 2565H2270L2350 2685H880Z" fill="#3a2f8f" stroke="#d9b45a" strokeWidth="10" />
             {[[1060, 2585], [1220, 2585], [2040, 2585]].map(([x, y]) => <path key={x} d={`M${x} ${y}h120l14 80h-120z`} fill="#14121c" stroke="#d9b45a" strokeWidth="8" />)}
             <g stroke="#14121c" strokeWidth="6"><circle cx="2200" cy="2620" r="26" fill="#e0622a" /><circle cx="2260" cy="2650" r="24" fill="#2f9e5b" /><circle cx="1420" cy="2650" r="24" fill="#8a3fc7" /></g>
             <g transform="translate(830 2660) scale(.8)"><Mug /></g>
-            <g className="lp-placed"><path d="M1880 2585h150l16 85h-150z" fill="#14121c" stroke="#d9b45a" strokeWidth="8" /><path d="M1895 2597h118l7 40h-118z" fill="url(#lp-art)" /></g>
-            <path className="lp-spark" d="M1890 2470l30 70 70 30-70 30-30 70-30-70-70-30 70-30z" fill="#ffe08a" />
+            <g className="lp-placed"><path d="M1800 2585h150l16 85h-150z" fill="#14121c" stroke="#d9b45a" strokeWidth="8" /><path d="M1815 2597h118l7 40h-118z" fill="url(#lp-art)" /></g>
+            <path className="lp-spark" d="M1880 2480l30 70 70 30-70 30-30 70-30-70-70-30 70-30z" fill="#ffe08a" />
           </g>
         </g>
 
@@ -145,19 +145,19 @@ function LocaPerson() {
             <image href="/loca-person-grip.webp" x="1620" y="1760" width="420" height="500" />
           </g>
           <g className="lp-fore">
-            <path d="M0 0L0 300" stroke="#111" strokeWidth="220" strokeLinecap="round" /><path d="M0 0L0 300" stroke="#fff" strokeWidth="190" strokeLinecap="round" />
-            {/* the hand stays upright: it grips the tile/card from the top, four fingers curled over its front */}
-            <g className="lp-hand">
+            <path d="M0 0L0 260" stroke="#111" strokeWidth="214" strokeLinecap="round" /><path d="M0 0L0 260" stroke="#fff" strokeWidth="188" strokeLinecap="round" />
+            {/* the hand stays upright and pinches the tile/card: thumb in front, fingers curled over the top */}
+            <g className="lp-hand"><g transform="translate(-60 10)" strokeLinejoin="round" strokeLinecap="round">
               <g className="lp-item">
-                <g className="lp-tile"><rect x="-75" y="90" width="150" height="195" rx="22" fill="#fffaf0" stroke="#1d6440" strokeWidth="12" /><rect x="-75" y="245" width="150" height="40" rx="12" fill="#1f8a70" /><text x="0" y="225" fontSize="110" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
-                <g className="lp-card"><rect x="-95" y="90" width="190" height="270" rx="18" fill="#14121c" stroke="#d9b45a" strokeWidth="12" /><rect x="-76" y="190" width="152" height="90" rx="8" fill="url(#lp-art)" /><rect x="-76" y="290" width="152" height="50" rx="6" fill="#efe6d2" /></g>
+                <g className="lp-tile"><rect x="-115" y="90" width="150" height="195" rx="22" fill="#fffaf0" stroke="#1d6440" strokeWidth="12" /><rect x="-115" y="245" width="150" height="40" rx="12" fill="#1f8a70" /><text x="-40" y="225" fontSize="110" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
+                <g className="lp-card"><rect x="-135" y="90" width="190" height="270" rx="18" fill="#14121c" stroke="#d9b45a" strokeWidth="12" /><rect x="-116" y="190" width="152" height="90" rx="8" fill="url(#lp-art)" /><rect x="-116" y="290" width="152" height="50" rx="6" fill="#efe6d2" /></g>
+                <g fill="#fff" stroke="#111" strokeWidth="11"><path d="M-130 150Q-172 152-170 190Q-168 224-128 220Z" /><path d="M-128 226Q-166 232-162 264Q-156 292-120 284Z" /></g>
               </g>
-              <g fill="#fff" stroke="#111" strokeWidth="14" strokeLinejoin="round">
-                <rect x="-115" y="-20" width="230" height="160" rx="70" />
-                {[-115, -57, 1, 59].map((x, i) => <rect key={x} x={x} y={90 + (i === 0 || i === 3 ? 0 : 12)} width="56" height={i === 0 || i === 3 ? 110 : 120} rx="28" />)}
-              </g>
-              <path d="M-88 140q14 10 28 0M-30 152q14 10 28 0M28 152q14 10 28 0M86 140q14 10 28 0" fill="none" stroke="#111" strokeWidth="9" strokeLinecap="round" />
-            </g>
+              <path d="M60 96C42 136 26 170 18 200C10 228 30 250 56 243C78 237 88 214 98 188C110 158 120 128 126 100Z" fill="#fff" stroke="#111" strokeWidth="12" />
+              <path d="M30 214C32 200 46 195 58 201C68 207 64 224 53 230C41 235 28 228 30 214Z" fill="#e6e6e6" />
+              <path d="M-150 120C-170 60-150 0-90-30C-20-70 70-80 120-40C165-5 170 60 140 110C120 140 80 150 40 140C0 132-40 135-80 150C-115 162-142 150-150 120Z" fill="#fff" stroke="#111" strokeWidth="12" />
+              <path d="M-120 60C-80 40-40 45-10 70M-130 105C-95 90-60 95-35 118" fill="none" stroke="#111" strokeWidth="10" />
+            </g></g>
           </g>
         </g>
 
