@@ -120,16 +120,16 @@ function LocaPerson() {
           <g className="lp-mj">
             {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <g key={i}><rect x={1000 + i * 92} y="2410" width="86" height="135" rx="14" fill="#1f8a70" stroke="#145c4a" strokeWidth="8" /><rect x={1000 + i * 92} y="2410" width="86" height="40" rx="12" fill="#fffaf0" /></g>)}
             {[[820, 2610], [1000, 2640], [1240, 2600], [2120, 2610], [2300, 2650]].map(([x, y]) => <g key={x}><path d={`M${x} ${y}h100l14 46h-100z`} fill="#fffaf0" stroke="#1d6440" strokeWidth="6" /><circle cx={x + 57} cy={y + 23} r="12" fill={x % 2 ? "#1f5fae" : "#ec321e"} /></g>)}
-            <g className="lp-placed"><path d="M2065 2600h130l16 55h-130z" fill="#fffaf0" stroke="#1d6440" strokeWidth="8" /><text x="2138" y="2645" fontSize="44" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
-            <g className="lp-mj-slam" stroke="#fff" strokeWidth="26" strokeLinecap="round"><path d="M1990 2520l-60-60M2130 2470v-90M2270 2520l60-60" /></g>
+            <g className="lp-placed"><path d="M1980 2600h130l16 55h-130z" fill="#fffaf0" stroke="#1d6440" strokeWidth="8" /><text x="2053" y="2645" fontSize="44" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
+            <g className="lp-mj-slam" stroke="#fff" strokeWidth="26" strokeLinecap="round"><path d="M1900 2520l-60-60M2041 2470v-90M2180 2520l60-60" /></g>
           </g>
           <g className="lp-tcg">
             <path d="M950 2565H2270L2350 2685H880Z" fill="#3a2f8f" stroke="#d9b45a" strokeWidth="10" />
             {[[1060, 2585], [1220, 2585], [2040, 2585]].map(([x, y]) => <path key={x} d={`M${x} ${y}h120l14 80h-120z`} fill="#14121c" stroke="#d9b45a" strokeWidth="8" />)}
             <g stroke="#14121c" strokeWidth="6"><circle cx="2200" cy="2620" r="26" fill="#e0622a" /><circle cx="2260" cy="2650" r="24" fill="#2f9e5b" /><circle cx="1420" cy="2650" r="24" fill="#8a3fc7" /></g>
             <g transform="translate(830 2660) scale(.8)"><Mug /></g>
-            <g className="lp-placed"><path d="M2070 2585h150l16 85h-150z" fill="#14121c" stroke="#d9b45a" strokeWidth="8" /><path d="M2085 2597h118l7 40h-118z" fill="url(#lp-art)" /></g>
-            <path className="lp-spark" d="M2148 2480l30 70 70 30-70 30-30 70-30-70-70-30 70-30z" fill="#ffe08a" />
+            <g className="lp-placed"><path d="M1965 2585h150l16 85h-150z" fill="#14121c" stroke="#d9b45a" strokeWidth="8" /><path d="M1980 2597h118l7 40h-118z" fill="url(#lp-art)" /></g>
+            <path className="lp-spark" d="M2041 2480l30 70 70 30-70 30-30 70-30-70-70-30 70-30z" fill="#ffe08a" />
           </g>
         </g>
 
@@ -139,7 +139,14 @@ function LocaPerson() {
         <g className="lp-arms">
           <g className="lp-follow">
           <g className="lp-left">
-            <g className="lp-hotcup"><g transform="translate(2120 2230) scale(-1 1)"><Mug /></g></g>
+            <g className="lp-hotcup" stroke="#111" strokeLinejoin="round">
+              {/* a Loca takeaway cup held in the fist: lid above the fingers, base below */}
+              <g className="lp-mugsteam" fill="none" stroke="#fff" strokeWidth="26" strokeLinecap="round" opacity=".9"><path d="M1800 1610q-40-55 0-110t0-110" /><path d="M1880 1600q-40-55 0-110t0-110" /></g>
+              <path d="M1748 1715H1972L1950 2330Q1948 2345 1932 2345H1788Q1772 2345 1770 2330Z" fill="#ec321e" strokeWidth="14" />
+              <path d="M1756 1920H1964L1957 2120H1763Z" fill="#c8a27a" strokeWidth="10" />
+              <path d="M1730 1720Q1728 1690 1760 1688H1960Q1992 1690 1990 1720Z" fill="#f4f6ff" strokeWidth="14" />
+              <path d="M1752 1688Q1755 1650 1800 1648H1920Q1965 1650 1968 1688Z" fill="#f4f6ff" strokeWidth="14" />
+            </g>
             <g className="lp-fan">
               {[-34, -12, 10, 32].map((r) => <g key={r} transform={`rotate(${r} 1800 2050)`}><rect x="1715" y="1660" width="170" height="250" rx="18" fill="#0d1830" stroke="#d9b45a" strokeWidth="12" /><path d="M1800 1715l45 65-45 65-45-65z" fill="none" stroke="#d9b45a" strokeWidth="10" /></g>)}
             </g>
@@ -148,20 +155,22 @@ function LocaPerson() {
           <g className="lp-fore">
             <path d="M0 0L0 260" stroke="#111" strokeWidth="214" strokeLinecap="round" /><path d="M0 0L0 260" stroke="#fff" strokeWidth="188" strokeLinecap="round" />
             {/* the hand stays upright and pinches the tile/card: thumb in front, fingers curled over the top */}
-            <g className="lp-hand">
-              <g className="lp-item" transform="translate(-60 10)">
-                <g className="lp-tile"><rect x="-41" y="90" width="170" height="230" rx="24" fill="#fffaf0" stroke="#1d6440" strokeWidth="12" /><rect x="-41" y="272" width="170" height="48" rx="14" fill="#1f8a70" /><text x="44" y="250" fontSize="130" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
-                <g className="lp-card"><rect x="-55" y="90" width="190" height="270" rx="18" fill="#14121c" stroke="#d9b45a" strokeWidth="12" /><rect x="-36" y="190" width="152" height="90" rx="8" fill="url(#lp-art)" /><rect x="-36" y="290" width="152" height="50" rx="6" fill="#efe6d2" /></g>
+            {/* the hand stays upright; seen from its back, four curled fingers wrap the front of the tile/card */}
+            <g className="lp-hand"><g transform="translate(-95 40)" strokeLinejoin="round" strokeLinecap="round">
+              <g className="lp-item">
+                <g className="lp-tile"><rect x="-90" y="40" width="180" height="240" rx="24" fill="#fffaf0" stroke="#1d6440" strokeWidth="12" /><rect x="-90" y="230" width="180" height="50" rx="14" fill="#1f8a70" /><text x="0" y="205" fontSize="130" fontWeight="800" textAnchor="middle" fill="#ec321e">中</text></g>
+                <g className="lp-card"><rect x="-100" y="40" width="200" height="280" rx="20" fill="#14121c" stroke="#d9b45a" strokeWidth="12" /><rect x="-80" y="150" width="160" height="90" rx="8" fill="url(#lp-art)" /><rect x="-80" y="250" width="160" height="50" rx="6" fill="#efe6d2" /></g>
               </g>
-              {/* the right hand, mirrored so the thumb sits toward the body */}
-              <g transform="translate(-48 8) scale(-.8 .8)" strokeLinejoin="round" strokeLinecap="round">
-                <g className="lp-item" fill="#fff" stroke="#111" strokeWidth="11"><path d="M-130 150Q-172 152-170 190Q-168 224-128 220Z" /><path d="M-128 226Q-166 232-162 264Q-156 292-120 284Z" /></g>
-                <path d="M60 96C42 136 26 170 18 200C10 228 30 250 56 243C78 237 88 214 98 188C110 158 120 128 126 100Z" fill="#fff" stroke="#111" strokeWidth="12" />
-                <path d="M30 214C32 200 46 195 58 201C68 207 64 224 53 230C41 235 28 228 30 214Z" fill="#e6e6e6" />
-                <path d="M-150 120C-170 60-150 0-90-30C-20-70 70-80 120-40C165-5 170 60 140 110C120 140 80 150 40 140C0 132-40 135-80 150C-115 162-142 150-150 120Z" fill="#fff" stroke="#111" strokeWidth="12" />
-                <path d="M-120 60C-80 40-40 45-10 70M-130 105C-95 90-60 95-35 118" fill="none" stroke="#111" strokeWidth="10" />
+              <g fill="#fff" stroke="#111" strokeWidth="12">
+                <path d="M-120 70C-130 10-100-50-40-80C20-110 110-100 150-50C175-15 160 40 130 80C80 110-60 115-120 70Z" />
+                <path d="M-118 62C-125 98-118 130-98 143C-80 153-62 141-60 114L-58 72Z" />
+                <path d="M-62 72C-66 120-60 160-38 173C-18 183 2 168 2 138L4 80Z" />
+                <path d="M2 80C-2 128 4 168 26 180C48 190 68 173 68 142L70 80Z" />
+                <path d="M68 78C66 116 72 152 92 162C112 171 130 154 130 126L128 70Z" />
               </g>
-            </g>
+              <path d="M-108 104q14 8 28 0M-50 118q16 9 32 0M14 120q16 9 32 0M78 108q14 8 28 0" fill="none" stroke="#111" strokeWidth="8" />
+              <path d="M-30-40C-10-20 10 10 18 40M40-60C60-30 70 0 74 36" fill="none" stroke="#111" strokeWidth="7" opacity=".3" />
+            </g></g>
           </g>
           </g>
         </g>
