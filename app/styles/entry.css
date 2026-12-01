@@ -154,7 +154,7 @@
 .loki[data-mood="pagi"] .lp-shadow { animation:lp-shadow 5s cubic-bezier(.45,0,.55,1) infinite alternate; }
 @keyframes lp-shadow { from { transform:translateX(-20px); } to { transform:translateX(20px); } }
 
-.lp-stream, .lp-art, .lp-steam, .lp-hearts, .lp-phones, .lp-sip, .lp-desk, .lp-table, .lp-mj, .lp-tcg, .lp-arms, .lp-tile, .lp-card, .lp-beanie { opacity:0; transition:opacity .6s ease; }
+.lp-stream, .lp-art, .lp-steam, .lp-hearts, .lp-phones, .lp-sip, .lp-desk, .lp-table, .lp-mj, .lp-tcg, .lp-arms, .lp-leftarm, .lp-tile, .lp-card, .lp-beanie { opacity:0; transition:opacity .6s ease; }
 .loki[data-mood="pagi"] :is(.lp-steam, .lp-hearts) { opacity:1; }
 .lp-stream { stroke-dasharray:160 200; }
 .loki[data-mood="pagi"] .lp-stream { animation:lp-stream 5s linear infinite; }
@@ -193,7 +193,7 @@
 
 /* Sore + malam: a high table seen slightly from above. The artwork's right arm is swapped for a cut-out copy
    (and the torso for an armless one) so it can swing down from the elbow and slam a tile/card */
-.loki:is([data-mood="sore"], [data-mood="malam"]) :is(.lp-table, .lp-arms) { opacity:1; }
+.loki:is([data-mood="sore"], [data-mood="malam"]) :is(.lp-table, .lp-arms, .lp-leftarm) { opacity:1; }
 .loki[data-mood="sore"] :is(.lp-mj, .lp-tile) { opacity:1; }
 .loki[data-mood="malam"] :is(.lp-tcg, .lp-card, .lp-beanie) { opacity:1; }
 .lp-torso-noarm { visibility:hidden; }
