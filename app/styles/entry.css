@@ -199,8 +199,8 @@
 .loki[data-mood="malam"] :is(.lp-tcg, .lp-fan, .lp-card, .lp-beanie) { opacity:1; }
 .lp-top { fill:#2f8f5b; transition:fill .6s ease; } .lp-slab { fill:#8a5a32; transition:fill .6s ease; }
 .loki[data-mood="malam"] .lp-top { fill:#3b2618; } .loki[data-mood="malam"] .lp-slab { fill:#2a1a10; }
-.lp-fore { transform-origin:0 0; transform:translate(2230px,2330px) rotate(130deg); }
-.lp-hand { transform-origin:0 0; transform:translate(0px,260px) rotate(-130deg); }
+.lp-fore { transform-origin:0 0; transform:translate(2380px,2380px) rotate(180deg); }
+.lp-hand { transform-origin:0 0; transform:translate(0px,260px) rotate(-180deg); }
 .lp-beanie { transform:translateY(-240px); transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.5,.5,1); }
 .loki[data-mood="malam"] .lp-beanie { transform:none; }
 .lp-mugsteam path { animation:lp-mugsteam 2.8s ease-in-out infinite; }
@@ -214,26 +214,26 @@
 
 /* one shared swing: rest -> lift (wind-up) -> fast slam -> hold -> ease back. --slam is the impact angle */
 @keyframes lp-swing {
-  0%, 22% { transform:translate(2230px,2330px) rotate(130deg); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  38% { transform:translate(2230px,2330px) rotate(160deg); animation-timing-function:cubic-bezier(.6,0,.9,.4); }
-  46% { transform:translate(2230px,2330px) rotate(var(--slam)); animation-timing-function:cubic-bezier(.2,.6,.4,1); }
-  50% { transform:translate(2230px,2330px) rotate(calc(var(--slam) + 3deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  62% { transform:translate(2230px,2330px) rotate(calc(var(--slam) + 2deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  86%, 100% { transform:translate(2230px,2330px) rotate(130deg); }
+  0%, 22% { transform:translate(2380px,2380px) rotate(180deg); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  38% { transform:translate(2380px,2380px) rotate(194deg); animation-timing-function:cubic-bezier(.6,0,.9,.4); }
+  46% { transform:translate(2380px,2380px) rotate(var(--slam)); animation-timing-function:cubic-bezier(.2,.6,.4,1); }
+  50% { transform:translate(2380px,2380px) rotate(calc(var(--slam) + 3deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  62% { transform:translate(2380px,2380px) rotate(calc(var(--slam) + 2deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  86%, 100% { transform:translate(2380px,2380px) rotate(180deg); }
 }
 @keyframes lp-swing-hand {
-  0%, 22% { transform:translate(0px,260px) rotate(-130deg); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  38% { transform:translate(0px,260px) rotate(-160deg); animation-timing-function:cubic-bezier(.6,0,.9,.4); }
+  0%, 22% { transform:translate(0px,260px) rotate(-180deg); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  38% { transform:translate(0px,260px) rotate(-194deg); animation-timing-function:cubic-bezier(.6,0,.9,.4); }
   46% { transform:translate(0px,260px) rotate(calc(var(--slam) * -1)); animation-timing-function:cubic-bezier(.2,.6,.4,1); }
   50% { transform:translate(0px,260px) rotate(calc(var(--slam) * -1 - 3deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
   62% { transform:translate(0px,260px) rotate(calc(var(--slam) * -1 - 2deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  86%, 100% { transform:translate(0px,260px) rotate(-130deg); }
+  86%, 100% { transform:translate(0px,260px) rotate(-180deg); }
 }
 /* the held tile/card is let go on impact and a fresh one is picked up on the way back */
 @keyframes lp-held { 0%, 46% { opacity:1; } 46.5%, 60% { opacity:0; } 68%, 100% { opacity:1; } }
 @keyframes lp-placed { 0%, 46% { opacity:0; } 46.5%, 84% { opacity:1; } 96%, 100% { opacity:0; } }
-.loki[data-mood="sore"] { --slam:104deg; }
-.loki[data-mood="malam"] { --slam:104deg; }
+.loki[data-mood="sore"] { --slam:115deg; }
+.loki[data-mood="malam"] { --slam:125deg; }
 .loki:is([data-mood="sore"], [data-mood="malam"]) .lp-fore { animation:lp-swing var(--cycle) infinite; }
 .loki:is([data-mood="sore"], [data-mood="malam"]) .lp-hand { animation:lp-swing-hand var(--cycle) infinite; }
 .loki:is([data-mood="sore"], [data-mood="malam"]) .lp-item { animation:lp-held var(--cycle) linear infinite; }
@@ -260,7 +260,7 @@
 @keyframes lp-doze { 0% { transform:rotate(-2deg); } 28% { transform:rotate(11deg) translateY(56px); } 32% { transform:rotate(-4deg) translateY(-16px); } 38%, 100% { transform:rotate(-2deg); } }
 .loki[data-mood="malam"] :is(.lp-torso, .lp-follow) { animation:lp-slump 6s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes lp-slump { 0%, 38%, 100% { transform:none; } 28% { transform:translateY(22px) rotate(.8deg); } 32% { transform:translateY(-12px); } 48% { transform:translateY(10px) rotate(.5deg); } 62% { transform:translateY(4px); } }
-.lp-spark { transform-origin:1960px 2630px; }
+.lp-spark { transform-origin:2148px 2630px; }
 .loki[data-mood="malam"] .lp-spark { animation:lp-spark 6s ease-out infinite; }
 @keyframes lp-spark { 0%, 45.5% { opacity:0; transform:scale(.3); } 48% { opacity:1; transform:scale(1.2) rotate(20deg); } 60%, 100% { opacity:0; transform:scale(.6) rotate(45deg); } }
 .loki[data-mood="malam"] .lp-z.z1 { animation:lp-z-a 6s ease-out infinite; }
