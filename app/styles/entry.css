@@ -207,7 +207,8 @@
 .lp-mugsteam path:nth-child(2) { animation-delay:-.9s; }
 .lp-mugsteam path:nth-child(3) { animation-delay:-1.8s; }
 @keyframes lp-mugsteam { 0% { opacity:0; transform:translateY(40px); } 40% { opacity:.9; } 100% { opacity:0; transform:translateY(-160px); } }
-.lp-left { transform-origin:1800px 2010px; }
+/* the left hand and the right forearm are drawn above the table but move with the torso, so joints never split */
+.lp-follow { transform-origin:1200px 5150px; }
 .lp-mj-slam, .lp-spark, .lp-z, .lp-placed { opacity:0; }
 .lp-item { transition:none; }
 
@@ -229,7 +230,7 @@
   86%, 100% { transform:translate(0px,260px) rotate(-130deg); }
 }
 /* the held tile/card is let go on impact and a fresh one is picked up on the way back */
-@keyframes lp-held { 0%, 46% { opacity:1; } 46.5%, 74% { opacity:0; } 86%, 100% { opacity:1; } }
+@keyframes lp-held { 0%, 46% { opacity:1; } 46.5%, 60% { opacity:0; } 68%, 100% { opacity:1; } }
 @keyframes lp-placed { 0%, 46% { opacity:0; } 46.5%, 84% { opacity:1; } 96%, 100% { opacity:0; } }
 .loki[data-mood="sore"] { --slam:104deg; }
 .loki[data-mood="malam"] { --slam:104deg; }
@@ -243,12 +244,10 @@
 /* sore: klak! tile slam with a small body follow-through; humming, sipping-mug hand bobs */
 .loki[data-mood="sore"] .lp-mj-slam { animation:lp-slam 4.8s linear infinite; }
 @keyframes lp-slam { 0%, 45.5%, 58%, 100% { opacity:0; } 46.5%, 54% { opacity:1; } }
-.loki[data-mood="sore"] .lp-torso { animation:lp-lean 4.8s cubic-bezier(.45,0,.55,1) infinite; }
+.loki[data-mood="sore"] :is(.lp-torso, .lp-follow) { animation:lp-lean 4.8s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes lp-lean { 0%, 22%, 90%, 100% { transform:none; } 38% { transform:translateY(-8px) rotate(-.5deg); } 48% { transform:translateY(14px) rotate(.9deg); } 62% { transform:translateY(8px) rotate(.5deg); } }
 .loki[data-mood="sore"] .lp-head { animation:lp-head-mj 4.8s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes lp-head-mj { 0%, 100% { transform:rotate(-1.5deg); } 22% { transform:rotate(1.5deg); } 38% { transform:rotate(-2.5deg) translateY(-8px); } 48% { transform:rotate(4deg) translateY(24px); } 64% { transform:rotate(2deg) translateY(10px); } 85% { transform:rotate(0deg); } }
-.loki[data-mood="sore"] .lp-left { animation:lp-left 4.8s cubic-bezier(.45,0,.55,1) infinite; }
-@keyframes lp-left { 0%, 22%, 90%, 100% { transform:none; } 48% { transform:translateY(12px) rotate(1deg); } 64% { transform:translateY(6px); } }
 
 .lp-note { opacity:0; }
 .loki[data-mood="sore"] .lp-note.n1 { animation:lp-note-a 3.6s ease-out infinite; }
@@ -259,11 +258,9 @@
 /* malam: dozes off over the cards (z z Z), jolts awake and plays a card onto the mat */
 .loki[data-mood="malam"] .lp-head { animation:lp-doze 6s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes lp-doze { 0% { transform:rotate(-2deg); } 28% { transform:rotate(11deg) translateY(56px); } 32% { transform:rotate(-4deg) translateY(-16px); } 38%, 100% { transform:rotate(-2deg); } }
-.loki[data-mood="malam"] .lp-torso { animation:lp-slump 6s cubic-bezier(.45,0,.55,1) infinite; }
+.loki[data-mood="malam"] :is(.lp-torso, .lp-follow) { animation:lp-slump 6s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes lp-slump { 0%, 38%, 100% { transform:none; } 28% { transform:translateY(22px) rotate(.8deg); } 32% { transform:translateY(-12px); } 48% { transform:translateY(10px) rotate(.5deg); } 62% { transform:translateY(4px); } }
-.loki[data-mood="malam"] .lp-left { animation:lp-fan 6s cubic-bezier(.45,0,.55,1) infinite; }
-@keyframes lp-fan { 0%, 38%, 100% { transform:none; } 28% { transform:translateY(36px) rotate(2deg); } }
-.lp-spark { transform-origin:1880px 2630px; }
+.lp-spark { transform-origin:1960px 2630px; }
 .loki[data-mood="malam"] .lp-spark { animation:lp-spark 6s ease-out infinite; }
 @keyframes lp-spark { 0%, 45.5% { opacity:0; transform:scale(.3); } 48% { opacity:1; transform:scale(1.2) rotate(20deg); } 60%, 100% { opacity:0; transform:scale(.6) rotate(45deg); } }
 .loki[data-mood="malam"] .lp-z.z1 { animation:lp-z-a 6s ease-out infinite; }
