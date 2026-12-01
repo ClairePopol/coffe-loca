@@ -154,7 +154,7 @@
 .loki[data-mood="pagi"] .lp-shadow { animation:lp-shadow 5s cubic-bezier(.45,0,.55,1) infinite alternate; }
 @keyframes lp-shadow { from { transform:translateX(-20px); } to { transform:translateX(20px); } }
 
-.lp-stream, .lp-art, .lp-steam, .lp-hearts, .lp-phones, .lp-sip, .lp-desk, .lp-table, .lp-mj, .lp-tcg, .lp-arms, .lp-hotcup, .lp-fan, .lp-tile, .lp-card, .lp-beanie, .lp-uparm { opacity:0; transition:opacity .6s ease; }
+.lp-stream, .lp-art, .lp-steam, .lp-hearts, .lp-phones, .lp-sip, .lp-desk, .lp-table, .lp-mj, .lp-tcg, .lp-arms, .lp-tile, .lp-card, .lp-beanie { opacity:0; transition:opacity .6s ease; }
 .loki[data-mood="pagi"] :is(.lp-steam, .lp-hearts) { opacity:1; }
 .lp-stream { stroke-dasharray:160 200; }
 .loki[data-mood="pagi"] .lp-stream { animation:lp-stream 5s linear infinite; }
@@ -191,57 +191,46 @@
 @keyframes lp-pop-b { 0%,24% { opacity:0; transform:translate(1300px,1750px) scale(.5); } 30% { opacity:1; } 46%,100% { opacity:0; transform:translate(900px,1150px) scale(1.1); } }
 @keyframes lp-pop-c { 0%,76% { opacity:0; transform:translate(2300px,1100px) scale(.5); } 82% { opacity:1; } 98%,100% { opacity:0; transform:translate(2500px,500px) scale(1); } }
 
-/* Sore + malam: a high table seen slightly from above. The left hand is the artwork's own fist (holds a mug
-   by its handle or a fan of cards); the right forearm swings from the elbow while the hand counter-rotates so
-   the tile/card it grips stays upright, and on impact it is left lying on the table */
-.loki:is([data-mood="sore"], [data-mood="malam"]) :is(.lp-table, .lp-arms, .lp-uparm) { opacity:1; }
-.loki[data-mood="sore"] :is(.lp-mj, .lp-hotcup, .lp-tile) { opacity:1; }
-.loki[data-mood="malam"] :is(.lp-tcg, .lp-fan, .lp-card, .lp-beanie) { opacity:1; }
+/* Sore + malam: a high table seen slightly from above. The artwork's right arm is swapped for a cut-out copy
+   (and the torso for an armless one) so it can swing down from the elbow and slam a tile/card */
+.loki:is([data-mood="sore"], [data-mood="malam"]) :is(.lp-table, .lp-arms) { opacity:1; }
+.loki[data-mood="sore"] :is(.lp-mj, .lp-tile) { opacity:1; }
+.loki[data-mood="malam"] :is(.lp-tcg, .lp-card, .lp-beanie) { opacity:1; }
+.lp-torso-noarm { visibility:hidden; }
+.loki:is([data-mood="sore"], [data-mood="malam"]) .lp-torso-noarm { visibility:visible; }
+.loki:is([data-mood="sore"], [data-mood="malam"]) .lp-torso-full { visibility:hidden; }
 .lp-top { fill:#2f8f5b; transition:fill .6s ease; } .lp-slab { fill:#8a5a32; transition:fill .6s ease; }
 .loki[data-mood="malam"] .lp-top { fill:#3b2618; } .loki[data-mood="malam"] .lp-slab { fill:#2a1a10; }
-.lp-fore { transform-origin:0 0; transform:translate(2380px,2380px) rotate(180deg); }
-.lp-hand { transform-origin:0 0; transform:translate(0px,260px) rotate(-180deg); }
 .lp-beanie { transform:translateY(-240px); transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.5,.5,1); }
 .loki[data-mood="malam"] .lp-beanie { transform:none; }
 .lp-mugsteam path { animation:lp-mugsteam 2.8s ease-in-out infinite; }
 .lp-mugsteam path:nth-child(2) { animation-delay:-.9s; }
 .lp-mugsteam path:nth-child(3) { animation-delay:-1.8s; }
 @keyframes lp-mugsteam { 0% { opacity:0; transform:translateY(40px); } 40% { opacity:.9; } 100% { opacity:0; transform:translateY(-160px); } }
-/* the left hand and the right forearm are drawn above the table but move with the torso, so joints never split */
+/* the swinging arm moves with the torso, so the shoulder joint never splits */
 .lp-follow { transform-origin:1200px 5150px; }
+.lp-chop { transform-origin:120px 2020px; }
 .lp-mj-slam, .lp-spark, .lp-z, .lp-placed { opacity:0; }
-.lp-item { transition:none; }
 
-/* one shared swing: rest -> lift (wind-up) -> fast slam -> hold -> ease back. --slam is the impact angle */
-@keyframes lp-swing {
-  0%, 22% { transform:translate(2380px,2380px) rotate(180deg); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  38% { transform:translate(2380px,2380px) rotate(194deg); animation-timing-function:cubic-bezier(.6,0,.9,.4); }
-  46% { transform:translate(2380px,2380px) rotate(var(--slam)); animation-timing-function:cubic-bezier(.2,.6,.4,1); }
-  50% { transform:translate(2380px,2380px) rotate(calc(var(--slam) + 3deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  62% { transform:translate(2380px,2380px) rotate(calc(var(--slam) + 2deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  86%, 100% { transform:translate(2380px,2380px) rotate(180deg); }
+/* rest -> small lift -> fast chop down onto the table -> bounce -> ease back up. --slam is the impact angle */
+@keyframes lp-chop {
+  0%, 22% { transform:rotate(0deg); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  38% { transform:rotate(-3deg); animation-timing-function:cubic-bezier(.6,0,.9,.4); }
+  46% { transform:rotate(var(--slam)); animation-timing-function:cubic-bezier(.2,.6,.4,1); }
+  50% { transform:rotate(calc(var(--slam) - 1.2deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  62% { transform:rotate(calc(var(--slam) - .6deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
+  86%, 100% { transform:rotate(0deg); }
 }
-@keyframes lp-swing-hand {
-  0%, 22% { transform:translate(0px,260px) rotate(-180deg); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  38% { transform:translate(0px,260px) rotate(-194deg); animation-timing-function:cubic-bezier(.6,0,.9,.4); }
-  46% { transform:translate(0px,260px) rotate(calc(var(--slam) * -1)); animation-timing-function:cubic-bezier(.2,.6,.4,1); }
-  50% { transform:translate(0px,260px) rotate(calc(var(--slam) * -1 - 3deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  62% { transform:translate(0px,260px) rotate(calc(var(--slam) * -1 - 2deg)); animation-timing-function:cubic-bezier(.45,0,.55,1); }
-  86%, 100% { transform:translate(0px,260px) rotate(-180deg); }
-}
-/* the held tile/card is let go on impact and a fresh one is picked up on the way back */
+/* the held tile/card is let go on impact (left lying on the table); a fresh one is in the fist on the way back */
 @keyframes lp-held { 0%, 46% { opacity:1; } 46.01%, 64% { opacity:0; } 64.01%, 100% { opacity:1; } }
 @keyframes lp-placed { 0%, 46% { opacity:0; } 46.01%, 90% { opacity:1; } 90.01%, 100% { opacity:0; } }
-.loki[data-mood="sore"] { --slam:110deg; }
-.loki[data-mood="malam"] { --slam:110deg; }
-.loki:is([data-mood="sore"], [data-mood="malam"]) .lp-fore { animation:lp-swing var(--cycle) infinite; }
-.loki:is([data-mood="sore"], [data-mood="malam"]) .lp-hand { animation:lp-swing-hand var(--cycle) infinite; }
+.loki[data-mood="sore"] { --slam:10deg; --cycle:4.8s; }
+.loki[data-mood="malam"] { --slam:9.5deg; --cycle:6s; }
+.loki:is([data-mood="sore"], [data-mood="malam"]) .lp-chop { animation:lp-chop var(--cycle) infinite; }
 .loki:is([data-mood="sore"], [data-mood="malam"]) .lp-item { animation:lp-held var(--cycle) linear infinite; }
 .loki:is([data-mood="sore"], [data-mood="malam"]) .lp-placed { animation:lp-placed var(--cycle) linear infinite; }
-.loki[data-mood="sore"] { --cycle:4.8s; }
-.loki[data-mood="malam"] { --cycle:6s; }
 
-/* sore: klak! tile slam with a small body follow-through; humming, sipping-mug hand bobs */
+/* sore: klak! tile slam with a small body follow-through; humming */
 .loki[data-mood="sore"] .lp-mj-slam { animation:lp-slam 4.8s linear infinite; }
 @keyframes lp-slam { 0%, 45.5%, 58%, 100% { opacity:0; } 46.5%, 54% { opacity:1; } }
 .loki[data-mood="sore"] :is(.lp-torso, .lp-follow) { animation:lp-lean 4.8s cubic-bezier(.45,0,.55,1) infinite; }
@@ -260,7 +249,7 @@
 @keyframes lp-doze { 0% { transform:rotate(-2deg); } 28% { transform:rotate(11deg) translateY(56px); } 32% { transform:rotate(-4deg) translateY(-16px); } 38%, 100% { transform:rotate(-2deg); } }
 .loki[data-mood="malam"] :is(.lp-torso, .lp-follow) { animation:lp-slump 6s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes lp-slump { 0%, 38%, 100% { transform:none; } 28% { transform:translateY(22px) rotate(.8deg); } 32% { transform:translateY(-12px); } 48% { transform:translateY(10px) rotate(.5deg); } 62% { transform:translateY(4px); } }
-.lp-spark { transform-origin:2041px 2630px; }
+.lp-spark { transform-origin:1765px 2630px; }
 .loki[data-mood="malam"] .lp-spark { animation:lp-spark 6s ease-out infinite; }
 @keyframes lp-spark { 0%, 45.5% { opacity:0; transform:scale(.3); } 48% { opacity:1; transform:scale(1.2) rotate(20deg); } 60%, 100% { opacity:0; transform:scale(.6) rotate(45deg); } }
 .loki[data-mood="malam"] .lp-z.z1 { animation:lp-z-a 6s ease-out infinite; }
