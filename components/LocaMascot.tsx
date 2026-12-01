@@ -14,7 +14,7 @@ const HEART = "M0 60C-30 30-90 0-90-45-90-80-60-100-35-100-15-100 0-85 0-70 0-85
 /**
  * The barista (LocaPerson artwork) rigged from five layers cut out of the drawing: both legs, the torso, the
  * pouring hands (pitcher + cup) and the pin head, so it can shift its weight, tap a foot, tilt the pitcher and
- * bob its head. Pagi pours a latte; siang grooves with an iced coffee. Coordinates are in the artwork's pixel
+ * bob its head. Pagi pours a latte; siang works on a laptop at a high table, sipping an iced coffee. Coordinates are in the artwork's pixel
  * space (2312 x 8181); every layer image covers the full canvas.
  */
 function LocaPerson() {
@@ -32,32 +32,43 @@ function LocaPerson() {
             {layer("pour")}
             <path className="lp-stream" d="M2128 2430Q2112 2490 2084 2560" fill="none" stroke="#fffaf0" strokeWidth="46" strokeLinecap="round" />
             <ellipse className="lp-art" cx="2070" cy="2590" rx="70" ry="34" fill="#fffaf0" />
-            <g className="lp-ice" stroke="#5aa9d6" strokeWidth="10">
-              <rect className="lp-cube c1" x="2120" y="2440" width="90" height="80" rx="16" fill="#e8f7ff" />
-              <rect className="lp-cube c2" x="2040" y="2500" width="76" height="70" rx="14" fill="#d6f0ff" />
-            </g>
-            <g className="lp-drops" fill="#bfe6ff">
-              <path className="lp-drop d1" d="M2250 2560q-22 34 0 50 22-16 0-50z" /><path className="lp-drop d2" d="M2215 2640q-18 28 0 41 18-13 0-41z" />
-            </g>
             <g className="lp-steam" fill="none" stroke="#fff" strokeWidth="34" strokeLinecap="round">
               <path d="M2210 2420q-60-80 0-160t0-160" /><path d="M2290 2460q-60-80 0-160t0-160" />
             </g>
           </g>
           <g className="lp-head">
             {layer("head")}
-            <g className="lp-cap" stroke="#1a0d06" strokeWidth="16" strokeLinejoin="round">
-              <path d="M1560 300Q1830 250 2080 380Q1900 440 1640 410Z" fill="#fff4dc" />
-              <path d="M860 400Q860 -120 1330 -120Q1800 -110 1800 330Q1320 210 860 400Z" fill="#4a2414" />
-              <path d="M880 330Q1320 150 1795 265" fill="none" stroke="#fff4dc" strokeWidth="44" />
-              <circle cx="1330" cy="-118" r="44" fill="#ec321e" />
+            <g className="lp-phones" stroke="#1a0d06" strokeWidth="16" strokeLinejoin="round">
+              <path d="M840 560Q840 -230 1330 -230Q1820 -230 1815 540" fill="none" stroke="#2a2a33" strokeWidth="80" strokeLinecap="round" />
+              <rect x="740" y="400" width="190" height="320" rx="80" fill="#ec321e" />
+              <rect x="1730" y="380" width="190" height="320" rx="80" fill="#ec321e" />
             </g>
-            <path className="lp-sweat" d="M1840 470q-40 70 0 100 40-30 0-100z" fill="#bfe6ff" stroke="#5aa9d6" strokeWidth="10" />
           </g>
+          <g className="lp-sip">
+            <path d="M0 0L0-640" stroke="#111" strokeWidth="130" strokeLinecap="round" /><path d="M0 0L0-640" stroke="#fff" strokeWidth="96" strokeLinecap="round" />
+            <path d="M-125-980Q0-1090 125-980Z" fill="#f2fbff" stroke="#111" strokeWidth="14" />
+            <path d="M20-1030L95-1310" stroke="#111" strokeWidth="44" strokeLinecap="round" /><path d="M20-1030L95-1310" stroke="#ec321e" strokeWidth="26" strokeLinecap="round" />
+            <path d="M-115-980H115L90-640H-90Z" fill="#e6f5ff" stroke="#111" strokeWidth="14" strokeLinejoin="round" />
+            <path d="M-106-900H106L90-650H-90Z" fill="#8a5a3a" /><path d="M-110-935H110L106-900H-106Z" fill="#ead6b8" />
+            <rect x="-98" y="-830" width="196" height="70" fill="#ec321e" />
+            <ellipse cx="0" cy="-715" rx="112" ry="82" fill="#fff" stroke="#111" strokeWidth="16" />
+            <path d="M-60-740q30 20 60 0M0-740q30 20 60 0" fill="none" stroke="#111" strokeWidth="10" strokeLinecap="round" />
+          </g>
+        </g>
+        <g className="lp-desk">
+          <g stroke="#1a0d06" strokeWidth="18" strokeLinejoin="round">
+            <rect x="1520" y="2780" width="130" height="5240" fill="#3b2618" />
+            <rect x="1120" y="7990" width="930" height="100" rx="40" fill="#3b2618" />
+            <rect x="620" y="2700" width="1950" height="100" rx="20" fill="#6b4630" />
+            <path d="M1150 1760Q1150 1720 1190 1720H2310Q2350 1720 2350 1760V2640H1150Z" fill="#d5d9e0" />
+            <path d="M1070 2640H2430L2470 2705H1030Z" fill="#a9aeb8" />
+          </g>
+          <g transform="translate(1540 1960) scale(3)"><path d="M70 151C70 151 17 99 17 66 17 36 40 13 70 13s53 23 53 53c0 33-53 85-53 85z" fill="#ec321e" /><ellipse cx="70" cy="66" rx="24" ry="15" fill="#fff" transform="rotate(-30 70 66)" /></g>
+          <g className="lp-type" fill="#1f4f8f" fontSize="260" fontWeight="800"><text className="lp-t t1" x="0" y="0">&lt;/&gt;</text><text className="lp-t t2" x="0" y="0">✓</text><text className="lp-t t3" x="0" y="0">☕</text></g>
         </g>
         <g className="lp-hearts" fill="#ff5a5f">
           <path className="lp-heart h1" d={HEART} /><path className="lp-heart h2" d={HEART} />
         </g>
-        <g className="lp-notes" fill="#7a1519" fontSize="300" fontWeight="800"><text className="lp-note n1" x="0" y="0">♪</text><text className="lp-note n2" x="0" y="0">♫</text></g>
       </g>
     </svg>
   );
@@ -68,7 +79,7 @@ const RIFT = [0, 1, 2, 3];
 
 const SAYS: Record<DayPeriod, string> = {
   pagi: "Pagi! Ngopi dulu yuk ☕",
-  siang: "Siang-siang enaknya es kopi susu 🧊",
+  siang: "Wih enak nih kerja sambil ngopi di Loca",
   sore: "Sore-sore main mahjong sambil ngopi di Loca",
   malam: "Begadang main Riftbound, kopinya jangan lupa ☕",
 };
