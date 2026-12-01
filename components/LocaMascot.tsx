@@ -19,7 +19,8 @@ const HEART = "M0 60C-30 30-90 0-90-45-90-80-60-100-35-100-15-100 0-85 0-70 0-85
 function LocaPerson() {
   return (
     <svg className="lp-svg" viewBox="0 0 2312 8181">
-      <ellipse className="lp-shadow" cx="1180" cy="8120" rx="760" ry="90" fill="#000" opacity=".22" />
+      <defs><filter id="lp-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60" /></filter></defs>
+      <ellipse className="lp-shadow" cx="1300" cy="7880" rx="900" ry="230" fill="#3a0a06" opacity=".32" filter="url(#lp-blur)" />
       <g className="lp-body">
         <image href="/loca-person-body.webp" x="0" y="990" width="2312" height="7191" />
         <g className="lp-pour">

@@ -40,7 +40,7 @@
 @media (max-width:760px) {
   .entry-choice-top { width:88vw; padding:18px 0; font-size:13px; }
   .entry-choice-content { width:88vw; padding-bottom:40px; }
-  .loca-sign-wrap { margin-top:-16px; margin-bottom:-90px; }
+  .loca-sign-wrap { margin-top:-16px; margin-bottom:-90px; transform:translateX(13%); }
   .loca-sign { height:min(52vh,460px); }
   .entry-choice-actions { grid-template-columns:1fr; gap:10px; }
   .entry-choice-actions button { min-height:0; padding:18px 20px; border-radius:var(--radius); }
@@ -278,7 +278,10 @@
 }
 
 /* Morning: LocaPerson barista (layered artwork + SVG overlays) */
-.loki.is-person { width:clamp(60px,9.6vh,86px); translate:0 -98%; }
+.loki.is-person { width:clamp(50px,7.6vh,68px); translate:0 -96%; }
+.loki.is-person .loki-bubble { left:auto; right:calc(100% + 6px); bottom:auto; top:2%; transform-origin:100% 50%; }
+.loki.is-person .loki-bubble span:not(.is-on) { display:none; }
+.loki.is-person .loki-bubble::after { left:auto; right:-5px; bottom:auto; top:calc(50% - 6px); }
 .lp-svg { display:block; width:100%; height:auto; overflow:visible; }
 .lp-svg * { transform-box:view-box; }
 .lp-body { transform-origin:1180px 8150px; animation:lp-breathe 3.6s ease-in-out infinite alternate; }
@@ -297,5 +300,5 @@
 .lp-hearts .h2 { animation:lp-heart-b 4.8s ease-out infinite; }
 @keyframes lp-heart-a { 0%,60% { opacity:0; transform:translate(2200px,2420px) scale(.4); } 68% { opacity:1; } 100% { opacity:0; transform:translate(2380px,1900px) scale(1.6) rotate(14deg); } }
 @keyframes lp-heart-b { 0%,66% { opacity:0; transform:translate(2120px,2420px) scale(.3); } 74% { opacity:1; } 100% { opacity:0; transform:translate(2240px,1700px) scale(1.2) rotate(-12deg); } }
-@media (max-width:640px) { .loki.is-person { width:62px; } }
+@media (max-width:640px) { .loki.is-person { width:50px; } }
 @media (prefers-reduced-motion:reduce) { .lp-svg * { animation:none !important; } }
