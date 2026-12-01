@@ -22,6 +22,25 @@ const PIN = "M70 151C70 151 17 99 17 66 17 36 40 13 70 13s53 23 53 53c0 33-53 85
  * malam plays a card game (Riftbound) half asleep. Coordinates are in the artwork's pixel space (2312 x 8181);
  * every layer image covers the full canvas.
  */
+/** A Loca mug (red, white pin logo, steaming), drawn with its base centred on 0,0; about 300 x 300 artwork units. */
+function Mug() {
+  return (
+    <g className="lp-mug">
+      <g className="lp-mugsteam" fill="none" stroke="#fff" strokeWidth="26" strokeLinecap="round" opacity=".9">
+        <path d="M-70-360q-40-55 0-110t0-110" /><path d="M10-370q-40-55 0-110t0-110" /><path d="M85-360q-40-55 0-110t0-110" />
+      </g>
+      <path d="M135-245C265-250 265-60 128-75" fill="none" stroke="#111" strokeWidth="62" strokeLinecap="round" />
+      <path d="M135-245C265-250 265-60 128-75" fill="none" stroke="#ec321e" strokeWidth="34" strokeLinecap="round" />
+      <path d="M-150-300H150L136-28Q134 0 106 0H-106Q-134 0-136-28Z" fill="#ec321e" stroke="#111" strokeWidth="16" strokeLinejoin="round" />
+      <path d="M-118-270L-110-40" stroke="#fff" strokeWidth="22" strokeLinecap="round" opacity=".35" />
+      <g transform="translate(-50 -232) scale(.72)"><path d={PIN} fill="#fff" /><ellipse cx="70" cy="66" rx="24" ry="15" fill="#ec321e" transform="rotate(-30 70 66)" /></g>
+      <ellipse cx="0" cy="-300" rx="150" ry="34" fill="#fff" stroke="#111" strokeWidth="14" />
+      <ellipse cx="0" cy="-297" rx="124" ry="23" fill="#5a2e14" />
+      <ellipse cx="-14" cy="-299" rx="58" ry="10" fill="#c08a5a" />
+    </g>
+  );
+}
+
 function LocaPerson() {
   const layer = (name: string) => <image href={`/loca-person-${name}.webp`} x="0" y="0" width="2312" height="8181" />;
   const hand = <ellipse cx="0" cy="0" rx="104" ry="84" fill="#fff" stroke="#111" strokeWidth="16" />;
@@ -109,27 +128,30 @@ function LocaPerson() {
           </g>
           <g className="lp-tcg">
             <path d="M950 2565H2270L2350 2685H880Z" fill="#3a2f8f" stroke="#d9b45a" strokeWidth="10" />
-            {[[1000, 2585], [1160, 2585], [2040, 2585]].map(([x, y]) => <path key={x} d={`M${x} ${y}h120l14 80h-120z`} fill="#14121c" stroke="#d9b45a" strokeWidth="8" />)}
-            <g stroke="#14121c" strokeWidth="6"><circle cx="2200" cy="2620" r="26" fill="#e0622a" /><circle cx="2260" cy="2650" r="24" fill="#2f9e5b" /><circle cx="900" cy="2650" r="24" fill="#8a3fc7" /></g>
+            {[[1060, 2585], [1220, 2585], [2040, 2585]].map(([x, y]) => <path key={x} d={`M${x} ${y}h120l14 80h-120z`} fill="#14121c" stroke="#d9b45a" strokeWidth="8" />)}
+            <g stroke="#14121c" strokeWidth="6"><circle cx="2200" cy="2620" r="26" fill="#e0622a" /><circle cx="2260" cy="2650" r="24" fill="#2f9e5b" /><circle cx="1420" cy="2650" r="24" fill="#8a3fc7" /></g>
+            <g transform="translate(830 2660) scale(.8)"><Mug /></g>
             <path className="lp-spark" d="M1950 2470l30 70 70 30-70 30-30 70-30-70-70-30 70-30z" fill="#ffe08a" />
           </g>
         </g>
 
         {/* sore + malam: arms. Left hand holds a hot coffee (sore) or a fan of cards (malam); right hand plays */}
         <g className="lp-arms">
+          <path d="M1990 2040L2250 2450" stroke="#111" strokeWidth="130" strokeLinecap="round" /><path d="M1990 2040L2250 2450" stroke="#fff" strokeWidth="96" strokeLinecap="round" />
           <g className="lp-left">
             <g className="lp-hotcup">
-              <path d="M1810 1900q90 0 90 70t-90 70" fill="none" stroke="#111" strokeWidth="44" /><path d="M1810 1900q90 0 90 70t-90 70" fill="none" stroke="#fff" strokeWidth="22" />
-              <rect x="1620" y="1840" width="210" height="230" rx="40" fill="#ec321e" stroke="#111" strokeWidth="14" />
-              <ellipse cx="1725" cy="1855" rx="92" ry="26" fill="#6b3a1d" />
-              <g className="lp-hotsteam" fill="none" stroke="#fff" strokeWidth="30" strokeLinecap="round"><path d="M1690 1790q-40-60 0-120t0-120" /><path d="M1770 1800q-40-60 0-120t0-120" /></g>
+              <g transform="translate(1870 2080)"><Mug /></g>
+              <ellipse cx="1690" cy="1990" rx="96" ry="84" fill="#fff" stroke="#111" strokeWidth="16" />
+              <g fill="#fff" stroke="#111" strokeWidth="14">
+                <rect x="1700" y="1870" width="150" height="58" rx="29" /><rect x="1700" y="1935" width="160" height="58" rx="29" /><rect x="1700" y="2000" width="150" height="58" rx="29" />
+                <ellipse cx="1760" cy="1790" rx="62" ry="40" />
+              </g>
             </g>
             <g className="lp-fan">
               {[-30, -10, 10, 30].map((r) => <g key={r} transform={`rotate(${r} 1720 2060)`}><rect x="1650" y="1740" width="150" height="220" rx="16" fill="#0d1830" stroke="#d9b45a" strokeWidth="10" /><path d="M1725 1790l40 60-40 60-40-60z" fill="none" stroke="#d9b45a" strokeWidth="8" /></g>)}
             </g>
-            <g transform="translate(1720 2010)">{hand}</g>
+            <g className="lp-fanhand" transform="translate(1720 2010)">{hand}</g>
           </g>
-          <path d="M1990 2040L2250 2450" stroke="#111" strokeWidth="130" strokeLinecap="round" /><path d="M1990 2040L2250 2450" stroke="#fff" strokeWidth="96" strokeLinecap="round" />
           <g className="lp-fore">
             <path d="M0 0L0 320" stroke="#111" strokeWidth="130" strokeLinecap="round" /><path d="M0 0L0 320" stroke="#fff" strokeWidth="96" strokeLinecap="round" />
             <g className="lp-item">
