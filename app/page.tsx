@@ -165,7 +165,7 @@ function Navigation() {
 }
 
 function LocaSign() {
-  return <span className="loca-sign-wrap"><img className="loca-sign" src="/loca-sign.webp" alt="Coffee Loca - destination for coffee, food, hangout" width={830} height={1100} /></span>;
+  return <span className="loca-sign-wrap"><img className="loca-sign" src="/loca-sign.webp" alt="Coffee Loca - destination for coffee, food, hangout" width={830} height={1200} /></span>;
 }
 
 /** Small analog clock showing Medan time, with a ticking second hand. */
