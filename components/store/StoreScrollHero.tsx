@@ -6,6 +6,8 @@ import { lenisRef } from "@/lib/lenis";
 import PixelSprite, { type SpriteName } from "@/components/store/PixelSprite";
 import StoreHero from "@/components/store/StoreHero";
 import PixelKitsune from "@/components/store/PixelKitsune";
+import OfficialArt from "@/components/events/OfficialArt";
+import { EVENT_ART } from "@/lib/eventArt";
 
 /** World scroll speed: how many viewport widths the level moves over the whole hero scroll. */
 const WORLD_VW = 420;
@@ -197,6 +199,7 @@ function LevelBox({ level, progress, onPick }: { level: Level; progress: MotionV
       <h2>{level.title}</h2>
       <p>{level.text}</p>
       <button type="button" className="pxs-level-go" onClick={() => onPick(level.pick)}>{level.cta} <PixelSprite name="cursor" /></button>
+      {level.mascot && EVENT_ART && <OfficialArt art={EVENT_ART} compact />}
       {level.mascot && <PixelKitsune className="pxs-level-kit" />}
     </motion.article>
   );

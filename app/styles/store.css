@@ -748,3 +748,30 @@
   .events-banner p { font-size:14px; }
   .pxs-level-kit { --kit:96px; top:-74px; right:-8px; }
 }
+
+/* Official Riftbound artwork slot (lib/eventArt.ts) — pixel frame, effects stay outside the picture */
+.events-banner-side { position:relative; display:flex; flex:none; align-items:flex-end; gap:8px; }
+.events-kit.is-beside-art { --kit:120px; position:absolute; right:-28px; bottom:-34px; z-index:3; margin:0; }
+.official-art { position:relative; margin:0; animation:oaIn .7s cubic-bezier(.2,.9,.3,1.1) both; }
+.official-art-frame { display:block; width:min(300px,34vw); padding:6px; background:var(--px-panel); box-shadow:var(--px-frame),var(--px-drop); animation:oaFloat 4s ease-in-out .7s infinite; }
+.official-art-frame img { display:block; width:100%; height:auto; }
+.official-art figcaption { margin-top:12px; color:rgba(255,255,255,.55); font-family:var(--px-label); font-size:9px; letter-spacing:.04em; text-align:right; }
+.official-art-fx { position:absolute; inset:-18px; pointer-events:none; }
+.official-art-fx .px-sprite { position:absolute; height:auto; }
+.oa-spark { width:14px; color:var(--px-yellow); animation:pxTwinkle 1.3s steps(1) infinite; }
+.oa-spark-1 { top:0; left:0; }
+.oa-spark-2 { top:30%; right:0; color:var(--px-cyan); animation-delay:.5s; }
+.oa-spark-3 { bottom:14%; left:-4px; animation-delay:.9s; }
+.oa-heart { width:16px; opacity:0; animation:kitHeart 3.6s ease-out infinite; }
+.oa-heart-1 { right:8px; bottom:30%; animation-delay:.4s; }
+.oa-heart-2 { left:10px; bottom:46%; animation-delay:2s; }
+.official-art.is-compact { align-self:stretch; margin-top:6px; }
+.official-art.is-compact .official-art-frame { width:100%; max-width:150px; padding:4px; box-shadow:var(--px-frame-2),5px 5px 0 0 rgba(0,0,0,.3); }
+@keyframes oaIn { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes oaFloat { 0%,100% { translate:0 0; } 50% { translate:0 -6px; } }
+@media (max-width:760px) {
+  .events-banner-side { align-self:center; }
+  .official-art-frame { width:min(260px,70vw); }
+  .events-kit.is-beside-art { --kit:96px; right:-18px; bottom:-26px; }
+}
+@media (prefers-reduced-motion:reduce) { .official-art,.official-art-frame,.official-art-fx .px-sprite { animation:none; } .oa-heart { opacity:0; } }

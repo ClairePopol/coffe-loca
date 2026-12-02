@@ -5,6 +5,8 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { todayWib } from "@/lib/content";
 import PixelSprite from "@/components/store/PixelSprite";
 import PixelKitsune from "@/components/store/PixelKitsune";
+import OfficialArt from "@/components/events/OfficialArt";
+import { EVENT_ART } from "@/lib/eventArt";
 import { CATEGORY_COLUMNS, EVENT_COLUMNS, dateParts, eventsError, feeLabel, safeHttpUrl, type EventCategory, type EventItem } from "@/lib/events";
 
 export type EventsData = { events: EventItem[]; categories: EventCategory[]; loading: boolean; error: string };
@@ -79,7 +81,10 @@ export default function EventsBoard({ data }: { data: EventsData }) {
           <h3>Main bareng di Loca</h3>
           <p>Turnamen kartu, malam boardgame, dan kegiatan komunitas tiap minggu. Pilih game favoritmu, lalu daftar langsung.</p>
         </div>
-        <PixelKitsune className="events-kit" />
+        <div className="events-banner-side">
+          {EVENT_ART && <OfficialArt art={EVENT_ART} />}
+          <PixelKitsune className={`events-kit${EVENT_ART ? " is-beside-art" : ""}`} />
+        </div>
       </div>
       {categories.length > 0 && (
         <div className="store-cats store-tabs" role="tablist" aria-label="Kategori acara">
