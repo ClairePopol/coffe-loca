@@ -53,7 +53,7 @@ export default function StoreHeader({ brand = STORE_BRAND }: { brand?: Brand }) 
     <>
       <header className="site-header header-on-light">
         {brand.logo
-          ? <a className="wordmark store-logo" href={brand.href} aria-label={brand.label}><img src={brand.logo} alt="LOCA MART · Pokémon TCG store" width={1200} height={386} /></a>
+          ? <a className="wordmark store-logo" href="/" aria-label="Loca Mart, kembali ke menu pilihan"><img src={brand.logo} alt="LOCA MART · Pokémon TCG store" width={1200} height={386} /></a>
           : <Wordmark first="LOCA" second={brand.second} tagline={brand.tagline} label={brand.label} href={brand.href} />}
         <div className="header-actions">
           {user

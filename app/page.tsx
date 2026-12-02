@@ -129,7 +129,7 @@ function Navigation() {
   return (
     <>
       <header className={`site-header${lightSurface || open ? " header-on-light" : ""}`}>
-        <Wordmark href="#beranda" inverse />
+        <Wordmark href="/" inverse label="Coffe Loca, kembali ke menu pilihan" onClick={openChooser} />
         <div className="header-actions">
           {user ? <a className="header-profile-link" href="/profile" aria-label={`Buka profil ${accountName}`} title={accountName}>{user.user_metadata?.avatar_url ? <img src={user.user_metadata.avatar_url} alt="" /> : <span>{accountInitials}</span>}</a> : <a className="header-account-link" href="/login">LOGIN <span className="arrow-icon" aria-hidden="true" /></a>}
           <button className={`menu-toggle${open ? " is-open" : ""}`} onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="site-menu" aria-label={open ? "Tutup navigasi" : "Buka navigasi"}>
@@ -167,6 +167,13 @@ function LocaSign() {
   return <span className="loca-sign-wrap"><img className="loca-sign" src="/loca-sign.webp" alt="Coffee Loca - destination for coffee, food, hangout" width={916} height={1600} /></span>;
 }
 
+/** The COFFEE LOCA logo brings back the room chooser (01 CAFE / 02 TCG STORE) without reloading the page. */
+const CHOOSER_EVENT = "loca:open-chooser";
+function openChooser(event: React.MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault();
+  window.dispatchEvent(new Event(CHOOSER_EVENT));
+}
+
 function EntryChoice() {
   const [visible, setVisible] = useState(false);
   const [period, setPeriod] = useState<DayPeriod>("siang");
@@ -194,6 +201,9 @@ function EntryChoice() {
 
   useEffect(() => {
     setVisible(true);
+    const reopen = () => setVisible(true);
+    window.addEventListener(CHOOSER_EVENT, reopen);
+    return () => window.removeEventListener(CHOOSER_EVENT, reopen);
   }, []);
 
   useEffect(() => {
@@ -637,7 +647,7 @@ function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-main">
         <div className="footer-brand">
-          <Wordmark href="#beranda" />
+          <Wordmark href="/" label="Coffe Loca, kembali ke menu pilihan" onClick={openChooser} />
           <p>Kopi yang baik, teman yang baik, dan jeda kecil untuk dinikmati pelan-pelan.</p>
         </div>
         <nav className="footer-col" aria-label="Navigasi footer">
