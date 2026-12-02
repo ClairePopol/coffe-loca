@@ -50,7 +50,9 @@ function HeroReviewCta({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function drawFrame(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+/** Draws `image` to cover the canvas; with `next` + `mix` (0–1) the following frame is blended on top, so slow scrolling
+ *  (e.g. the hero auto-play drifting through a part) changes smoothly instead of jumping frame by frame. */
+function drawFrame(canvas: HTMLCanvasElement, image: HTMLImageElement, next?: HTMLImageElement, mix = 0) {
   if (!image.complete || !image.naturalWidth) return;
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -69,12 +71,18 @@ function drawFrame(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, rect.width, rect.height);
 
-  const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
-  const offsetX = (rect.width - drawWidth) / 2;
-  const offsetY = (rect.height - drawHeight) / 2;
-  ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+  const cover = (frame: HTMLImageElement) => {
+    const scale = Math.max(rect.width / frame.naturalWidth, rect.height / frame.naturalHeight);
+    const drawWidth = frame.naturalWidth * scale;
+    const drawHeight = frame.naturalHeight * scale;
+    ctx.drawImage(frame, (rect.width - drawWidth) / 2, (rect.height - drawHeight) / 2, drawWidth, drawHeight);
+  };
+  cover(image);
+  if (next && mix > 0.01) {
+    ctx.globalAlpha = Math.min(1, mix);
+    cover(next);
+    ctx.globalAlpha = 1;
+  }
 }
 
 export default function SequenceScroll() {
@@ -101,14 +109,17 @@ export default function SequenceScroll() {
   const draw = useCallback((progress: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const index = Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(progress * (FRAME_COUNT - 1))));
+    const exact = Math.min(FRAME_COUNT - 1, Math.max(0, progress * (FRAME_COUNT - 1)));
+    const index = Math.floor(exact);
     // Frames stream in gradually: fall back to the nearest frame that is already loaded.
     const frames = imagesRef.current;
     const usable = (image?: HTMLImageElement) => !!image && image.complete && image.naturalWidth > 0;
     let image: HTMLImageElement | undefined;
     for (let i = index; i >= 0 && !image; i--) if (usable(frames[i])) image = frames[i];
     for (let i = index + 1; i < FRAME_COUNT && !image; i++) if (usable(frames[i])) image = frames[i];
-    if (image) drawFrame(canvas, image);
+    // blend towards the next frame only when the exact frame is there (not while falling back to a neighbour)
+    const following = frames[index + 1];
+    if (image) drawFrame(canvas, image, image === frames[index] && usable(following) ? following : undefined, exact - index);
   }, []);
 
   useEffect(() => {
@@ -137,12 +148,13 @@ export default function SequenceScroll() {
       });
 
     // Only the first frame blocks the page. The rest stream in quietly, a few at a time, after it is shown.
-    const CONCURRENCY = 3;
+    const CONCURRENCY = 4;
     let next = 1;
     const worker = async () => {
       while (!cancelled && next < FRAME_COUNT) {
         await loadFrame(next++);
-        if (!cancelled && Math.round(progressRef.current * (FRAME_COUNT - 1)) === next - 1) draw(progressRef.current);
+        const shown = Math.floor(progressRef.current * (FRAME_COUNT - 1));
+        if (!cancelled && (shown === next - 1 || shown + 1 === next - 1)) draw(progressRef.current);
       }
     };
     const fallbackTimer = window.setTimeout(reveal, 3000);
