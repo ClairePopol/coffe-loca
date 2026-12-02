@@ -136,7 +136,7 @@ export default function StoreProfile() {
 
       <div className="store-actions">
         <a className="btn-red sprofile-btn" href="/store">BELANJA LAGI</a>
-        <a className="btn-outline sprofile-btn" href="/events">LIHAT EVENT</a>
+        <a className="btn-outline sprofile-btn" href="/store#event">LIHAT EVENT</a>
         <a className="btn-outline sprofile-btn" href="/profile">KARTU MEMBER COFFEE</a>
       </div>
       {confirmDialog}

@@ -5,6 +5,7 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { motion } from "motion/react";
 import StoreScrollHero from "@/components/store/StoreScrollHero";
 import { lenisRef } from "@/lib/lenis";
+import EventsBoard, { upcomingCount, useEventsData } from "@/components/events/EventsBoard";
 import PixelSprite, { PLACEHOLDER_SPRITES } from "@/components/store/PixelSprite";
 import {
   DEFAULT_CATEGORIES, PRODUCT_COLUMNS, type CartLine, type Category, type Product, type StoreCategory,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/store";
 
 type Sort = "new" | "price-asc" | "price-desc" | "name";
+type Mode = "belanja" | "event";
 type Placed = { id: number; message: string; url: string };
 type Notice = { tone: "ok" | "error"; text: string } | null;
 type Buyer = { id: string; name: string; approved: boolean; staff: boolean } | null;
@@ -35,6 +37,21 @@ export default function StoreApp() {
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [wish, setWish] = useState("");
+  // main menu of /store: BELANJA (catalogue) or EVENT (schedule, formerly /events). Also set by ?tab=event / #event.
+  const [mode, setMode] = useState<Mode>("belanja");
+  const eventsData = useEventsData();
+
+  useEffect(() => {
+    const fromUrl = (): Mode | null => {
+      const want = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get("tab") || "";
+      return want === "event" || want === "events" ? "event" : want === "belanja" ? "belanja" : null;
+    };
+    const initial = fromUrl();
+    if (initial) { setMode(initial); jumpToMenu(true); }
+    const onHash = () => { const next = fromUrl(); if (next) { setMode(next); jumpToMenu(false); } };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   useEffect(() => { setCart(readCart()); setCartReady(true); }, []);
   useEffect(() => { if (cartReady) writeCart(cart); }, [cart, cartReady]);
@@ -162,13 +179,27 @@ export default function StoreApp() {
     catch { setNotice({ tone: "error", text: "Tidak bisa menyalin otomatis. Tekan lama pada teks pesan untuk menyalin." }); }
   }
 
-  /** Hero level buttons: "boardgame" / "accessories" / "pokemon" (first pokemon_* category) / "all", then go to the catalogue. */
+  /** Scrolls to the BELANJA / EVENT menu (right after the hero). */
+  function jumpToMenu(instant: boolean) {
+    requestAnimationFrame(() => {
+      const lenis = lenisRef.current;
+      if (lenis) lenis.scrollTo("#katalog", instant ? { offset: -70, immediate: true } : { offset: -70, duration: 1.2 });
+      else document.getElementById("katalog")?.scrollIntoView({ behavior: instant ? "auto" : "smooth" });
+    });
+  }
+  function chooseMode(next: Mode) {
+    setMode(next);
+    window.history.replaceState(null, "", next === "event" ? "#event" : "#belanja");
+  }
+  /** Hero buttons: "event", or a catalogue category: "boardgame" / "accessories" / "pokemon" (first pokemon_* one) / "all". */
   function pickFromHero(key: string) {
-    const match = key === "all" ? null : categories.find((c) => c.id === key) ?? categories.find((c) => c.id.startsWith(key));
-    setCategory(match ? match.id : "all");
-    const lenis = lenisRef.current;
-    if (lenis) lenis.scrollTo("#katalog", { duration: 1.2, offset: -70 });
-    else document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" });
+    if (key === "event") chooseMode("event");
+    else {
+      const match = key === "all" ? null : categories.find((c) => c.id === key) ?? categories.find((c) => c.id.startsWith(key));
+      setCategory(match ? match.id : "all");
+      chooseMode("belanja");
+    }
+    jumpToMenu(false);
   }
 
   const noticeEl = notice && <p className={`notice store-notice${notice.tone === "error" ? " notice-error" : ""}`} role={notice.tone === "error" ? "alert" : "status"}>{notice.text}</p>;
@@ -184,8 +215,24 @@ export default function StoreApp() {
       onPick={pickFromHero}
     />
 
-    <section className="store-content store-shop" id="katalog" aria-label="Katalog">
-      <h2 className="px-section-title"><PixelSprite name="star" /> PILIH KATEGORI <PixelSprite name="star" /></h2>
+    <section className="store-content store-shop" id="katalog" aria-label="Loca Mart">
+      <h2 className="px-section-title"><PixelSprite name="star" /> PILIH MENU <PixelSprite name="star" /></h2>
+      <div className="pxm-menu" role="tablist" aria-label="Menu Loca Mart">
+        <button type="button" role="tab" id="tab-belanja" aria-selected={mode === "belanja"} aria-controls="panel-menu" className={mode === "belanja" ? "is-active" : ""} onClick={() => chooseMode("belanja")}>
+          <PixelSprite name="cursor" className="pxm-cursor" /><PixelSprite name="bag" className="pxm-icon" />
+          <span><strong>BELANJA</strong><small>Boardgame · TCG · Aksesori</small></span>
+          <b>x{products.length}</b>
+        </button>
+        <button type="button" role="tab" id="tab-event" aria-selected={mode === "event"} aria-controls="panel-menu" className={mode === "event" ? "is-active" : ""} onClick={() => chooseMode("event")}>
+          <PixelSprite name="cursor" className="pxm-cursor" /><PixelSprite name="trophy" className="pxm-icon" />
+          <span><strong>EVENT</strong><small>Turnamen &amp; kegiatan</small></span>
+          <b>x{upcomingCount(eventsData.events)}</b>
+        </button>
+      </div>
+
+      <div id="panel-menu" role="tabpanel" aria-labelledby={mode === "event" ? "tab-event" : "tab-belanja"} className="pxm-panel">
+      {mode === "event" ? <EventsBoard data={eventsData} /> : (<>
+      <h3 className="px-subtitle">PILIH KATEGORI</h3>
       <div className="store-cats store-tabs" role="tablist" aria-label="Kategori">
         <button type="button" role="tab" aria-selected={category === "all"} className={category === "all" ? "is-active" : ""} onClick={() => setCategory("all")}>
           <span className="store-tab-no"><PixelSprite name="cursor" className="px-tab-cursor" />00</span><span className="store-tab-copy"><strong>Semua</strong><small>SEMUA BARANG</small></span><span className="store-tab-count">x{products.length}</span>
@@ -239,6 +286,8 @@ export default function StoreApp() {
             })}
           </ul>
         )}
+      </>)}
+      </div>
 
       {count > 0 && !cartOpen && (
         <button type="button" className="store-cartbar" onClick={() => setCartOpen(true)}>

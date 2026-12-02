@@ -56,6 +56,10 @@ const SPRITES = {
     rows: ["......kkkk......", "....kkGGGGkk....", "...kGGgGGGGGk...", "..kGGGGGGgGGGk..", ".kGGgGGGGGGGGGk.", "kGGGGGGGgGGGGGGk"],
     palette: { k: OUTLINE, G: "#2f7a4a", g: "#43d17a" },
   },
+  trophy: {
+    rows: ["kkkkkkkkkkkk", "kYYYYYYYYYYk", "kYyYYYYYYoYk", "kYyYYYYYYoYk", ".kYYYYYYYok.", "..kYYYYYok..", "...kkYYkk...", "....kYok....", "...kYYYok...", "..kkkkkkkk..", "..kOOOOOOk..", "..kkkkkkkk.."],
+    palette: { k: OUTLINE, Y: "#ffcf3f", y: "#fff1a8", o: "#c98a00", O: "#7a3e14" },
+  },
   heart: {
     rows: [".RR.RR.", "RWRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R..."],
     palette: { R: "#e5262d", W: "#ffb3b3" },

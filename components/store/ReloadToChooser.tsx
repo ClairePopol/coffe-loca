@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * Store-room pages (/store, /events): a browser refresh sends visitors back to the room chooser on "/".
+ * Store-room page (/store, incl. its EVENT tab): a browser refresh sends visitors back to the room chooser on "/".
  * Only a real reload does this. Arriving from the chooser, a link, a typed URL or the back button
  * (navigation types "navigate" / "back_forward") keeps the page. The cart lives in localStorage, so it survives.
  */

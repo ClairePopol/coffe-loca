@@ -618,3 +618,64 @@
   .pxs-world span { flex:1; height:12px; padding:2px; }
   .pxs-title { top:128px; right:6vw; left:6vw; max-width:none; gap:12px; }
 }
+
+/* /store main menu: BELANJA / EVENT (game "select" screen) */
+.pxm-menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:0 0 36px; padding:4px; }
+.pxm-menu button { position:relative; display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; gap:16px; min-height:104px; padding:18px 22px; border:0; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame),var(--px-drop); font-family:var(--px-font); text-align:left; cursor:pointer; transition:transform .12s steps(2),background .12s; }
+.pxm-menu button:hover { transform:translateY(-4px); }
+.pxm-menu button.is-active { background:var(--px-red); }
+.pxm-cursor { width:0; height:18px; overflow:hidden; color:var(--px-yellow); }
+.pxm-menu button.is-active .pxm-cursor { width:13px; animation:pxBlink 1s steps(1) infinite; }
+.pxm-icon { width:48px; height:48px; filter:drop-shadow(4px 4px 0 rgba(0,0,0,.35)); }
+.pxm-menu strong { display:block; font-family:var(--px-display); font-size:clamp(24px,2.6vw,34px); font-weight:400; letter-spacing:.03em; line-height:1; text-shadow:3px 3px 0 var(--px-line); }
+.pxm-menu small { display:block; margin-top:8px; color:rgba(255,255,255,.75); font-family:var(--px-label); font-size:10px; letter-spacing:.05em; }
+.pxm-menu b { padding:5px 8px; color:var(--px-line); background:var(--px-yellow); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:12px; font-weight:400; }
+.pxm-menu button.is-active b { color:var(--px-red-d); background:#fff; }
+.px-subtitle { margin:0 0 4px; color:var(--px-cyan); font-family:var(--px-label); font-size:11px; font-weight:400; letter-spacing:.08em; }
+.pxm-panel { animation:pxPop .3s steps(3) both; }
+
+/* EVENT tab (formerly /events): pixel schedule cards */
+.store-pixel .events-board .store-tabs { margin-bottom:8px; }
+.store-pixel .events-heading { display:flex; align-items:center; gap:10px; margin:30px 0 18px; color:var(--px-yellow); font-family:var(--px-label); font-size:13px; font-weight:400; letter-spacing:.08em; }
+.store-pixel .events-heading .px-sprite { width:13px; height:13px; color:var(--px-cyan); }
+.store-pixel .event-list { gap:22px; padding:4px; }
+.store-pixel .event-card { grid-template-columns:88px minmax(0,1fr); gap:20px; padding:16px; border-radius:0; color:var(--px-line); background:var(--px-panel); box-shadow:var(--px-frame),var(--px-drop); transition:transform .15s steps(2); }
+.store-pixel .event-card:hover { transform:translate(-2px,-4px); box-shadow:var(--px-frame),var(--px-drop); }
+.store-pixel .event-card.is-past { opacity:.7; }
+.store-pixel .event-date { justify-content:flex-start; min-height:92px; padding:0 0 8px; overflow:hidden; border-radius:0; color:var(--px-line); background:#fff; box-shadow:var(--px-frame-2); }
+.store-pixel .event-date span { order:-1; width:100%; margin:0 0 8px; padding:5px 0; color:#fff; background:var(--px-red); font-family:var(--px-label); font-size:11px; letter-spacing:.06em; text-align:center; }
+.store-pixel .event-date b { color:var(--px-line); font-family:var(--px-font); font-size:36px; font-weight:700; }
+.store-pixel .event-card.is-past .event-date { background:#e6e0f0; }
+.store-pixel .event-card.is-past .event-date span { background:#6b6385; }
+.store-pixel .event-tag { border-radius:0; color:var(--px-line); background:var(--px-yellow); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:9px; font-weight:400; }
+.store-pixel .event-tag.is-today { color:var(--px-line); background:var(--px-green); }
+.store-pixel .event-meta small { color:#4a4166; font-family:var(--px-font); font-size:14px; }
+.store-pixel .event-body strong { color:var(--px-line); font-family:var(--px-font); font-size:22px; font-weight:700; letter-spacing:0; }
+.store-pixel .event-body p { color:#3d3555; }
+.store-pixel .event-fee { display:inline-flex; align-items:center; gap:8px; color:var(--px-red); font-family:var(--px-font); font-size:18px; font-weight:700; }
+.store-pixel .event-fee .px-coin { width:16px; height:16px; }
+.store-pixel .event-register { min-height:40px; font-size:11px; }
+.store-pixel .events-past { margin-top:36px; }
+.store-pixel .events-past summary { color:rgba(255,255,255,.7); font-family:var(--px-label); font-size:11px; font-weight:400; letter-spacing:.06em; }
+
+/* STAGE CLEAR: BELANJA + EVENT */
+.pxs-clear-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; }
+.pxs-clear .pxs-clear-event { color:var(--px-line); background:var(--px-yellow); }
+.pxs-clear .pxs-clear-event .px-sprite { color:var(--px-line); }
+
+@media (max-width:760px) {
+  .pxm-menu { gap:16px; margin-bottom:28px; }
+  .pxm-menu button { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; gap:8px 10px; min-height:0; padding:14px 12px; }
+  .pxm-cursor { display:none; }
+  .pxm-icon { width:34px; height:34px; grid-column:1; grid-row:1; }
+  .pxm-menu button>span { grid-column:1 / -1; grid-row:2; }
+  .pxm-menu b { grid-column:2; grid-row:1; align-self:start; font-size:10px; }
+  .pxm-menu strong { font-size:22px; }
+  .pxm-menu small { font-size:8px; }
+  .store-pixel .event-card { grid-template-columns:68px minmax(0,1fr); gap:14px; padding:12px; }
+  .store-pixel .event-date { min-height:76px; }
+  .store-pixel .event-date b { font-size:28px; }
+  .store-pixel .event-body strong { font-size:18px; }
+  .pxs-clear-actions { gap:14px; }
+}
+@media (max-width:760px) { .store-pixel .pxm-menu .pxm-cursor { display:none; } }

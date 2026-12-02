@@ -10,13 +10,13 @@ import Wordmark from "@/components/Wordmark";
 // Same pattern as the Coffee header in app/page.tsx (profile link + hamburger + fullscreen red menu),
 // but always on the light surface because /store has a white background.
 const menuItems = [
-  { title: "Katalog", href: "/store", number: "01", note: "BOARDGAME & POKÉMON" },
-  { title: "Event", href: "/events", number: "02", note: "TURNAMEN & KEGIATAN LOCA" },
+  { title: "Belanja", href: "/store#belanja", number: "01", note: "BOARDGAME · TCG · AKSESORI" },
+  { title: "Event", href: "/store#event", number: "02", note: "TURNAMEN & KEGIATAN LOCA" },
 ];
 
 export type Brand = { second: string; tagline: string; href: string; label: string; menuTop: string; next: string; logo?: string };
 const STORE_BRAND: Brand = { second: "STORE", tagline: "BOARDGAME · POKÉMON", href: "/store", label: "Loca Mart, ke katalog", menuTop: "NAVIGASI / LOCA MART", next: "/store", logo: "/store/locamart-logo.webp" };
-/** `brand` picks the wordmark / login-return page, so /store and /events share one header. */
+/** `brand` picks the wordmark / login-return page (/store and /store/profile). */
 export default function StoreHeader({ brand = STORE_BRAND }: { brand?: Brand }) {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);

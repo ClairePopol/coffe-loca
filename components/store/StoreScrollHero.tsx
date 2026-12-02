@@ -10,15 +10,17 @@ import StoreHero from "@/components/store/StoreHero";
 const WORLD_VW = 420;
 /** Collectibles along the level: `at` = scroll progress (0–1) where the player picks it up (+10 coins). */
 const PICKUPS: { at: number; sprite: SpriteName; lift: number }[] = [
-  { at: 0.21, sprite: "coin", lift: 0 }, { at: 0.26, sprite: "cardFire", lift: 1 }, { at: 0.31, sprite: "coin", lift: 2 }, { at: 0.36, sprite: "booster", lift: 1 },
-  { at: 0.47, sprite: "coin", lift: 0 }, { at: 0.52, sprite: "cardWater", lift: 2 }, { at: 0.57, sprite: "cardLeaf", lift: 1 }, { at: 0.62, sprite: "coin", lift: 0 },
-  { at: 0.71, sprite: "coin", lift: 2 }, { at: 0.76, sprite: "booster", lift: 1 }, { at: 0.81, sprite: "cardFire", lift: 0 }, { at: 0.85, sprite: "coin", lift: 2 },
+  { at: 0.2, sprite: "coin", lift: 0 }, { at: 0.24, sprite: "cardFire", lift: 1 }, { at: 0.28, sprite: "coin", lift: 2 }, { at: 0.32, sprite: "booster", lift: 1 },
+  { at: 0.4, sprite: "coin", lift: 0 }, { at: 0.44, sprite: "cardWater", lift: 2 }, { at: 0.49, sprite: "cardLeaf", lift: 1 },
+  { at: 0.59, sprite: "coin", lift: 2 }, { at: 0.64, sprite: "booster", lift: 1 },
+  { at: 0.77, sprite: "coin", lift: 0 }, { at: 0.81, sprite: "cardFire", lift: 2 }, { at: 0.85, sprite: "coin", lift: 1 },
 ];
-type Level = { no: string; title: string; text: string; range: [number, number, number, number]; sign: number; pick?: string };
+type Level = { no: string; title: string; text: string; range: [number, number, number, number]; sign: number; pick: string; cta: string };
 const LEVELS: Level[] = [
-  { no: "1-1", title: "Boardgame", text: "Game meja buat main bareng teman, dari yang santai sampai yang bikin mikir keras.", range: [0.17, 0.21, 0.38, 0.42], sign: 0.2, pick: "boardgame" },
-  { no: "1-2", title: "Pokémon TCG", text: "Booster, box, deck, sampai kartu satuan. Official retailer, weekly event di Loca.", range: [0.43, 0.47, 0.63, 0.67], sign: 0.46, pick: "pokemon" },
-  { no: "1-3", title: "Aksesori", text: "Sleeves, deck box, dan playmat biar koleksimu tetap aman dan kece.", range: [0.68, 0.72, 0.84, 0.87], sign: 0.7, pick: "accessories" },
+  { no: "1-1", title: "Boardgame", text: "Game meja buat main bareng teman, dari yang santai sampai yang bikin mikir keras.", range: [0.15, 0.19, 0.31, 0.34], sign: 0.18, pick: "boardgame", cta: "LIHAT BOARDGAME" },
+  { no: "1-2", title: "Pokémon TCG", text: "Booster, box, deck, sampai kartu satuan. Official retailer, weekly event di Loca.", range: [0.35, 0.39, 0.5, 0.53], sign: 0.38, pick: "pokemon", cta: "LIHAT POKÉMON TCG" },
+  { no: "1-3", title: "Aksesori", text: "Sleeves, deck box, dan playmat biar koleksimu tetap aman dan kece.", range: [0.54, 0.58, 0.67, 0.7], sign: 0.57, pick: "accessories", cta: "LIHAT AKSESORI" },
+  { no: "1-4", title: "Event & Turnamen", text: "Turnamen kartu, malam boardgame, dan kegiatan komunitas. Cek jadwalnya lalu daftar langsung.", range: [0.71, 0.75, 0.84, 0.87], sign: 0.74, pick: "event", cta: "LIHAT EVENT" },
 ];
 
 type Props = {
@@ -27,13 +29,14 @@ type Props = {
   player: string;
   items: number;
   bag: number;
-  /** level button → choose that category in the catalogue ("pokemon" matches the first pokemon_* category) */
+  /** level / stage-clear buttons: "event" opens the EVENT tab, anything else is a catalogue category ("pokemon" = first pokemon_* one, "all") */
   onPick: (key: string) => void;
 };
 
 /** /store hero as a tiny side-scrolling level, driven by page scroll (same idea as the Coffee home's sticky scroll hero):
  *  the title screen slides away, hills / ground scroll by in parallax, the Loca trainer walks right and collects
- *  TCG cards / booster packs / coins (HUD coin counter), level signs + text boxes pass by, then STAGE CLEAR → catalogue.
+ *  TCG cards / booster packs / coins (HUD coin counter), level signs + text boxes pass by (1-4 = events), then STAGE CLEAR →
+ *  BELANJA or EVENT.
  *  Visitors who prefer reduced motion get the static title screen. */
 export default function StoreScrollHero({ title, intro, player, items, bag, onPick }: Props) {
   const stageRef = useRef<HTMLElement>(null);
@@ -131,8 +134,11 @@ export default function StoreScrollHero({ title, intro, player, items, bag, onPi
 
         <motion.div className="pxs-clear" style={{ opacity: clearOpacity, scale: clearScale, visibility: clearVisibility }}>
           <strong>STAGE CLEAR!</strong>
-          <span>+{PICKUPS.length * 10} COIN · semua barang menunggu di toko</span>
-          <a className="px-start" href="#katalog" onClick={(event) => { event.preventDefault(); onPick("all"); }}><PixelSprite name="cursor" className="px-blink" /> MASUK TOKO</a>
+          <span>+{PICKUPS.length * 10} COIN · pilih mau belanja atau ikut event</span>
+          <span className="pxs-clear-actions">
+            <a className="px-start" href="#belanja" onClick={(event) => { event.preventDefault(); onPick("all"); }}><PixelSprite name="cursor" className="px-blink" /> BELANJA</a>
+            <a className="px-start pxs-clear-event" href="#event" onClick={(event) => { event.preventDefault(); onPick("event"); }}><PixelSprite name="cursor" /> EVENT</a>
+          </span>
         </motion.div>
 
         {LEVELS.map((level) => <Signpost key={level.no} label={level.no} at={level.sign} progress={progress} />)}
@@ -187,7 +193,7 @@ function LevelBox({ level, progress, onPick }: { level: Level; progress: MotionV
       <span className="pxs-level-no">LEVEL {level.no}</span>
       <h2>{level.title}</h2>
       <p>{level.text}</p>
-      {level.pick && <button type="button" className="pxs-level-go" onClick={() => onPick(level.pick!)}>LIHAT {level.title.toUpperCase()} <PixelSprite name="cursor" /></button>}
+      <button type="button" className="pxs-level-go" onClick={() => onPick(level.pick)}>{level.cta} <PixelSprite name="cursor" /></button>
     </motion.article>
   );
 }

@@ -21,7 +21,7 @@ import { periodForHour, type DayPeriod } from "@/lib/dayPeriod";
 const menuItems = [
   { title: "Awal cerita", href: "#cerita", number: "01", note: "KENALI CERITA KAMI" },
   { title: "Menu kami", href: "#menu", number: "02", note: "PILIH YANG KAMU SUKA" },
-  { title: "Event & turnamen", href: "/events", number: "03", note: "JADWAL KEGIATAN LOCA" },
+  { title: "Event & turnamen", href: "/store#event", number: "03", note: "JADWAL KEGIATAN LOCA" },
 ];
 
 type CategoryId = "comfort" | "snack" | "drinks";
@@ -53,7 +53,7 @@ function Navigation() {
   useScrollLock(open);
 
   function goTo(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
-    if (!href.startsWith("#")) return; // other pages (e.g. /events): let the browser navigate normally
+    if (!href.startsWith("#")) return; // other pages (e.g. /store#event): let the browser navigate normally
     event.preventDefault();
     setOpen(false);
     // Wait until the menu has released the scroll lock (Lenis running again), then glide to the section.

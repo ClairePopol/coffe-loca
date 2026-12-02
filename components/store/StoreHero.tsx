@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import PixelSprite from "@/components/store/PixelSprite";
 
-/** Black hero band shared by /store, /events and /store/profile (same look as the Coffee home sections).
+/** Black hero band for /store/profile (and the reduced-motion /store) (same look as the Coffee home sections).
  *  `pixel`: the Loca Store game look (title screen: pixel stars, the Loca trainer character with floating TCG cards / booster,
  *  a coffee-bean buddy on the ground strip, `hud` row). */
 export default function StoreHero({ id, kicker, side, title, children, pixel = false, hud }: { id: string; kicker: string; side: string; title: ReactNode; children?: ReactNode; pixel?: boolean; hud?: ReactNode }) {

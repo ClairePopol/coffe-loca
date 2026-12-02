@@ -9,7 +9,7 @@ import { CATEGORY_COLUMNS, feeLabel, safeHttpUrl, type EventCategory } from "@/l
 type Status = { tone: "ok" | "error"; text: string } | null;
 
 /**
- * Admin Store → "Acara": events shown on /events (and this month's on member profiles), plus their categories.
+ * Admin Store → "Acara": events shown in the EVENT tab of /store (and this month's on member profiles), plus their categories.
  * Admin Store / Admin Umum / Owner can manage these (RLS: can_manage_store()).
  */
 export default function AdminEvents({ userId, onCount }: { userId: string; onCount?: (n: number) => void }) {
@@ -75,7 +75,7 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
     const extra = catsMissing ? {} : { category_id: categoryId ? Number(categoryId) : null, fee, registration_url: optional(url) };
     const ok = await run(
       () => getSupabaseClient().from("events").insert({ title: text(data, "title"), detail: optional(text(data, "detail")), event_date: text(data, "date"), time_text: optional(text(data, "time")), created_by: userId, ...extra }),
-      "Acara ditambahkan. Tampil di halaman /events dan profil member.",
+      "Acara ditambahkan. Tampil di tab Event pada /store dan profil member.",
       "Acara gagal ditambahkan.",
     );
     if (ok) form.reset();
@@ -117,7 +117,7 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
     run(() => getSupabaseClient().from("events").update({ is_active: !item.is_active }).eq("id", item.id), item.is_active ? "Acara dinonaktifkan — tidak tampil lagi." : "Acara diaktifkan.", "Gagal mengubah status.");
 
   async function removeEvent(item: CafeEvent) {
-    const ok = await confirm({ title: `Hapus “${item.title}”?`, message: "Acara ini tidak akan tampil lagi di halaman /events dan profil member.", confirmLabel: "YA, HAPUS", tone: "danger" });
+    const ok = await confirm({ title: `Hapus “${item.title}”?`, message: "Acara ini tidak akan tampil lagi di tab Event (/store) dan profil member.", confirmLabel: "YA, HAPUS", tone: "danger" });
     if (ok) await run(() => getSupabaseClient().from("events").delete().eq("id", item.id), "Acara dihapus.", "Gagal menghapus.");
   }
 
@@ -126,7 +126,7 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
       {status && <p className={`notice admin-list-status${status.tone === "error" ? " notice-error" : ""}`} role={status.tone === "error" ? "alert" : "status"}>{status.text}</p>}
         {confirmDialog}
       <div className="admin-tabpanel admin-events-panel">
-          <p className="admin-content-hint"><b>Halaman /events</b> — tampil untuk semua pengunjung (tanpa login), dikelompokkan per kategori. Acara bulan berjalan yang belum lewat juga tampil di <b>What&rsquo;s Happening This Month</b> pada profil member.</p>
+          <p className="admin-content-hint"><b>Tab Event di /store</b> — tampil untuk semua pengunjung (tanpa login), dikelompokkan per kategori. Acara bulan berjalan yang belum lewat juga tampil di <b>What&rsquo;s Happening This Month</b> pada profil member.</p>
           {catsMissing && <p className="notice notice-error" role="alert">Kategori & biaya acara butuh update database. Jalankan supabase/events-page.sql di Supabase SQL Editor, lalu refresh. Sampai itu, acara tetap bisa dibuat tanpa kategori.</p>}
           <form className="admin-content-form" onSubmit={addEvent}>
             <label className="field"><span>NAMA ACARA</span><input name="title" required maxLength={80} placeholder="Contoh: Pokémon TCG Night" /></label>
