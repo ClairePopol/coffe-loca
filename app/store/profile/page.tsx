@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function StoreProfilePage() {
   return (
-    <main className="page-shell store-page">
+    <main className="page-shell store-page store-pixel">
       <StoreHeader />
       <StoreProfile />
       <PageFooter items={["COFFE LOCA · MEDAN", "LOCA STORE", "© 2026"]} />

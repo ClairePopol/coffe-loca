@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function StorePage() {
   return (
-    <main className="page-shell store-page">
+    <main className="page-shell store-page store-pixel">
       <ReloadToChooser />
       <StoreHeader />
       <StoreApp />

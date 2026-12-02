@@ -7,6 +7,7 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import { formatPhone, isPhoneAuthEmail, userPhone } from "@/lib/phone";
 import { roleLabel } from "@/lib/roles";
 import StoreHero from "@/components/store/StoreHero";
+import PixelSprite from "@/components/store/PixelSprite";
 import { ORDER_COLUMNS, formatIDR, statusLabel, storeError, type Order } from "@/lib/store";
 
 type Wish = { id: number; note: string; created_at: string };
@@ -73,7 +74,7 @@ export default function StoreProfile() {
   if (!user) {
     return (
       <>
-        <StoreHero id="sp-title" kicker="LOCA STORE" side="AKUN" title={<>Masuk untuk<br /><em>lihat pesananmu.</em></>}>
+        <StoreHero pixel id="sp-title" kicker="LOCA STORE" side="AKUN" title={<>Masuk untuk<br /><em>lihat pesananmu.</em></>}>
           <p>Pesanan dan titipan Loca Store tersimpan di akun member kamu.</p>
         </StoreHero>
         <section className="store-content store-shop"><div className="store-actions" style={{ marginTop: 0 }}><a className="btn-red sprofile-btn" href="/login?next=/store/profile">LOGIN / REGISTER</a></div></section>
@@ -83,11 +84,24 @@ export default function StoreProfile() {
 
   return (
     <>
-    <StoreHero id="sp-title" kicker="LOCA STORE" side="AKUN" title={<>Halo,<br /><em>{name.split(" ")[0]}.</em></>} />
+    <StoreHero
+      pixel
+      id="sp-title"
+      kicker="PLAYER 1"
+      side="AKUN LOCA STORE"
+      title={<>Halo,<br /><em>{name.split(" ")[0]}.</em></>}
+      hud={<>
+        <span className="px-hud-item"><small>LIFE</small><b className="px-hearts"><PixelSprite name="heart" /><PixelSprite name="heart" /><PixelSprite name="heart" /></b></span>
+        <span className="px-hud-item"><small>QUEST AKTIF</small><b>{String(openOrders).padStart(2, "0")}</b></span>
+        <span className="px-hud-item"><small>TOTAL PESANAN</small><b>{String(orders.length).padStart(3, "0")}</b></span>
+        <span className="px-hud-item"><small>TITIPAN</small><b>{String(wishes.length).padStart(2, "0")}</b></span>
+      </>}
+    />
     <section className="store-content store-shop sprofile" aria-label="Akun">
       <div className="sprofile-card">
         <span className="sprofile-avatar" aria-hidden="true">{initials}</span>
         <div>
+          <span className="px-p1">P1</span>
           <strong>{name}</strong>
           <small>{[contact, roleLabel(account.role)].filter(Boolean).join(" · ")}</small>
         </div>
@@ -97,7 +111,7 @@ export default function StoreProfile() {
       {pending && <p className="notice notice-error" role="status">Akunmu belum diverifikasi owner, jadi belum bisa memesan. Katalog tetap bisa kamu lihat.</p>}
       {error && <p className="notice notice-error" role="alert">{error}</p>}
 
-      <div className="sprofile-head"><h2>Pesanan saya</h2><span>{orders.length === 0 ? "BELUM ADA" : `${openOrders} AKTIF · ${orders.length} TOTAL`}</span></div>
+      <div className="sprofile-head"><h2><small>QUEST LOG</small>Pesanan saya</h2><span>{orders.length === 0 ? "BELUM ADA" : `${openOrders} AKTIF · ${orders.length} TOTAL`}</span></div>
       {orders.length === 0 ? <p className="store-empty">Belum ada pesanan. <a href="/store">Lihat katalog →</a></p> : (
         <ul className="sprofile-orders">
           {orders.map((order) => (
@@ -111,7 +125,7 @@ export default function StoreProfile() {
         </ul>
       )}
 
-      <div className="sprofile-head"><h2>Titipan saya</h2><span>{wishes.length === 0 ? "BELUM ADA" : `${wishes.length} TITIPAN`}</span></div>
+      <div className="sprofile-head"><h2><small>WISHLIST</small>Titipan saya</h2><span>{wishes.length === 0 ? "BELUM ADA" : `${wishes.length} TITIPAN`}</span></div>
       {wishes.length === 0 ? <p className="store-empty">Barang habis? Tekan “Titip cari” di katalog, kami kabari kalau sudah ada.</p> : (
         <ul className="sprofile-wishes">
           {wishes.map((wish) => (

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import StoreHero from "@/components/store/StoreHero";
+import PixelSprite, { PLACEHOLDER_SPRITES } from "@/components/store/PixelSprite";
 import {
   DEFAULT_CATEGORIES, PRODUCT_COLUMNS, type CartLine, type Category, type Product, type StoreCategory,
   categoryLabel, fetchCategories, formatIDR, hasStoreWhatsapp, orderMessage, readCart, stockState, storeError, whatsappUrl, writeCart,
@@ -115,7 +116,7 @@ export default function StoreApp() {
   function add(p: Product) {
     if (p.stock <= 0) return;
     setQty(p.id, qtyOf(p.id) + 1);
-    setNotice({ tone: "ok", text: `${p.name} masuk keranjang.` });
+    setNotice({ tone: "ok", text: `${p.name} masuk ke tas.` });
   }
 
   async function checkout() {
@@ -163,18 +164,32 @@ export default function StoreApp() {
 
   return (
     <>
-    <StoreHero id="store-title" kicker="LOCA STORE" side="BOARDGAME & POKÉMON" title={<>Bawa pulang<br /><em>serunya Loca.</em></>}>
+    <StoreHero
+      pixel
+      id="store-title"
+      kicker="LOCA STORE"
+      side="BOARDGAME · TCG · AKSESORI"
+      title={<>Bawa pulang<br /><em>serunya Loca.</em></>}
+      hud={<>
+        <span className="px-hud-item"><small>PLAYER</small><b>{buyer ? buyer.name.split(" ")[0].toUpperCase() : "GUEST"}</b></span>
+        <span className="px-hud-item"><small>LIFE</small><b className="px-hearts"><PixelSprite name="heart" /><PixelSprite name="heart" /><PixelSprite name="heart" /></b></span>
+        <span className="px-hud-item"><small>ITEM</small><b>{String(products.length).padStart(3, "0")}</b></span>
+        <span className="px-hud-item"><small>TAS</small><b><PixelSprite name="bag" />{String(count).padStart(2, "0")}</b></span>
+      </>}
+    >
       <p>Boardgame, kartu Pokémon, dan aksesori. Pilih barangnya, kirim pesanan lewat WhatsApp, lalu ambil di kedai atau kami atur pengirimannya.</p>
+      <a className="px-start" href="#katalog"><PixelSprite name="cursor" className="px-blink" /> TEKAN START</a>
     </StoreHero>
 
-    <section className="store-content store-shop" aria-label="Katalog">
+    <section className="store-content store-shop" id="katalog" aria-label="Katalog">
+      <h2 className="px-section-title"><PixelSprite name="star" /> PILIH KATEGORI <PixelSprite name="star" /></h2>
       <div className="store-cats store-tabs" role="tablist" aria-label="Kategori">
         <button type="button" role="tab" aria-selected={category === "all"} className={category === "all" ? "is-active" : ""} onClick={() => setCategory("all")}>
-          <span className="store-tab-no">00</span><span className="store-tab-copy"><strong>Semua</strong><small>SEMUA BARANG</small></span><span className="store-tab-count">{products.length}</span>
+          <span className="store-tab-no"><PixelSprite name="cursor" className="px-tab-cursor" />00</span><span className="store-tab-copy"><strong>Semua</strong><small>SEMUA BARANG</small></span><span className="store-tab-count">x{products.length}</span>
         </button>
         {categories.map((c, i) => (
           <button key={c.id} type="button" role="tab" aria-selected={category === c.id} className={category === c.id ? "is-active" : ""} onClick={() => setCategory(c.id)}>
-            <span className="store-tab-no">{String(i + 1).padStart(2, "0")}</span><span className="store-tab-copy"><strong>{c.label}</strong><small>KATEGORI</small></span><span className="store-tab-count">{counts.get(c.id) ?? 0}</span>
+            <span className="store-tab-no"><PixelSprite name="cursor" className="px-tab-cursor" />{String(i + 1).padStart(2, "0")}</span><span className="store-tab-copy"><strong>{c.label}</strong><small>KATEGORI</small></span><span className="store-tab-count">x{counts.get(c.id) ?? 0}</span>
           </button>
         ))}
       </div>
@@ -199,15 +214,16 @@ export default function StoreApp() {
               const s = stockState(p.stock);
               return (
                 <li key={p.id} className={`store-card${s.tone === "out" ? " is-out" : ""}`}>
-                  <span className="store-card-no">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="store-card-no">#{String(i + 1).padStart(2, "0")}</span>
                   <button type="button" className="store-card-art" onClick={() => setDetail(p)} aria-label={`Lihat ${p.name}`}>
-                    {p.image_url ? <img src={p.image_url} alt="" loading="lazy" /> : <img className="store-card-placeholder" src="/white-coffee-bean.png" alt="" />}
+                    {p.image_url ? <img src={p.image_url} alt="" loading="lazy" /> : <PixelSprite name={PLACEHOLDER_SPRITES[p.id % PLACEHOLDER_SPRITES.length]} className="store-card-placeholder" />}
                     <span className={`store-badge is-${s.tone}`}>{s.label}</span>
+                    {s.tone === "out" && <span className="px-soldout" aria-hidden="true">SOLD OUT</span>}
                   </button>
                   <small className="store-card-cat">{categoryLabel(p.category, categories)}{p.card_info ? ` · ${p.card_info}` : ""}</small>
                   <strong>{p.name}</strong>
-                  <span className="store-price">{formatIDR(p.price)}</span>
-                  <button type="button" className="btn-red store-add" disabled={s.tone === "out"} onClick={() => add(p)}>{s.tone === "out" ? "HABIS" : qtyOf(p.id) > 0 ? `DI KERANJANG (${qtyOf(p.id)})` : "TAMBAH"}</button>
+                  <span className="store-price"><PixelSprite name="coin" className="px-coin" />{formatIDR(p.price)}</span>
+                  <button type="button" className="btn-red store-add" disabled={s.tone === "out"} onClick={() => add(p)}>{s.tone === "out" ? "HABIS" : qtyOf(p.id) > 0 ? `DI TAS (${qtyOf(p.id)})` : "+ TAMBAH"}</button>
                 </li>
               );
             })}
@@ -216,7 +232,7 @@ export default function StoreApp() {
 
       {count > 0 && !cartOpen && (
         <button type="button" className="store-cartbar" onClick={() => setCartOpen(true)}>
-          <span>Keranjang · {count} barang</span><b>{formatIDR(total)}</b>
+          <PixelSprite name="bag" className="px-cartbar-bag" /><span>Tas · {count} barang</span><b>{formatIDR(total)}</b>
         </button>
       )}
 
@@ -224,14 +240,14 @@ export default function StoreApp() {
         <div className="store-overlay" role="dialog" aria-modal="true" aria-label={detail.name} onClick={(e) => { if (e.target === e.currentTarget) setDetail(null); }}>
           <div className="store-sheet">
             <button type="button" className="store-close" onClick={() => setDetail(null)} aria-label="Tutup">×</button>
-            <div className="store-sheet-art">{detail.image_url ? <img src={detail.image_url} alt={detail.name} /> : <img className="store-card-placeholder" src="/white-coffee-bean.png" alt="" />}</div>
+            <div className="store-sheet-art">{detail.image_url ? <img src={detail.image_url} alt={detail.name} /> : <PixelSprite name={PLACEHOLDER_SPRITES[detail.id % PLACEHOLDER_SPRITES.length]} className="store-card-placeholder" />}</div>
             <small className="store-card-cat">{categoryLabel(detail.category, categories)}{detail.card_info ? ` · ${detail.card_info}` : ""}</small>
             {noticeEl}
             <h2>{detail.name}</h2>
-            <p className="store-price">{formatIDR(detail.price)} <span className={`store-badge is-${stockState(detail.stock).tone}`}>{stockState(detail.stock).label}</span></p>
+            <p className="store-price"><PixelSprite name="coin" className="px-coin" />{formatIDR(detail.price)} <span className={`store-badge is-${stockState(detail.stock).tone}`}>{stockState(detail.stock).label}</span></p>
             {detail.description && <p className="store-desc">{detail.description}</p>}
             {detail.stock > 0 ? (
-              <button type="button" className="btn-red" onClick={() => { add(detail); setDetail(null); setCartOpen(true); }}>TAMBAH KE KERANJANG</button>
+              <button type="button" className="btn-red" onClick={() => { add(detail); setDetail(null); setCartOpen(true); }}>+ MASUKKAN KE TAS</button>
             ) : (
               <div className="store-wish">
                 <p>Barang ini sedang habis. Titip cari, kami kabari kalau sudah ada.</p>
@@ -244,7 +260,7 @@ export default function StoreApp() {
       )}
 
       {(cartOpen || placed) && (
-        <div className="store-overlay" role="dialog" aria-modal="true" aria-label="Keranjang" onClick={(e) => { if (e.target === e.currentTarget && !placing) { setCartOpen(false); } }}>
+        <div className="store-overlay" role="dialog" aria-modal="true" aria-label="Tas belanja" onClick={(e) => { if (e.target === e.currentTarget && !placing) { setCartOpen(false); } }}>
           <div className="store-sheet store-cart">
             <button type="button" className="store-close" onClick={() => { setCartOpen(false); setPlaced(null); }} aria-label="Tutup">×</button>
             {placed ? (
@@ -260,8 +276,8 @@ export default function StoreApp() {
               </>
             ) : (
               <>
-                <span className="eyebrow"><i /> KERANJANG</span>
-                <h2>{lines.length === 0 ? "Keranjang kosong." : "Periksa pesananmu."}</h2>
+                <span className="eyebrow"><i /> TAS BELANJA</span>
+                <h2>{lines.length === 0 ? "Tas masih kosong." : "Periksa pesananmu."}</h2>
                 {notice?.tone === "error" && noticeEl}
                 {lines.length > 0 && (
                   <ul className="store-lines">
@@ -282,7 +298,7 @@ export default function StoreApp() {
                   <>
                     <label className="field"><span>CATATAN (OPSIONAL)</span><input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="mis. ambil di kedai hari Sabtu" /></label>
                     <p className="store-total"><span>Total</span><b>{formatIDR(total)}</b></p>
-                    {!buyer && <p className="field-hint">Kamu perlu masuk sebagai member untuk memesan. Keranjang tetap tersimpan.</p>}
+                    {!buyer && <p className="field-hint">Kamu perlu masuk sebagai member untuk memesan. Isi tas tetap tersimpan.</p>}
                     <button type="button" className="btn-red" disabled={placing} onClick={checkout}>{placing ? "MEMPROSES…" : buyer ? "PESAN VIA WHATSAPP" : "MASUK UNTUK MEMESAN"}</button>
                   </>
                 )}
