@@ -75,17 +75,7 @@ export default function EventsBoard({ data }: { data: EventsData }) {
 
   return (
     <div className="events-board">
-      <div className="events-banner">
-        <div>
-          <span className="events-banner-kicker"><PixelSprite name="star" /> EVENT &amp; TURNAMEN</span>
-          <h3>Main bareng di Loca</h3>
-          <p>Turnamen kartu, malam boardgame, dan kegiatan komunitas tiap minggu. Pilih game favoritmu, lalu daftar langsung.</p>
-        </div>
-        <div className="events-banner-side">
-          {EVENT_ART && <OfficialArt art={EVENT_ART} />}
-          <PixelKitsune className={`events-kit${EVENT_ART ? " is-beside-art" : ""}`} />
-        </div>
-      </div>
+      {EVENT_ART && <div className="events-art-row"><OfficialArt art={EVENT_ART} /></div>}
       {categories.length > 0 && (
         <div className="store-cats store-tabs" role="tablist" aria-label="Kategori acara">
           <button type="button" role="tab" aria-selected={category === "all"} className={category === "all" ? "is-active" : ""} onClick={() => setCategory("all")}>
@@ -103,7 +93,10 @@ export default function EventsBoard({ data }: { data: EventsData }) {
         : error ? <p className="notice notice-error" role="alert">{error}</p>
         : (
           <>
-            <h3 className="events-heading"><PixelSprite name="star" /> AKAN DATANG</h3>
+            <div className="events-heading-row">
+              <h3 className="events-heading"><PixelSprite name="star" /> AKAN DATANG</h3>
+              <PixelKitsune className="events-kit" />
+            </div>
             {upcoming.length === 0
               ? <p className="store-empty">{category === "all" ? "Belum ada acara terjadwal. Pantau terus ya." : "Belum ada acara untuk kategori ini."}</p>
               : <ul className="event-list">{upcoming.map((e) => card(e, false))}</ul>}

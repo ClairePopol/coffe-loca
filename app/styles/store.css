@@ -775,3 +775,9 @@
   .events-kit.is-beside-art { --kit:96px; right:-18px; bottom:-26px; }
 }
 @media (prefers-reduced-motion:reduce) { .official-art,.official-art-frame,.official-art-fx .px-sprite { animation:none; } .oa-heart { opacity:0; } }
+/* EVENT tab without the text banner: fox spirit sits next to "AKAN DATANG", official art (if any) above the list */
+.events-heading-row { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin:22px 0 14px; }
+.events-heading-row .events-heading { margin:0 0 6px; }
+.events-heading-row .events-kit { --kit:120px; margin:0 6px -8px 0; }
+.events-art-row { display:flex; justify-content:center; margin:0 0 30px; }
+@media (max-width:760px) { .events-heading-row .events-kit { --kit:96px; } }
