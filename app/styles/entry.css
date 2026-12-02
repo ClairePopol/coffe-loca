@@ -17,8 +17,6 @@
 @keyframes entry-sign-in { from { opacity:0; translate:0 40px; scale:.92; } }
 @keyframes entry-sign-float { 50% { translate:0 -10px; } }
 @keyframes entry-card-in { from { opacity:0; translate:0 36px; } }
-.entry-choice-top { animation:entry-fade-down .8s var(--ease-out) .1s backwards; }
-.entry-choice-top { display:flex; width:min(840px,90vw); align-items:center; justify-content:space-between; gap:16px; margin:0 auto; padding:26px 0; color:#fff; font-size:15px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; }
 .entry-choice-content { display:flex; flex:1 0 auto; width:min(840px,90vw); flex-direction:column; align-items:center; justify-content:center; margin:0 auto; padding:0 0 70px; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .loca-sign-wrap { position:relative; z-index:0; display:block; transform:translateX(5.5%); margin-top:-24px; margin-bottom:-170px; filter:drop-shadow(0 22px 28px rgba(60,0,6,.45)); animation:entry-sign-in 1s var(--ease-out) .15s backwards,entry-sign-float 6s ease-in-out 1.2s infinite; }
@@ -27,6 +25,10 @@
 .entry-choice-actions button { position:relative; display:flex; min-height:164px; flex-direction:column; justify-content:flex-start; gap:10px; padding:22px 26px 24px; overflow:hidden; border:0; border-radius:var(--radius-lg); color:var(--ink); background:#fff; text-align:left; cursor:pointer; box-shadow:0 20px 44px rgba(50,0,6,.32); transition:transform .4s var(--ease-out),background .3s,color .3s; }
 .entry-choice-actions button { animation:entry-card-in .8s var(--ease-out) .55s backwards; }
 .entry-choice-actions button:nth-child(2) { animation-delay:.7s; }
+/* opening hours (same box as the first hero screen), bottom-right of the sign, sitting on the 02 card */
+.entry-hours-box { position:absolute; z-index:2; top:0; right:0; margin:0; translate:0 calc(-100% - 14px); animation:entry-card-in .8s var(--ease-out) .85s backwards; }
+.entry-hours-box .hero-hours-copy span, .entry-hours-box .hero-hours-copy strong { white-space:nowrap; }
+@media (max-width:760px) { .entry-hours-box { width:auto; height:56px; translate:0 calc(-100% - 10px); } .entry-hours-box .hero-hours-copy { gap:3px; padding:0 10px 0 12px; } .entry-hours-box .hero-hours-copy span { font-size:8px; letter-spacing:.12em; } .entry-hours-box .hero-hours-copy strong { font-size:15px; } .entry-hours-box .status-in-box { margin-right:10px; scale:.78; transform-origin:100% 50%; } }
 .entry-choice-actions button:hover,.entry-choice-actions button:focus-visible { transform:translateY(-6px); background:var(--ink); color:#fff; }
 .entry-choice-actions button:focus-visible { outline:2px solid #fff; outline-offset:4px; }
 .entry-card-tag { color:var(--red); font-size:var(--fs-label); font-weight:700; letter-spacing:var(--track-label); }
@@ -38,8 +40,7 @@
 .entry-choice-actions button:hover .arrow-icon { transform:translate(3px,-3px); }
 
 @media (max-width:760px) {
-  .entry-choice-top { width:88vw; padding:18px 0; font-size:13px; }
-  .entry-choice-content { width:88vw; padding-bottom:40px; }
+    .entry-choice-content { width:88vw; padding-bottom:40px; }
   .loca-sign-wrap { margin-top:-16px; margin-bottom:-90px; transform:translateX(13%); }
   .loca-sign { height:min(52vh,460px); }
   .entry-choice-actions { grid-template-columns:1fr; gap:10px; }
@@ -51,17 +52,6 @@
 @media (prefers-reduced-motion:reduce) {
   .entry-choice *,.entry-choice *::before,.entry-choice *::after { animation:none !important; }
 }
-
-.entry-hours { display:inline-flex; align-items:center; gap:10px; padding:5px 13px; border:2px solid #fff; border-radius:10px; background:rgba(8,14,40,.35); box-shadow:0 0 8px rgba(255,255,255,.55),0 0 22px rgba(255,255,255,.8),inset 0 0 14px rgba(255,255,255,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
-.entry-hours .tick-clock { width:18px; height:18px; color:#fff; filter:drop-shadow(0 0 5px rgba(255,255,255,.9)); overflow:visible; }
-.tick-second { animation:entry-tick 60s steps(60) infinite; }
-@keyframes entry-tick { to { transform:rotate(360deg); } }
-.tick-dots { display:inline-flex; align-items:center; gap:4px; }
-.tick-dots u { width:5px; height:5px; border-radius:50%; background:#fff; box-shadow:0 0 8px rgba(255,255,255,.95); animation:entry-tick-dot 1.2s steps(1) infinite; opacity:.25; }
-.tick-dots u:nth-child(2) { animation-delay:.4s; } .tick-dots u:nth-child(3) { animation-delay:.8s; }
-@keyframes entry-tick-dot { 0% { opacity:1; } 33% { opacity:.25; } 100% { opacity:.25; } }
-.entry-hours b { color:#fff; font-family:"Eight Bit Dragon","Press Start 2P",monospace; font-size:16px; font-weight:400; letter-spacing:.04em; line-height:1.1; text-shadow:0 0 3px #fff,0 0 9px rgba(255,255,255,.95),0 0 18px rgba(255,255,255,.6); }
-@media (max-width:760px) { .entry-hours { gap:7px; padding:4px 10px; } .entry-hours b { font-size:13px; } .entry-hours .tick-clock { width:15px; height:15px; } .tick-dots { gap:3px; } .tick-dots u { width:4px; height:4px; } }
 
 /* Sky decor: stars at night, drifting clouds + sun by day. Every period change cross-fades. */
 @property --bg1 { syntax:"<color>"; inherits:true; initial-value:#c4f1ff; }

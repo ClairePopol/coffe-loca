@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { FormEvent, Fragment, KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
+import { Fragment, KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
 import { coffeeAndDrinks, comfortFood, snacks, type Dish } from "@/lib/menu";
@@ -20,9 +20,7 @@ import { periodForHour, type DayPeriod } from "@/lib/dayPeriod";
 const menuItems = [
   { title: "Awal cerita", href: "#cerita", number: "01", note: "KENALI CERITA KAMI" },
   { title: "Menu kami", href: "#menu", number: "02", note: "PILIH YANG KAMU SUKA" },
-  { title: "Reservation", href: "#reservation", number: "03", note: "SIAPKAN JEDA TERBAIKMU" },
-  { title: "Lokasi & jam buka", href: "#lokasi-loca", number: "04", note: "TEMUKAN COFFEE LOCA" },
-  { title: "Event & turnamen", href: "/events", number: "05", note: "JADWAL KEGIATAN LOCA" },
+  { title: "Event & turnamen", href: "/events", number: "03", note: "JADWAL KEGIATAN LOCA" },
 ];
 
 type CategoryId = "comfort" | "snack" | "drinks";
@@ -168,33 +166,6 @@ function LocaSign() {
   return <span className="loca-sign-wrap"><img className="loca-sign" src="/loca-sign.webp" alt="Coffee Loca - destination for coffee, food, hangout" width={916} height={1600} /></span>;
 }
 
-/** Small analog clock showing Medan time, with a ticking second hand. */
-function TickingClock() {
-  const [t, setT] = useState<{ h: number; m: number; s: number } | null>(null);
-  useEffect(() => {
-    const read = () => {
-      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
-      const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
-      setT({ h: get("hour"), m: get("minute"), s: get("second") });
-    };
-    read();
-    const timer = window.setInterval(read, 20_000); // re-sync hands; the second hand ticks on its own via CSS
-    return () => window.clearInterval(timer);
-  }, []);
-  const hourDeg = t ? ((t.h % 12) + t.m / 60) * 30 : 0;
-  const minuteDeg = t ? t.m * 6 : 0;
-  return (
-    <svg className="tick-clock" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M12 3v1.6M21 12h-1.6M12 21v-1.6M3 12h1.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M12 12V7.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ transformOrigin: "12px 12px", transform: `rotate(${hourDeg}deg)` }} />
-      <path d="M12 12V5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" style={{ transformOrigin: "12px 12px", transform: `rotate(${minuteDeg}deg)` }} />
-      {t && <path className="tick-second" d="M12 13.5V4.6" stroke="#ff5a5a" strokeWidth="1.2" strokeLinecap="round" style={{ transformOrigin: "12px 12px", animationDelay: `-${t.s}s` }} />}
-      <circle cx="12" cy="12" r="1.5" fill="#fff" />
-    </svg>
-  );
-}
-
 function EntryChoice() {
   const [visible, setVisible] = useState(false);
   const [period, setPeriod] = useState<DayPeriod>("siang");
@@ -269,10 +240,6 @@ function EntryChoice() {
             </div>
           )}
           <div className="entry-choice-grain" aria-hidden="true" />
-          <div className="entry-choice-top"><NeonSign /><span className="entry-hours" aria-label={`Buka ${SITE.hours.open} sampai ${SITE.hours.close}`}>
-              <TickingClock />
-              <b>{SITE.hours.open}</b><span className="tick-dots" aria-hidden="true"><u /><u /><u /></span><b>{SITE.hours.close}</b>
-            </span></div>
           <div className="entry-choice-content">
             <h1 id="entry-title" className="sr-only">Coffee Loca</h1>
             <LocaSign />
@@ -280,6 +247,11 @@ function EntryChoice() {
               <button type="button" onClick={() => choose("coffee")}><span className="entry-card-tag"><b>01</b> / CAFE</span><strong>COFFEE LOCA</strong><em>Good Coffee, Comfort food, Reading, Mahjong, TCG &amp; Boardgame.</em><i className="arrow-icon" aria-hidden="true" /></button>
               <button type="button" onClick={() => choose("store")}><span className="entry-card-tag"><b>02</b> / TCG STORE</span><strong>LOCAMART</strong><em>BUY SELL TRADE Pokemon &amp; Riftbound TCG. Official retailer - Weekly event.</em><i className="arrow-icon" aria-hidden="true" /></button>
               <LocaMascot period={forced ?? period} />
+              {/* same opening-hours box as the first hero screen */}
+              <div className="hero-hours entry-hours-box">
+                <div className="hero-hours-copy"><span>JAM OPERASIONAL</span><strong>{SITE.hours.open} – {SITE.hours.close} <small>WIB</small></strong></div>
+                <NeonSign variant="badge" className="status-in-box" />
+              </div>
             </div>
           </div>
         </motion.div>
@@ -571,173 +543,6 @@ function MenuSection() {
   );
 }
 
-function ReservationSection() {
-  const [submitted, setSubmitted] = useState<null | { name: string; date: string; time: string; guests: string }>(null);
-  const [minDate, setMinDate] = useState<string>();
-
-  useEffect(() => {
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    setMinDate(now.toISOString().slice(0, 10));
-  }, []);
-
-  function handleReservation(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setSubmitted({
-      name: String(data.get("name") ?? "").trim(),
-      date: String(data.get("date") ?? ""),
-      time: String(data.get("time") ?? ""),
-      guests: String(data.get("guests") ?? ""),
-    });
-  }
-
-  const formattedDate = submitted?.date
-    ? new Date(`${submitted.date}T00:00:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-    : "";
-
-  return (
-    <section className="reservation-section section-pad" id="reservation" data-nav-theme="light" aria-labelledby="reservation-title">
-      <div className="section-kicker reservation-kicker"><span>03 / RESERVATION</span><span>SIAPKAN JEDA TERBAIKMU</span></div>
-      <div className="reservation-layout">
-        <div className="reservation-copy">
-          <span className="eyebrow"><i /> MEJA UNTUK CERITA YANG BAIK</span>
-          <h2 id="reservation-title">Simpan tempat<br /><em>untuk nanti.</em></h2>
-          <p>Datang dengan tenang. Pilih waktu yang kamu suka, biar kami siapkan ruang untuk kopi dan cerita yang ingin kamu bagi.</p>
-          <div className="reservation-mark" aria-hidden="true"><span className="reservation-mark-ring"><img src="/white-coffee-bean.png" alt="" /></span></div>
-        </div>
-        <div className="reservation-card">
-          <div className="reservation-card-top"><span>TABLE REQUEST</span><span>COFFE LOCA / MEDAN</span></div>
-          {submitted ? (
-            <div className="reservation-success" role="status">
-              <span className="reservation-success-icon" aria-hidden="true"><img src="/white-coffee-bean.png" alt="" /></span>
-              <span className="reservation-card-label">PERMINTAAN DITERIMA</span>
-              <h3>Terima kasih, {submitted.name.split(" ")[0] || "kamu"}.</h3>
-              <p>Kami akan menghubungimu untuk konfirmasi meja.</p>
-              <dl>
-                <div><dt>TANGGAL</dt><dd>{formattedDate}</dd></div>
-                <div><dt>JAM</dt><dd>{submitted.time}</dd></div>
-                <div><dt>TAMU</dt><dd>{submitted.guests} orang</dd></div>
-              </dl>
-              <button className="reservation-reset" type="button" onClick={() => setSubmitted(null)}>BUAT PERMINTAAN LAIN <i className="arrow-icon" aria-hidden="true" /></button>
-            </div>
-          ) : (
-            <>
-              <div className="reservation-card-heading"><span className="reservation-card-label">PILIH WAKTUMU</span><h3>See you at Loca.</h3></div>
-              <form className="reservation-form" onSubmit={handleReservation}>
-                <div className="reservation-field-grid">
-                  <label><span>TANGGAL</span><input type="date" name="date" min={minDate} required /></label>
-                  <label><span>JAM</span><select name="time" defaultValue="" required><option value="" disabled>Pilih jam</option><option>10:00</option><option>12:00</option><option>14:00</option><option>16:00</option><option>18:00</option><option>20:00</option></select></label>
-                </div>
-                <div className="reservation-field-grid">
-                  <label><span>NAMA</span><input type="text" name="name" placeholder="Nama kamu" autoComplete="name" required /></label>
-                  <label><span>JUMLAH ORANG</span><select name="guests" defaultValue="2" required><option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option><option value="5">5 orang</option><option value="6+">6+ orang</option></select></label>
-                </div>
-                <label><span>NO. WHATSAPP</span><input type="tel" name="phone" placeholder="08xx xxxx xxxx" autoComplete="tel" inputMode="tel" pattern="[0-9+ \-]{8,}" required /></label>
-                <label><span>CATATAN KECIL <em>OPSIONAL</em></span><textarea name="note" rows={2} placeholder="Ada yang perlu kami siapkan?"></textarea></label>
-                <button className="reservation-submit" type="submit"><span>KIRIM PERMINTAAN</span><i className="arrow-icon" aria-hidden="true" /></button>
-              </form>
-              <p className="reservation-note">Reservasi akan dikonfirmasi oleh tim Loca melalui kontak yang kamu berikan.</p>
-            </>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Live "open now / closed" badge based on Medan time (WIB, UTC+7). */
-function OpenStatus() {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => {
-      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
-      const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
-      setNow(get("hour") * 60 + get("minute"));
-    };
-    tick();
-    const timer = window.setInterval(tick, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  if (now === null) return <span className="location-status" aria-hidden="true">&nbsp;</span>;
-  const { openMinutes, closeMinutes, open, close } = SITE.hours;
-  const isOpen = now >= openMinutes && now < closeMinutes;
-  const closingSoon = isOpen && closeMinutes - now <= 60;
-  return (
-    <span className={`location-status${isOpen ? " is-open" : " is-closed"}`} role="status">
-      <i aria-hidden="true" />
-      {isOpen ? (closingSoon ? `Sedang buka · tutup pukul ${close}` : "Sedang buka sekarang") : `Sudah tutup · buka lagi pukul ${open}`}
-    </span>
-  );
-}
-
-function LocationSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const section = sectionRef.current;
-    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const context = gsap.context(() => {
-      const intro = gsap.timeline({
-        scrollTrigger: { trigger: section, start: "top 72%", once: true },
-      });
-      intro
-        .from(".location-kicker > span", { autoAlpha: 0, y: 12, duration: 0.42, stagger: 0.08, ease: "power2.out" })
-        .from(".location-copy > .eyebrow, .location-copy > h2, .location-copy > p, .location-rating", { autoAlpha: 0, y: 20, duration: 0.58, stagger: 0.1, ease: "power3.out" }, "-=0.16")
-        .from(".location-map", { autoAlpha: 0, scale: 0.96, y: 22, duration: 0.75, ease: "power3.out" }, "-=0.42")
-        .from(".location-detail", { autoAlpha: 0, y: 18, duration: 0.45, stagger: 0.13, ease: "power2.out" }, "-=0.38")
-        .from(".location-map-top, .location-map-bottom", { autoAlpha: 0, y: 10, duration: 0.4, stagger: 0.1, ease: "power2.out" }, "-=0.3");
-    }, section);
-    return () => context.revert();
-  }, []);
-
-  return (
-    <section ref={sectionRef} className="location-section section-pad" id="lokasi-loca" data-nav-theme="light" aria-labelledby="location-title">
-      <div className="section-kicker location-kicker"><span>04 / LOKASI &amp; JAM BUKA</span><span>SEMPATKAN JEDA DI LOCA</span></div>
-      <div className="location-layout">
-        <div className="location-copy">
-          <span className="eyebrow"><i /> KAMI SIAP MENYAMBUTMU</span>
-          <h2 id="location-title">Mampir ke<br /><em>Loca.</em></h2>
-          <p>Temukan kami di Medan, pilih waktu yang pas, lalu nikmati kopi dan jeda kecilmu di sini.</p>
-          <a className="location-rating" href={SITE.mapsUrl} target="_blank" rel="noreferrer" aria-label={`Rating ${SITE.rating} dari 5, ${SITE.reviews} ulasan di Google`}>
-            <b>{SITE.rating}</b><span><i aria-hidden="true">★★★★★</i><small>{SITE.reviews} ulasan di Google</small></span>
-          </a>
-          <div className="location-details">
-            <article className="location-detail">
-              <span className="location-detail-label"><i>01</i> ALAMAT KAMI</span>
-              <p><strong>{SITE.placeName}</strong><br />{SITE.addressLine}, {SITE.addressCity}</p>
-              <a href={SITE.mapsUrl} target="_blank" rel="noreferrer">LIHAT RUTE <span className="arrow-icon" aria-hidden="true" /></a>
-            </article>
-            <article className="location-detail">
-              <span className="location-detail-label"><i>02</i> JAM OPERASIONAL</span>
-              <p className="location-hours"><strong>{SITE.hours.open} – {SITE.hours.close}</strong><span>WIB</span></p>
-              <OpenStatus />
-            </article>
-          </div>
-          <a className="location-cta" href={SITE.mapsUrl} target="_blank" rel="noreferrer"><span>PETUNJUK ARAH</span><i className="arrow-icon" aria-hidden="true" /></a>
-        </div>
-        <figure className="location-map">
-          <div className="location-map-top"><span>COFFEE LOCA / MEDAN</span><a href={SITE.mapsUrl} target="_blank" rel="noreferrer">BUKA DI GOOGLE MAPS <i className="arrow-icon" aria-hidden="true" /></a></div>
-          <div className="location-map-body">
-            <iframe
-              className="location-map-frame"
-              src={SITE.mapsEmbedUrl}
-              title={`Peta Google Maps ${SITE.placeName}, Medan`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
-            <div className="location-map-orbit" aria-hidden="true"><span /><span /><span /></div>
-          </div>
-          <figcaption className="location-map-bottom"><span>BUKA PETA DAN MULAI JALAN</span><span>GOOD COFFEE, GOOD COMPANY</span></figcaption>
-        </figure>
-      </div>
-      <div className="location-bottomline"><span>DATANG UNTUK KOPI.</span><em>Pulang membawa cerita.</em></div>
-    </section>
-  );
-}
-
 function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -829,10 +634,6 @@ export default function Home() {
           </section>
 
           <MenuSection />
-
-          <ReservationSection />
-
-          <LocationSection />
 
           <SiteFooter />
         </div>
