@@ -25,6 +25,28 @@ const SPRITES = {
     rows: ["..kkkkkkkkkk..", ".kOOOOOOOOOOk.", "kOOOOOOOOOOOOk", "kYYYYYYYYYYYYk", "kOOOOOkkOOOOOk", "kYYYYkYYkYYYYk", "kOOOOkYYkOOOOk", "kOOOOOkkOOOOOk", "kOOOOOOOOOOOOk", "kooooooooooook", "kkkkkkkkkkkkkk"],
     palette: { k: OUTLINE, O: "#b5652b", o: "#7a3e14", Y: "#ffcf3f" },
   },
+  // trading cards (original element-style art: flame / drop / leaf shape on a coloured window)
+  cardFire: {
+    rows: ["kkkkkkkkkk", "kYYYYYYYYk", "kYEEEEEEYk", "kYEEEeEEYk", "kYEEeeEEYk", "kYEeeeeEYk", "kYEeeeeEYk", "kYEEeeEEYk", "kYYYYYYYYk", "kYwwwwwwYk", "kYwwwwYYYk", "kYwwwwwwYk", "kYYYYYYYYk", "kkkkkkkkkk"],
+    palette: { k: OUTLINE, Y: "#ffcf3f", E: "#e5262d", e: "#ffd43b", w: "#b9b4d0" },
+  },
+  cardWater: {
+    rows: ["kkkkkkkkkk", "kYYYYYYYYk", "kYEEEEEEYk", "kYEEEeEEYk", "kYEEeeEEYk", "kYEeeeeEYk", "kYEeeeeEYk", "kYEEeeEEYk", "kYYYYYYYYk", "kYwwwwwwYk", "kYwwwwYYYk", "kYwwwwwwYk", "kYYYYYYYYk", "kkkkkkkkkk"],
+    palette: { k: OUTLINE, Y: "#e9ecef", E: "#3b5bdb", e: "#5ad1ff", w: "#b9b4d0" },
+  },
+  cardLeaf: {
+    rows: ["kkkkkkkkkk", "kYYYYYYYYk", "kYEEEEEEYk", "kYEEEeEEYk", "kYEEeeEEYk", "kYEeeeeEYk", "kYEeeeeEYk", "kYEEeeEEYk", "kYYYYYYYYk", "kYwwwwwwYk", "kYwwwwYYYk", "kYwwwwwwYk", "kYYYYYYYYk", "kkkkkkkkkk"],
+    palette: { k: OUTLINE, Y: "#ffcf3f", E: "#2f9e44", e: "#b2f2bb", w: "#b9b4d0" },
+  },
+  booster: {
+    rows: ["k.kk.kk.kk.k", "kSSSSSSSSSSk", "kPPPPPPPPPPk", "kPPPPYYPPPPk", "kPPPYYYYPPPk", "kPYYYYYYYYPk", "kPPYYYYYYPPk", "kPPPYYYYPPPk", "kPPYYPPYYPPk", "kPPPPPPPPPPk", "kRRRRRRRRRRk", "kRWWWWWWWWRk", "kRRRRRRRRRRk", "kPPPPPPPPPPk", "kSSSSSSSSSSk", "k.kk.kk.kk.k"],
+    palette: { k: OUTLINE, S: "#d0cde1", P: "#7048e8", Y: "#ffcf3f", R: "#e5262d", W: "#ffffff" },
+  },
+  // Loca coffee-bean buddy (original mascot)
+  bean: {
+    rows: ["....kkkk....", "..kkBBBBkk..", ".kBhhBBbBBk.", ".kBhBBbBBBk.", "kBBBBbBBBBBk", "kBWkBbBWkBBk", "kBWkbBBWkBBk", "kBBBbBBBBBBk", "kBBbBpBBpBBk", ".kBbBBBBBBk.", ".kkBBBBBBkk.", "...kkkkkk...", "...kk..kk..."],
+    palette: { k: OUTLINE, B: "#8a5a3b", b: "#5c3a22", h: "#c08a5c", W: "#ffffff", p: "#ff8fa3" },
+  },
   heart: {
     rows: [".RR.RR.", "RWRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R..."],
     palette: { R: "#e5262d", W: "#ffb3b3" },

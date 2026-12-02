@@ -74,7 +74,7 @@ export default function StoreProfile() {
   if (!user) {
     return (
       <>
-        <StoreHero pixel id="sp-title" kicker="LOCA STORE" side="AKUN" title={<>Masuk untuk<br /><em>lihat pesananmu.</em></>}>
+        <StoreHero pixel id="sp-title" kicker="LOCA MART" side="AKUN" title={<>Masuk untuk<br /><em>lihat pesananmu.</em></>}>
           <p>Pesanan dan titipan Loca Store tersimpan di akun member kamu.</p>
         </StoreHero>
         <section className="store-content store-shop"><div className="store-actions" style={{ marginTop: 0 }}><a className="btn-red sprofile-btn" href="/login?next=/store/profile">LOGIN / REGISTER</a></div></section>
@@ -88,7 +88,7 @@ export default function StoreProfile() {
       pixel
       id="sp-title"
       kicker="PLAYER 1"
-      side="AKUN LOCA STORE"
+      side="AKUN LOCA MART"
       title={<>Halo,<br /><em>{name.split(" ")[0]}.</em></>}
       hud={<>
         <span className="px-hud-item"><small>LIFE</small><b className="px-hearts"><PixelSprite name="heart" /><PixelSprite name="heart" /><PixelSprite name="heart" /></b></span>

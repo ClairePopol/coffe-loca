@@ -310,18 +310,6 @@
 .px-start .px-sprite { width:11px; height:15px; color:var(--px-yellow); }
 .px-blink { animation:pxBlink 1s steps(1) infinite; }
 
-.px-loot { position:relative; width:min(400px,34vw); aspect-ratio:1.15; flex:none; }
-.px-loot>.px-sprite { position:absolute; filter:drop-shadow(6px 6px 0 rgba(0,0,0,.4)); }
-.px-loot-chest { left:22%; bottom:4%; width:56%; height:auto; animation:pxBob 2.4s steps(2) infinite; }
-.px-loot-card { left:2%; bottom:26%; width:24%; height:auto; transform:rotate(-10deg); animation:pxBob 2.8s .4s steps(2) infinite; }
-.px-loot-dice { right:0; bottom:30%; width:22%; height:auto; transform:rotate(8deg); animation:pxBob 2.2s .8s steps(2) infinite; }
-.px-loot-coin { width:12%; height:auto; animation:pxCoin 1.6s steps(4) infinite; }
-.px-loot-coin-1 { left:30%; top:14%; }
-.px-loot-coin-2 { left:47%; top:2%; animation-delay:.3s; }
-.px-loot-coin-3 { left:63%; top:16%; animation-delay:.6s; }
-.px-loot-star { width:5%; height:auto; color:#fff; animation:pxTwinkle 1.2s steps(1) infinite; }
-.px-loot-star-1 { left:12%; top:8%; }
-.px-loot-star-2 { right:10%; top:24%; color:var(--px-cyan); animation-delay:.6s; }
 
 .px-hud { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:16px; margin:44px 0 92px; }
 .px-hud-item { display:flex; min-width:118px; flex-direction:column; gap:6px; margin:4px; padding:10px 14px; background:rgba(11,8,32,.75); box-shadow:var(--px-frame),var(--px-drop); }
@@ -451,14 +439,12 @@
 @keyframes pxPop { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
 
 @media (max-width:1000px) {
-  .px-loot { width:min(300px,36vw); }
 }
 @media (max-width:760px) {
   .store-pixel .store-hero-pixel .store-hero-body { flex-direction:column; align-items:stretch; gap:8px; margin-top:4vh; }
   .store-pixel .store-hero-pixel h1 { font-size:clamp(34px,10.5vw,52px); text-shadow:3px 3px 0 var(--px-red),6px 6px 0 var(--px-line); }
   .store-pixel .store-hero-pixel h1 em { text-shadow:3px 3px 0 var(--px-red-d),6px 6px 0 var(--px-line); }
   .store-pixel .store-hero-pixel .px-hero-copy>p { font-size:15px; }
-  .px-loot { order:-1; align-self:flex-end; width:min(210px,56vw); margin:-6px -4px -18px 0; }
   .px-hud { gap:10px; margin:30px 0 84px; }
   .px-hud-item { min-width:0; flex:1 1 calc(50% - 18px); padding:8px 10px; }
   .px-hud-item b { font-size:17px; }
@@ -483,7 +469,42 @@
 .store-pixel .store-tab-copy strong { font-size:18px; overflow-wrap:anywhere; }
 .store-pixel .store-close { display:grid; place-items:center; padding:0; font-family:var(--px-font); font-size:24px; font-weight:700; line-height:1; }
 @keyframes pxCoin { 0%,64%,100% { scale:1 1; } 72% { scale:.55 1; } 80% { scale:.15 1; } 88% { scale:.55 1; } }
-.store-pixel .store-price .px-coin,.px-loot-coin { animation-duration:2.6s; animation-timing-function:steps(1); }
 .store-pixel #katalog { scroll-margin-top:76px; }
 .store-pixel .store-tabs { padding-top:16px; }
 @media (max-width:760px) { .store-pixel .store-tabs { padding-top:16px; padding-right:calc(6vw + 12px); } }
+
+/* header logo (LOCA MART) */
+.store-logo { display:inline-flex; align-items:center; }
+.store-logo img { display:block; width:auto; height:46px; image-rendering:auto; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35)); }
+
+/* hero stage: the Loca trainer standing on the ground strip, TCG cards / booster floating around, bean buddy hopping */
+.store-pixel .px-hero-copy { max-width:min(640px,52vw); }
+.px-stage { position:absolute; z-index:0; right:max(5vw,calc((100vw - 1320px) / 2)); bottom:50px; width:min(520px,40vw); height:min(640px,calc(100% - 150px)); pointer-events:none; }
+.px-trainer { position:absolute; bottom:0; left:50%; width:auto; height:100%; translate:-50% 0; filter:drop-shadow(8px 8px 0 rgba(0,0,0,.35)); }
+.px-float { position:absolute; height:auto; filter:drop-shadow(6px 6px 0 rgba(0,0,0,.4)); animation:pxBob 2.6s steps(2) infinite; }
+.px-float-fire { top:10%; left:4%; width:15%; rotate:-14deg; }
+.px-float-water { top:4%; right:6%; width:14%; rotate:12deg; animation-delay:.5s; }
+.px-float-leaf { top:44%; right:0; width:15%; rotate:-8deg; animation-delay:1s; }
+.px-float-booster { top:48%; left:0; width:16%; rotate:10deg; animation-delay:1.4s; }
+.px-float-coin { position:absolute; width:7%; height:auto; animation:pxCoin 2.6s steps(1) infinite; }
+.px-float-coin-1 { top:0; left:24%; }
+.px-float-coin-2 { top:30%; right:22%; animation-delay:.8s; }
+.px-float-star { position:absolute; width:4%; height:auto; color:#fff; animation:pxTwinkle 1.2s steps(1) infinite; }
+.px-float-star-1 { top:34%; left:16%; }
+.px-float-star-2 { top:66%; right:14%; color:var(--px-cyan); animation-delay:.6s; }
+.px-bean { position:absolute; bottom:0; left:14%; width:12%; height:auto; filter:drop-shadow(4px 4px 0 rgba(0,0,0,.35)); animation:pxHop 1.8s steps(2) infinite; }
+@keyframes pxHop { 0%,60%,100% { translate:0 0; } 70%,90% { translate:0 -14px; } }
+
+@media (max-width:1000px) {
+  .store-pixel .px-hero-copy { max-width:none; }
+  .store-pixel .px-hud { margin-bottom:8px; }
+  .px-stage { position:relative; right:auto; bottom:auto; width:min(440px,100%); height:clamp(300px,52vw,420px); margin:0 auto 48px; }
+}
+@media (max-width:760px) {
+  .store-logo img { height:38px; }
+  .px-stage { width:100%; height:320px; }
+  .px-float-fire,.px-float-booster { left:2%; }
+  .px-float-water,.px-float-leaf { right:2%; }
+  .px-float { width:17%; }
+  .px-bean { width:14%; left:12%; }
+}

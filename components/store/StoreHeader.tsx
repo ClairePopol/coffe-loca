@@ -14,8 +14,8 @@ const menuItems = [
   { title: "Event", href: "/events", number: "02", note: "TURNAMEN & KEGIATAN LOCA" },
 ];
 
-export type Brand = { second: string; tagline: string; href: string; label: string; menuTop: string; next: string };
-const STORE_BRAND: Brand = { second: "STORE", tagline: "BOARDGAME · POKÉMON", href: "/store", label: "Loca Store, ke katalog", menuTop: "NAVIGASI / LOCA STORE", next: "/store" };
+export type Brand = { second: string; tagline: string; href: string; label: string; menuTop: string; next: string; logo?: string };
+const STORE_BRAND: Brand = { second: "STORE", tagline: "BOARDGAME · POKÉMON", href: "/store", label: "Loca Mart, ke katalog", menuTop: "NAVIGASI / LOCA MART", next: "/store", logo: "/store/locamart-logo.webp" };
 /** `brand` picks the wordmark / login-return page, so /store and /events share one header. */
 export default function StoreHeader({ brand = STORE_BRAND }: { brand?: Brand }) {
   const [open, setOpen] = useState(false);
@@ -52,7 +52,9 @@ export default function StoreHeader({ brand = STORE_BRAND }: { brand?: Brand }) 
   return (
     <>
       <header className="site-header header-on-light">
-        <Wordmark first="LOCA" second={brand.second} tagline={brand.tagline} label={brand.label} href={brand.href} />
+        {brand.logo
+          ? <a className="wordmark store-logo" href={brand.href} aria-label={brand.label}><img src={brand.logo} alt="LOCA MART · Pokémon TCG store" width={1200} height={386} /></a>
+          : <Wordmark first="LOCA" second={brand.second} tagline={brand.tagline} label={brand.label} href={brand.href} />}
         <div className="header-actions">
           {user
             ? <a className="header-profile-link" href="/store/profile" aria-label={`Buka profil ${name}`} title={name}>{user.user_metadata?.avatar_url ? <img src={user.user_metadata.avatar_url} alt="" /> : <span>{initials}</span>}</a>

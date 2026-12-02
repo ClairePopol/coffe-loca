@@ -167,7 +167,7 @@ export default function StoreApp() {
     <StoreHero
       pixel
       id="store-title"
-      kicker="LOCA STORE"
+      kicker="LOCA MART"
       side="BOARDGAME · TCG · AKSESORI"
       title={<>Bawa pulang<br /><em>serunya Loca.</em></>}
       hud={<>
