@@ -707,3 +707,44 @@
     75% { translate:0 -9px; scale:.99 1.025; rotate:0deg; }
   }
 }
+
+/* Original pixel fox spirit (PixelKitsune) — EVENT tab + LEVEL 1-4 */
+.kit { --kit:190px; position:relative; display:block; width:var(--kit); aspect-ratio:1; flex:none; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.kit:focus-visible { outline:3px solid var(--px-yellow); outline-offset:4px; }
+.kit .px-sprite { display:block; }
+.kit-body { position:absolute; z-index:2; bottom:0; left:23%; width:54%; height:auto; filter:drop-shadow(5px 5px 0 rgba(0,0,0,.35)); animation:pxBob 2.4s steps(2) infinite; } /* centred with left (pxBob animates translate) */
+.kit-tails { position:absolute; z-index:1; bottom:24%; left:50%; width:0; height:0; }
+.kit-tail { position:absolute; bottom:0; left:0; width:calc(var(--kit) * .24); translate:-50% 0; transform-origin:50% 100%; rotate:var(--a); }
+.kit-tail .px-sprite { width:100%; height:auto; transform-origin:50% 100%; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.25)); animation:kitWag 1.5s ease-in-out var(--d) infinite alternate; }
+@keyframes kitWag { from { rotate:-10deg; } to { rotate:10deg; } }
+.kit-fire { position:absolute; z-index:3; top:6%; right:0; width:13%; height:auto; filter:drop-shadow(0 0 8px #c77dff); animation:kitFloat 2.2s ease-in-out infinite; }
+@keyframes kitFloat { 0%,100% { translate:0 0; } 50% { translate:-4px -10px; } }
+.kit-hearts { position:absolute; inset:0; z-index:3; pointer-events:none; }
+.kit-heart { position:absolute; bottom:46%; width:11%; height:auto; opacity:0; animation:kitHeart 3.4s ease-out infinite; }
+.kit-heart-0 { left:12%; animation-delay:0s; }
+.kit-heart-1 { left:68%; animation-delay:.7s; }
+.kit-heart-2 { left:34%; animation-delay:1.4s; }
+.kit-heart-3 { left:80%; animation-delay:2.1s; }
+.kit-heart-4 { left:22%; animation-delay:2.8s; }
+@keyframes kitHeart { 0% { opacity:0; translate:0 0; scale:.5; } 15% { opacity:1; } 70% { opacity:.9; } 100% { opacity:0; translate:6px -110px; scale:1.1; } }
+.kit-burst { position:absolute; top:40%; left:50%; z-index:4; pointer-events:none; }
+.kit-burst span { position:absolute; width:22px; translate:-50% -50%; animation:kitBurst .9s cubic-bezier(.2,.8,.3,1) forwards; }
+.kit-burst .px-sprite { width:100%; height:auto; }
+@keyframes kitBurst { 0% { opacity:1; transform:translate(0,0) scale(.4); } 70% { opacity:1; } 100% { opacity:0; transform:translate(var(--x),var(--y)) scale(1.2); } }
+.kit:active .kit-body { scale:.94 1.04; }
+/* EVENT tab banner with the fox spirit */
+.events-banner { display:flex; align-items:center; justify-content:space-between; gap:24px; margin:0 4px 30px; padding:20px 24px; background:linear-gradient(135deg,#2a1d5e,#3a2c78); box-shadow:var(--px-frame),var(--px-drop); }
+.events-banner-kicker { display:inline-flex; align-items:center; gap:8px; color:var(--px-yellow); font-family:var(--px-label); font-size:11px; letter-spacing:.08em; }
+.events-banner-kicker .px-sprite { width:11px; height:11px; color:var(--px-cyan); }
+.events-banner h3 { margin:10px 0 8px; color:#fff; font-family:var(--px-display); font-size:clamp(28px,3.4vw,46px); font-weight:400; line-height:1.05; text-shadow:3px 3px 0 var(--px-red),6px 6px 0 var(--px-line); }
+.events-banner p { max-width:460px; margin:0; color:rgba(255,255,255,.75); font-size:15px; line-height:1.55; }
+.events-kit { --kit:200px; margin:-30px 0 -10px; }
+/* LEVEL 1-4 box: the fox peeks out of the top-right corner */
+.pxs-level { overflow:visible; }
+.pxs-level-kit { --kit:130px; position:absolute; top:-96px; right:-30px; }
+@media (max-width:760px) {
+  .events-banner { flex-direction:column-reverse; align-items:flex-start; gap:4px; padding:16px; }
+  .events-kit { --kit:150px; align-self:center; margin:-14px 0 -4px; }
+  .events-banner p { font-size:14px; }
+  .pxs-level-kit { --kit:96px; top:-74px; right:-8px; }
+}

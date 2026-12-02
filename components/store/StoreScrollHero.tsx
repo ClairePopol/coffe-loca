@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { lenisRef } from "@/lib/lenis";
 import PixelSprite, { type SpriteName } from "@/components/store/PixelSprite";
 import StoreHero from "@/components/store/StoreHero";
+import PixelKitsune from "@/components/store/PixelKitsune";
 
 /** World scroll speed: how many viewport widths the level moves over the whole hero scroll. */
 const WORLD_VW = 420;
@@ -15,12 +16,12 @@ const PICKUPS: { at: number; sprite: SpriteName; lift: number }[] = [
   { at: 0.59, sprite: "coin", lift: 2 }, { at: 0.64, sprite: "booster", lift: 1 },
   { at: 0.77, sprite: "coin", lift: 0 }, { at: 0.81, sprite: "cardFire", lift: 2 }, { at: 0.85, sprite: "coin", lift: 1 },
 ];
-type Level = { no: string; title: string; text: string; range: [number, number, number, number]; sign: number; pick: string; cta: string };
+type Level = { no: string; title: string; text: string; range: [number, number, number, number]; sign: number; pick: string; cta: string; mascot?: boolean };
 const LEVELS: Level[] = [
   { no: "1-1", title: "Boardgame", text: "Game meja buat main bareng teman, dari yang santai sampai yang bikin mikir keras.", range: [0.15, 0.19, 0.31, 0.34], sign: 0.18, pick: "boardgame", cta: "LIHAT BOARDGAME" },
   { no: "1-2", title: "Pokémon TCG", text: "Booster, box, deck, sampai kartu satuan. Official retailer, weekly event di Loca.", range: [0.35, 0.39, 0.5, 0.53], sign: 0.38, pick: "pokemon", cta: "LIHAT POKÉMON TCG" },
   { no: "1-3", title: "Aksesori", text: "Sleeves, deck box, dan playmat biar koleksimu tetap aman dan kece.", range: [0.54, 0.58, 0.67, 0.7], sign: 0.57, pick: "accessories", cta: "LIHAT AKSESORI" },
-  { no: "1-4", title: "Event & Turnamen", text: "Turnamen kartu, malam boardgame, dan kegiatan komunitas. Cek jadwalnya lalu daftar langsung.", range: [0.71, 0.75, 0.84, 0.87], sign: 0.74, pick: "event", cta: "LIHAT EVENT" },
+  { no: "1-4", title: "Event & Turnamen", text: "Turnamen kartu, malam boardgame, dan kegiatan komunitas. Cek jadwalnya lalu daftar langsung.", range: [0.71, 0.75, 0.84, 0.87], sign: 0.74, pick: "event", cta: "LIHAT EVENT", mascot: true },
 ];
 
 type Props = {
@@ -196,6 +197,7 @@ function LevelBox({ level, progress, onPick }: { level: Level; progress: MotionV
       <h2>{level.title}</h2>
       <p>{level.text}</p>
       <button type="button" className="pxs-level-go" onClick={() => onPick(level.pick)}>{level.cta} <PixelSprite name="cursor" /></button>
+      {level.mascot && <PixelKitsune className="pxs-level-kit" />}
     </motion.article>
   );
 }

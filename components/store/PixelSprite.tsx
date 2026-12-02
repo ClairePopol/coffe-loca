@@ -60,6 +60,23 @@ const SPRITES = {
     rows: ["kkkkkkkkkkkk", "kYYYYYYYYYYk", "kYyYYYYYYoYk", "kYyYYYYYYoYk", ".kYYYYYYYok.", "..kYYYYYok..", "...kkYYkk...", "....kYok....", "...kYYYok...", "..kkkkkkkk..", "..kOOOOOOk..", "..kkkkkkkk.."],
     palette: { k: OUTLINE, Y: "#ffcf3f", y: "#fff1a8", o: "#c98a00", O: "#7a3e14" },
   },
+  // original pixel fox spirit (kitsune) for the EVENT section: sitting body, one fluffy tail (repeated + rotated), fox-fire
+  kitsuneBody: {
+    rows: [".k............k.", ".kk..........kk.", ".kPk........kPk.", ".kPWk......kWPk.", ".kWWWkkkkkkWWWk.", "kWWWWWWWWWWWWWWk", "kWWkkWWWWWWkkWWk", "kWWkkWWWWWWkkWWk", "kWMWWWWkkWWWWMWk", ".kWWWWWWWWWWWWk.", "..kkWWWWWWWWkk..", "...kWWWYYWWWk...", "..kWWWWYYWWWWk..", ".kWWWWWWWWWWWWk.", ".kWWLWWWWWWLWWk.", ".kWWLWWWWWWLWWk.", ".kWWLkWWWWkLWWk.", ".kkkkkkkkkkkkkk."],
+    palette: { k: OUTLINE, W: "#fbf6ff", L: "#cbb8f0", P: "#ff8fb8", M: "#e0457b", Y: "#ffcf3f" },
+  },
+  kitsuneTail: {
+    rows: ["...kk...", "..kWWk..", ".kWWWWk.", ".kWWWWk.", "kWWWWLWk", "kWWWLLWk", "kLWWLLWk", "kLLWWLLk", "kLLLWLLk", ".kLLLLk.", ".kLLLLk.", ".kPLLPk.", "..kPPk..", "..kPPk..", "...kk..."],
+    palette: { k: OUTLINE, W: "#fbf6ff", L: "#cbb8f0", P: "#9d6bff" },
+  },
+  foxfire: {
+    rows: ["...c...", "..cc...", "..ccc..", ".cccc..", ".ccWcc.", "ccWWWcc", "ccWWWcc", ".ccWcc.", "..ccc.."],
+    palette: { c: "#c77dff", W: "#fbe8ff" },
+  },
+  heartPink: {
+    rows: [".RR.RR.", "RWRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R..."],
+    palette: { R: "#ff6fae", W: "#ffd1e6" },
+  },
   heart: {
     rows: [".RR.RR.", "RWRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R..."],
     palette: { R: "#e5262d", W: "#ffb3b3" },
