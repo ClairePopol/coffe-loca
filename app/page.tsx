@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { Fragment, KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
 import { coffeeAndDrinks, comfortFood, snacks, type Dish } from "@/lib/menu";
@@ -272,7 +273,7 @@ function SmoothScroll() {
     gsap.ticker.lagSmoothing(0);
     // Freeze page scroll while the entry choice or fullscreen menu is open.
     const syncLock = () => {
-      const locked = document.body.classList.contains("entry-is-open") || document.body.classList.contains("menu-is-open");
+      const locked = ["entry-is-open", "menu-is-open", "dish-is-open"].some((name) => document.body.classList.contains(name));
       if (locked) lenis.stop();
       else lenis.start();
     };
@@ -407,7 +408,7 @@ function TextReveal({ children }: { children: string }) {
   );
 }
 
-function MenuPanel({ category }: { category: Category }) {
+function MenuPanel({ category, onOpen }: { category: Category; onOpen: (index: number) => void }) {
   const groups = groupDishes(category.dishes);
   let counter = 0;
 
@@ -424,13 +425,16 @@ function MenuPanel({ category }: { category: Category }) {
           <ol className="menu-list">
             {group.items.map((dish) => {
               counter += 1;
+              const index = counter - 1;
               return (
                 <li className="menu-item-row" key={`${group.label ?? category.id}-${dish.name}`}>
-                  <span className="menu-item-index">{pad(counter)}</span>
-                  <span className="menu-item-copy">
-                    <span className="menu-item-line"><strong>{dish.name}</strong><i className="menu-item-leader" aria-hidden="true" /><span className="menu-item-price">{dish.price === "SEASONAL" ? "Seasonal" : <><small>Rp</small>{dish.price}</>}</span></span>
-                    {dish.detail && <small>{dish.detail}</small>}
-                  </span>
+                  <button type="button" className="menu-item-button" onClick={() => onOpen(index)} aria-haspopup="dialog" aria-label={`Lihat detail ${dish.name}`}>
+                    <span className="menu-item-index">{pad(counter)}</span>
+                    <span className="menu-item-copy">
+                      <span className="menu-item-line"><strong>{dish.name}</strong><i className="menu-item-leader" aria-hidden="true" /><span className="menu-item-price">{dish.price === "SEASONAL" ? "Seasonal" : <><small>Rp</small>{dish.price}</>}</span></span>
+                      {dish.detail && <small>{dish.detail}</small>}
+                    </span>
+                  </button>
                 </li>
               );
             })}
@@ -441,12 +445,93 @@ function MenuPanel({ category }: { category: Category }) {
   );
 }
 
+/** Popup for one menu item: photo (or a numbered card when there is none yet), name, detail and price,
+ *  with previous / next through the active category (buttons, ← → keys, swipe). */
+function DishModal({ category, items, index, onStep, onClose }: { category: Category; items: { dish: Dish; group?: string }[]; index: number; onStep: (index: number) => void; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const touchX = useRef<number | null>(null);
+  const { dish, group } = items[index];
+  const total = items.length;
+  const step = (delta: number) => onStep((index + delta + total) % total);
+  useScrollLock(true);
+
+  useEffect(() => {
+    const trigger = document.activeElement as HTMLElement | null;
+    document.body.classList.add("dish-is-open");
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      document.body.classList.remove("dish-is-open");
+      trigger?.focus?.({ preventScroll: true });
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      else if (event.key === "ArrowRight") onStep((index + 1) % total);
+      else if (event.key === "ArrowLeft") onStep((index - 1 + total) % total);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [index, total, onClose, onStep]);
+
+  const seasonal = dish.price === "SEASONAL";
+  return createPortal(
+    <div className="dish-modal" role="dialog" aria-modal="true" aria-labelledby="dish-modal-title" data-lenis-prevent data-scroll-lock-allow onClick={onClose}>
+      <article
+        className={`dish-card${dish.image ? " has-photo" : ""}`}
+        onClick={(event) => event.stopPropagation()}
+        onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
+        onTouchEnd={(event) => {
+          const start = touchX.current;
+          const end = event.changedTouches[0]?.clientX;
+          touchX.current = null;
+          if (start !== null && end !== undefined && Math.abs(end - start) > 60) step(end < start ? 1 : -1);
+        }}
+      >
+        <button ref={closeRef} type="button" className="dish-close" onClick={onClose} aria-label="Tutup">×</button>
+        <figure key={`v-${index}`} className="dish-visual">
+          {dish.image ? (
+            <img src={dish.image} alt={dish.name} loading="eager" decoding="async" />
+          ) : (
+            <div className="dish-placeholder" aria-hidden="true">
+              <span className="dish-placeholder-bean" />
+              <b>{pad(index + 1)}</b>
+              <small>{category.title.toUpperCase()}</small>
+            </div>
+          )}
+        </figure>
+        <div key={`i-${index}`} className="dish-info">
+          <span className="dish-kicker">{category.number} / {category.title.toUpperCase()}{group && <em>{group}</em>}</span>
+          <h3 id="dish-modal-title">{dish.name}</h3>
+          {dish.detail && <p>{dish.detail}</p>}
+          <div className="dish-price">
+            <small>HARGA</small>
+            <strong>{seasonal ? "Seasonal" : <><span>Rp</span>{dish.price}</>}</strong>
+            {seasonal && <em>Mengikuti buah musiman, tanya kasir ya.</em>}
+          </div>
+          <p className="dish-note">Pesan langsung di kasir Coffe Loca · harga dapat berubah sewaktu-waktu.</p>
+          <nav className="dish-nav" aria-label="Menu lain">
+            <button type="button" onClick={() => step(-1)} aria-label="Menu sebelumnya"><i className="arrow-icon" aria-hidden="true" /></button>
+            <span>{pad(index + 1)} / {pad(total)}</span>
+            <button type="button" onClick={() => step(1)} aria-label="Menu berikutnya"><i className="arrow-icon" aria-hidden="true" /></button>
+          </nav>
+        </div>
+      </article>
+    </div>,
+    document.body,
+  );
+}
+
 function MenuSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [activeId, setActiveId] = useState<CategoryId>("comfort");
   const active = categories.find((category) => category.id === activeId) ?? categories[0];
+  // Dish popup: index into the active category's dishes in on-screen order (groups first, as numbered in the list)
+  const [dishIndex, setDishIndex] = useState<number | null>(null);
+  const orderedDishes = groupDishes(active.dishes).flatMap((group) => group.items.map((dish) => ({ dish, group: group.label })));
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -484,6 +569,7 @@ function MenuSection() {
 
   function select(id: CategoryId) {
     if (id === activeId) return;
+    setDishIndex(null);
     setActiveId(id);
     const panel = panelRef.current;
     if (!panel) return;
@@ -536,9 +622,12 @@ function MenuSection() {
         })}
       </div>
       <div ref={panelRef} className="menu-list-grid" id="menu-panel" role="tabpanel" aria-labelledby={`menu-tab-${active.id}`} tabIndex={0}>
-        <MenuPanel key={active.id} category={active} />
+        <MenuPanel key={active.id} category={active} onOpen={setDishIndex} />
       </div>
       <div className="menu-footnote"><span>{pad(active.dishes.length)} PILIHAN UNTUK DINIKMATI</span><span>HARGA DAPAT BERUBAH SEWAKTU-WAKTU</span></div>
+      {dishIndex !== null && orderedDishes[dishIndex] && (
+        <DishModal category={active} items={orderedDishes} index={dishIndex} onStep={setDishIndex} onClose={() => setDishIndex(null)} />
+      )}
     </section>
   );
 }

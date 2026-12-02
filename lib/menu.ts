@@ -1,4 +1,5 @@
-export type Dish = { name: string; detail?: string; price: string; category?: string };
+/** `image`: optional photo (path in /public) shown in the dish popup on the home page. */
+export type Dish = { name: string; detail?: string; price: string; category?: string; image?: string };
 
 export const comfortFood: Dish[] = [
   { name: "Nasi Goreng Pete Teri Udang", price: "35.000" },
@@ -8,7 +9,7 @@ export const comfortFood: Dish[] = [
   { name: "Nasi Ayam Ricarica / Cabe Hijau / Kecap", price: "35.000" },
   { name: "Nasi Geprek Komplit", detail: "Crispy chicken, sambel, tahu, tempe, bakso, sayur crispy", price: "30.000" },
   { name: "Salted Egg", detail: "Chicken, buttered rice, onsen egg", price: "42.000" },
-  { name: "Tongseng Ayam / Sapi", price: "35.000 / 55.000" },
+  { name: "Tongseng Ayam / Sapi", price: "35.000 / 55.000", image: "/tongseng.webp" },
   { name: "Soto Susu Non-Santan Ayam", price: "35.000" },
   { name: "Sup Sapi", price: "65.000" },
   { name: "Mie Rebus", price: "28.000" },
