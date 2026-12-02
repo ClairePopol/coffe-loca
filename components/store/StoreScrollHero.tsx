@@ -110,9 +110,13 @@ export default function StoreScrollHero({ title, intro, player, items, bag, onPi
         <motion.span className="pxs-clouds" style={{ backgroundPositionX: cloudsX }} aria-hidden="true" />
         <motion.span className="pxs-hills" style={{ backgroundPositionX: hillsX }} aria-hidden="true" />
 
+        {/* one HUD strip across the top, like a classic platformer: PLAYER · COIN · WORLD · ITEM · TAS */}
         <div className="pxs-top">
-          <div className="pxs-hud">{hud}</div>
-          <div className="pxs-world" aria-hidden="true"><small>WORLD 1</small><span><motion.i style={{ width: worldBar }} /></span></div>
+          <span className="pxs-stat pxs-stat-player"><small>PLAYER</small><b>{player}</b></span>
+          <span className="pxs-stat"><small>COIN</small><b><PixelSprite name="coin" />×{String(coins).padStart(3, "0")}</b></span>
+          <span className="pxs-stat pxs-world" aria-hidden="true"><small>WORLD 1-1</small><span><motion.i style={{ width: worldBar }} /></span></span>
+          <span className="pxs-stat"><small>ITEM</small><b>{String(items).padStart(3, "0")}</b></span>
+          <span className="pxs-stat"><small>TAS</small><b><PixelSprite name="bag" />{String(bag).padStart(2, "0")}</b></span>
         </div>
 
         <motion.div className="pxs-title" style={{ opacity: titleOpacity, y: titleY, visibility: titleVisibility }}>
