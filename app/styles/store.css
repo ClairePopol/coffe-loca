@@ -534,9 +534,7 @@
 .pxs-player { position:absolute; z-index:4; bottom:52px; left:calc(var(--pxs-player-x) + var(--pxs-player-start)); height:min(56%,520px); translate:calc(-50% - var(--pxs-shift,0) * var(--pxs-player-start)) 0; pointer-events:none; }
 .pxs-trainer { display:block; width:auto; height:100%; filter:drop-shadow(8px 8px 0 rgba(0,0,0,.35)); }
 .pxs-bean { position:absolute; bottom:-4px; left:-74px; width:58px; height:auto; filter:drop-shadow(4px 4px 0 rgba(0,0,0,.35)); animation:pxHop 1.8s steps(2) infinite; }
-.is-walking .pxs-trainer { animation:pxWalk .3s steps(2) infinite; }
 .is-walking .pxs-bean { animation:pxHop .36s steps(2) infinite; }
-@keyframes pxWalk { 0%,100% { translate:0 0; rotate:0deg; } 50% { translate:0 -8px; rotate:-1.5deg; } }
 
 .pxs-pickup { position:absolute; z-index:4; bottom:120px; width:60px; translate:-50% 0; pointer-events:none; }
 .pxs-pickup.lift-1 { bottom:200px; }
@@ -679,3 +677,33 @@
   .pxs-clear-actions { gap:14px; }
 }
 @media (max-width:760px) { .store-pixel .pxm-menu .pxm-cursor { display:none; } }
+
+/* character motion: the image moves as a whole — idle breathing, bouncy walk with squash & stretch, lean, shadow, dust */
+.pxs-body { position:relative; height:100%; transform-origin:50% 100%; transition:rotate .3s ease; }
+.is-walking .pxs-body { rotate:3deg; }
+.pxs-trainer { transform-origin:50% 100%; animation:pxBreathe 3.2s ease-in-out infinite; }
+.is-walking .pxs-trainer { animation:pxWalkBounce .44s ease-in-out infinite; }
+@keyframes pxBreathe { 0%,100% { scale:1 1; rotate:0deg; } 50% { scale:1.006 1.016; rotate:.7deg; } }
+@keyframes pxWalkBounce {
+  0%,100% { translate:0 0; scale:1.025 .97; rotate:-2deg; }
+  25% { translate:0 -14px; scale:.99 1.025; rotate:0deg; }
+  50% { translate:0 0; scale:1.025 .97; rotate:2deg; }
+  75% { translate:0 -14px; scale:.99 1.025; rotate:0deg; }
+}
+.pxs-shadow { position:absolute; bottom:-8px; left:50%; width:78%; height:16px; translate:-50% 0; border-radius:50%; background:rgba(5,3,15,.45); }
+.is-walking .pxs-shadow { animation:pxShadow .44s ease-in-out infinite; }
+@keyframes pxShadow { 0%,50%,100% { scale:1; opacity:1; } 25%,75% { scale:.78; opacity:.6; } }
+.pxs-dust { position:absolute; bottom:0; left:18%; display:none; width:0; height:0; }
+.is-walking .pxs-dust { display:block; }
+.pxs-dust i { position:absolute; bottom:0; left:0; width:10px; height:10px; background:#d9d2ee; box-shadow:3px 3px 0 rgba(0,0,0,.25); animation:pxDust .44s steps(4) infinite; }
+.pxs-dust i:nth-child(2) { width:7px; height:7px; animation-delay:.15s; }
+.pxs-dust i:nth-child(3) { width:5px; height:5px; animation-delay:.29s; }
+@keyframes pxDust { 0% { opacity:.9; translate:0 0; } 100% { opacity:0; translate:-34px -18px; } }
+@media (max-width:760px) {
+  @keyframes pxWalkBounce {
+    0%,100% { translate:0 0; scale:1.025 .97; rotate:-2deg; }
+    25% { translate:0 -9px; scale:.99 1.025; rotate:0deg; }
+    50% { translate:0 0; scale:1.025 .97; rotate:2deg; }
+    75% { translate:0 -9px; scale:.99 1.025; rotate:0deg; }
+  }
+}

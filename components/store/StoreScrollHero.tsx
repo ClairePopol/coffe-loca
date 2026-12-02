@@ -62,7 +62,7 @@ export default function StoreScrollHero({ title, intro, player, items, bag, onPi
   useMotionValueEvent(scrollYProgress, "change", () => {
     setWalking(true);
     window.clearTimeout(walkTimer.current);
-    walkTimer.current = window.setTimeout(() => setWalking(false), 160);
+    walkTimer.current = window.setTimeout(() => setWalking(false), 280);
   });
   useEffect(() => () => window.clearTimeout(walkTimer.current), []);
 
@@ -145,7 +145,9 @@ export default function StoreScrollHero({ title, intro, player, items, bag, onPi
         {PICKUPS.map((item, index) => <Pickup key={index} item={item} progress={progress} />)}
 
         <motion.div className="pxs-player" style={{ ["--pxs-shift" as string]: playerShift }} aria-hidden="true">
-          <img className="pxs-trainer" src="/store/loca-trainer.webp" alt="" width={444} height={1400} decoding="async" />
+          <span className="pxs-shadow" />
+          <div className="pxs-body"><img className="pxs-trainer" src="/store/loca-trainer.webp" alt="" width={444} height={1400} decoding="async" /></div>
+          <span className="pxs-dust"><i /><i /><i /></span>
           <PixelSprite name="bean" className="pxs-bean" />
         </motion.div>
 
