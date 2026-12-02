@@ -5,10 +5,12 @@ export const SITE = {
   addressLine: "Jl. T. Amir Hamzah No. 11, Sei Agul",
   addressCity: "Medan Barat, Kota Medan, Sumatera Utara 20114",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Coffee+LOCA+Cafe+Pokemon+Boardgame%2C+Jl.+T.+Amir+Hamzah+No.11%2C+Sei+Agul%2C+Medan",
+  // opens Google's "write a review" form for the place directly (place id of Coffee LOCA Cafe Pokemon Boardgame)
+  reviewUrl: "https://search.google.com/local/writereview?placeid=ChIJsfh_jx0uMTARIX3ACGo6iRM",
   mapsEmbedUrl: "https://maps.google.com/maps?q=Coffee%20LOCA%20Cafe%20Pokemon%20Boardgame%2C%20Jl.%20T.%20Amir%20Hamzah%20No.11%2C%20Sei%20Agul%2C%20Medan&z=16&output=embed",
   instagram: "https://instagram.com",
   tiktok: "https://tiktok.com",
   hours: { open: "07.30", close: "22.30", openMinutes: 7 * 60 + 30, closeMinutes: 22 * 60 + 30 },
   rating: "4,4",
-  reviews: "917",
+  reviews: "918",
 } as const;

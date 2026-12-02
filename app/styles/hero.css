@@ -152,3 +152,28 @@
 .hero-copy .hero-address p { max-width:none; margin:8px 0 10px; color:var(--ink); font-size:13px; line-height:1.5; }
 .hero-copy .hero-address p strong { font-size:15px; }
 @media (max-width:760px) { .hero-copy .hero-address { padding:12px 15px 2px; } .hero-copy .hero-address p { font-size:11.5px; } .hero-copy .hero-address p strong { font-size:13.5px; } }
+
+/* "Tulis review" CTA right above the hero map (HeroReviewCta): Google rating + direct link to the review form */
+.hero-review { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; padding:13px 14px 13px 16px; border-radius:var(--radius-lg); color:var(--ink); background:#fff; box-shadow:0 18px 40px rgba(0,0,0,.35); pointer-events:auto; transition:transform .3s var(--ease-out),box-shadow .3s; }
+.hero-review:hover { transform:translateY(-2px); box-shadow:0 22px 46px rgba(0,0,0,.42); }
+.hero-review:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.hero-review-kicker { color:var(--red); font-size:10px; font-weight:800; letter-spacing:.14em; }
+.hero-review-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.hero-review-score { display:flex; min-width:0; align-items:center; gap:9px; }
+.hero-review-score>b { color:var(--ink); font-size:30px; font-weight:800; letter-spacing:-.04em; line-height:1; }
+.hero-review-score>span { display:flex; min-width:0; flex-direction:column; gap:3px; }
+.hero-review-stars { --pct:88%; color:transparent; background:linear-gradient(90deg,#fbbc04 var(--pct),rgba(20,20,20,.16) var(--pct)); -webkit-background-clip:text; background-clip:text; font-size:15px; font-style:normal; letter-spacing:1px; line-height:1; }
+.hero-review-score small { overflow:hidden; color:var(--muted-2); font-size:11px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+.hero-review-btn { display:inline-flex; flex:none; min-height:40px; align-items:center; gap:10px; padding:0 14px; border-radius:var(--radius-btn); color:#fff; background:var(--red); font-size:11px; font-weight:800; letter-spacing:.1em; transition:background .25s; }
+.hero-review:hover .hero-review-btn { background:var(--red-deep); }
+.hero-review-btn .arrow-icon { width:11px; height:11px; color:#fff; }
+.sequence-copy .hero-review-compact { display:none; }
+@media (max-width:1000px) {
+  .sequence-copy .hero-review-compact { display:flex; width:min(400px,100%); margin:12px 0 0; padding:7px 8px 7px 13px; border-radius:var(--radius); }
+  .sequence-copy .hero-review-compact + .hero-loc-map-compact { margin-top:8px; }
+  /* keep address, hours, review and map inside the first phone screen */
+  .sequence-copy .hero-review-compact + .hero-loc-map-compact .location-map-body { height:clamp(92px,15svh,150px); }
+  .hero-review-compact .hero-review-score>b { font-size:24px; }
+  .hero-review-compact .hero-review-stars { font-size:13px; }
+  .hero-review-compact .hero-review-btn { min-height:36px; padding:0 12px; font-size:10px; }
+}

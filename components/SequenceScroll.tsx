@@ -33,6 +33,23 @@ function HeroLocMap({ compact = false }: { compact?: boolean }) {
   );
 }
 
+/** "Tulis review" call to action shown right above the hero map: Google rating + a direct link to the review form. */
+function HeroReviewCta({ compact = false }: { compact?: boolean }) {
+  const score = Number(SITE.rating.replace(",", "."));
+  return (
+    <a className={`hero-review${compact ? " hero-review-compact" : ""}`} href={SITE.reviewUrl} target="_blank" rel="noreferrer" aria-label={`Tulis review Coffee LOCA di Google — rating ${SITE.rating} dari ${SITE.reviews} ulasan`}>
+      {!compact && <span className="hero-review-kicker">UDAH MAMPIR? REVIEW DI GOOGLE</span>}
+      <span className="hero-review-row">
+        <span className="hero-review-score">
+          <b>{SITE.rating}</b>
+          <span><i className="hero-review-stars" style={{ ["--pct" as string]: `${(score / 5) * 100}%` }} aria-hidden="true">★★★★★</i><small>{SITE.reviews} ulasan{compact ? " Google" : ""}</small></span>
+        </span>
+        <span className="hero-review-btn">TULIS REVIEW <i className="arrow-icon" aria-hidden="true" /></span>
+      </span>
+    </a>
+  );
+}
+
 function drawFrame(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   if (!image.complete || !image.naturalWidth) return;
   const rect = canvas.getBoundingClientRect();
@@ -183,9 +200,11 @@ export default function SequenceScroll() {
                 <div className="hero-hours-copy"><span>JAM OPERASIONAL</span><strong>{SITE.hours.open} – {SITE.hours.close} <small>WIB</small></strong></div>
                 <NeonSign variant="badge" className="status-in-box" />
               </div>
+              <HeroReviewCta compact />
               <HeroLocMap compact />
             </motion.div>
             <motion.div className="hero-map-card" style={{ opacity: titleOpacity, y: titleY }}>
+              <HeroReviewCta />
               <HeroLocMap />
             </motion.div>
             <motion.div className="story-copy story-left" style={{ opacity: firstOpacity, x: firstX }}>

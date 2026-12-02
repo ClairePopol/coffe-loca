@@ -41,6 +41,11 @@ export default function ProfilePage() {
   const [confirm, confirmDialog] = useConfirm();
   const [signingOut, setSigningOut] = useState(false);
   const qrTriggerRef = useRef<HTMLButtonElement>(null);
+  // Gift bubble: vouchers + this month's promos, wrapped in a floating present (bottom-right)
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [giftSeen, setGiftSeen] = useState(false); // stop the hint + wiggle once the member has opened it
+  const giftButtonRef = useRef<HTMLButtonElement>(null);
+  const giftCloseRef = useRef<HTMLButtonElement>(null);
 
   // Promos, this month's events and the member's vouchers (incl. claimed promos). Errors leave the panels as they were.
   const loadPanels = useCallback(async (userId: string) => {
@@ -81,7 +86,7 @@ export default function ProfilePage() {
     try {
       const { error } = await getSupabaseClient().rpc("claim_promo", { p_promo_id: promo.id });
       if (error) throw error;
-      setClaimNote({ tone: "ok", text: `“${promo.title}” masuk ke Rewards & Voucher — bisa dipakai ${promo.claim_uses}x sampai akhir bulan.` });
+      setClaimNote({ tone: "ok", text: `“${promo.title}” sudah masuk ke Voucher Kamu — bisa dipakai ${promo.claim_uses}x sampai akhir bulan.` });
       await loadPanels(user.id);
     } catch (error) {
       setClaimNote({ tone: "error", text: errorMessage(error, "Promo gagal diklaim. Coba lagi.") });
@@ -142,6 +147,18 @@ export default function ProfilePage() {
     };
   }, [qrOpen]);
 
+  useEffect(() => {
+    if (!giftOpen) return;
+    giftCloseRef.current?.focus();
+    const trigger = giftButtonRef.current;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !shownVoucher) setGiftOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      trigger?.focus();
+    };
+  }, [giftOpen, shownVoucher]);
+
   const phone = userPhone(user);
   const displayName: string = user?.user_metadata?.full_name || (phone ? formatPhone(phone) : user?.email?.split("@")[0]) || "Loca member";
   // Show the phone number for phone accounts; old accounts still show their email.
@@ -159,6 +176,8 @@ export default function ProfilePage() {
   const monthLabel = new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" }).toUpperCase();
   const pending = profile.role === "member" && !profile.approved;
   const showAside = !loading && Boolean(user) && !pending;
+  const openPromos = promos.filter((promo) => !claimedPromoIds.has(promo.id)).length;
+  const giftCount = vouchers.length + openPromos;
 
   // Single-sided flip: turn the card edge-on, swap the face, turn it back.
   // (Two-sided backface-visibility flips are unreliable in mobile Safari.)
@@ -310,43 +329,7 @@ export default function ProfilePage() {
         </div>
 
         {showAside && (
-          <aside className="profile-aside" aria-label="Rewards, promo, dan acara bulan ini">
-            <section className="card aside-card" aria-labelledby="aside-rewards">
-              <header className="aside-head"><h2 id="aside-rewards">Rewards &amp; Voucher</h2></header>
-              {vouchers.length === 0 ? (
-                <p className="aside-empty">Belum ada voucher aktif. Voucher barumu akan muncul di sini.</p>
-              ) : (
-                <ul className="aside-list">
-                  {vouchers.map(({ id, voucher, usesLeft, usesTotal, expires }) => (
-                    <li key={id} className="aside-voucher">
-                      <div><strong>{voucher.title}</strong>{voucher.detail && <small>{voucher.detail}</small>}</div>
-                      <span>{usesTotal > 1 && <b>Sisa {usesLeft}/{usesTotal}x</b>}{expires ? `s/d ${formatDateId(expires)}` : "Tanpa batas"}</span>
-                      <button type="button" className="aside-claim aside-show" onClick={() => { setVoucherRedeemed(false); setShownVoucher({ id, title: voucher.title, usesLeft, usesTotal }); }}>TUNJUKKAN KE KASIR</button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="card aside-card" aria-labelledby="aside-promo">
-              <header className="aside-head"><h2 id="aside-promo">This Month&rsquo;s Promo</h2><span>{monthLabel}</span></header>
-              {claimNote && <p className={`notice aside-note${claimNote.tone === "error" ? " notice-error" : ""}`} role={claimNote.tone === "error" ? "alert" : "status"}>{claimNote.text}</p>}
-              {promos.length === 0 ? (
-                <p className="aside-empty">Promo bulan ini segera hadir.</p>
-              ) : (
-                <ul className="aside-list">
-                  {promos.map((promo) => (
-                    <li key={promo.id} className="aside-promo">
-                      <div><strong>{promo.title}</strong>{promo.badge && <b className="aside-badge">{promo.badge}</b>}{promo.detail && <small>{promo.detail}</small>}{promo.valid_until && <em>s/d {formatDateId(promo.valid_until)}</em>}</div>
-                      {claimedPromoIds.has(promo.id)
-                        ? <span className="aside-claimed">SUDAH DIKLAIM</span>
-                        : <button type="button" className="aside-claim" disabled={claimingId !== null} onClick={() => claimPromo(promo)}>{claimingId === promo.id ? "MEMPROSES…" : `KLAIM · ${promo.claim_uses}x`}</button>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
+          <aside className="profile-aside" aria-label="Acara bulan ini dan etalase hadiah">
             <section className="card aside-card" aria-labelledby="aside-events">
               <header className="aside-head"><h2 id="aside-events">What&rsquo;s Happening This Month</h2><span>{monthLabel}</span></header>
               {events.length === 0 ? (
@@ -396,6 +379,72 @@ export default function ProfilePage() {
       <PageFooter items={["COFFE LOCA · MEDAN", "TAKE IT EASY", "© 2026"]} />
       {confirmDialog}
 
+      {showAside && (
+        <>
+          <button
+            ref={giftButtonRef}
+            type="button"
+            className={`gift-bubble${giftCount > 0 && !giftSeen ? " has-gifts" : ""}${giftOpen ? " is-open" : ""}`}
+            onClick={() => { setGiftSeen(true); setGiftOpen((open) => !open); }}
+            aria-haspopup="dialog"
+            aria-expanded={giftOpen}
+            aria-label={giftCount > 0 ? `Buka hadiahmu: ${vouchers.length} voucher, ${openPromos} promo belum diklaim` : "Buka voucher & promo"}
+          >
+            <GiftIcon />
+            {giftCount > 0 && <b className="gift-count" aria-hidden="true">{giftCount}</b>}
+          </button>
+          {giftCount > 0 && !giftSeen && <span className="gift-hint" aria-hidden="true">Ada {giftCount} hadiah buat kamu!</span>}
+
+          {giftOpen && (
+            <div className="gift-layer" onClick={() => setGiftOpen(false)}>
+              <section className="gift-panel" role="dialog" aria-modal="true" aria-labelledby="gift-title" onClick={(event) => event.stopPropagation()}>
+                <header className="gift-head">
+                  <span className="gift-head-icon" aria-hidden="true"><GiftIcon /></span>
+                  <div><span className="profile-kicker">HADIAH BUAT KAMU</span><h2 id="gift-title">Voucher &amp; Promo</h2></div>
+                  <button ref={giftCloseRef} className="profile-modal-close" type="button" onClick={() => setGiftOpen(false)} aria-label="Tutup">×</button>
+                </header>
+                <div className="gift-body">
+                  <section className="gift-section" aria-labelledby="gift-vouchers">
+                    <h3 id="gift-vouchers">Voucher Kamu<span>{vouchers.length} AKTIF</span></h3>
+                    {vouchers.length === 0 ? (
+                      <p className="aside-empty">Belum ada voucher aktif. Klaim promo di bawah, voucher barumu akan muncul di sini.</p>
+                    ) : (
+                      <ul className="aside-list gift-list">
+                        {vouchers.map(({ id, voucher, usesLeft, usesTotal, expires }) => (
+                          <li key={id} className="aside-voucher gift-ticket">
+                            <div><strong>{voucher.title}</strong>{voucher.detail && <small>{voucher.detail}</small>}</div>
+                            <span>{usesTotal > 1 && <b>Sisa {usesLeft}/{usesTotal}x</b>}{expires ? `s/d ${formatDateId(expires)}` : "Tanpa batas"}</span>
+                            <button type="button" className="aside-claim aside-show" onClick={() => { setVoucherRedeemed(false); setShownVoucher({ id, title: voucher.title, usesLeft, usesTotal }); }}>TUNJUKKAN KE KASIR</button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                  <section className="gift-section" aria-labelledby="gift-promos">
+                    <h3 id="gift-promos">Promo Bulan Ini<span>{monthLabel}</span></h3>
+                    {claimNote && <p className={`notice aside-note${claimNote.tone === "error" ? " notice-error" : ""}`} role={claimNote.tone === "error" ? "alert" : "status"}>{claimNote.text}</p>}
+                    {promos.length === 0 ? (
+                      <p className="aside-empty">Promo bulan ini segera hadir.</p>
+                    ) : (
+                      <ul className="aside-list gift-list">
+                        {promos.map((promo) => (
+                          <li key={promo.id} className={`aside-promo gift-ticket${claimedPromoIds.has(promo.id) ? " is-claimed" : ""}`}>
+                            <div><strong>{promo.title}</strong>{promo.badge && <b className="aside-badge">{promo.badge}</b>}{promo.detail && <small>{promo.detail}</small>}{promo.valid_until && <em>s/d {formatDateId(promo.valid_until)}</em>}</div>
+                            {claimedPromoIds.has(promo.id)
+                              ? <span className="aside-claimed">SUDAH DIKLAIM</span>
+                              : <button type="button" className="aside-claim" disabled={claimingId !== null} onClick={() => claimPromo(promo)}>{claimingId === promo.id ? "MEMPROSES…" : `KLAIM · ${promo.claim_uses}x`}</button>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                </div>
+              </section>
+            </div>
+          )}
+        </>
+      )}
+
       {shownVoucher && (
         <div className="profile-qr-modal" role="dialog" aria-modal="true" aria-labelledby="voucher-qr-title" onClick={() => setShownVoucher(null)}>
           <div className="profile-qr-modal-card" onClick={(event) => event.stopPropagation()}>
@@ -424,5 +473,20 @@ export default function ProfilePage() {
         </div>
       )}
     </main>
+  );
+}
+
+/** Wrapped present: box + ribbon, the lid (with bow) lifts when the bubble is hovered / opened. */
+function GiftIcon() {
+  return (
+    <svg className="gift-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <rect className="gift-box" x="9" y="22" width="30" height="20" rx="2.5" />
+      <rect className="gift-ribbon" x="21.5" y="22" width="5" height="20" />
+      <g className="gift-lid">
+        <path className="gift-bow" d="M24 14c-3-6-11-7-11-2.4 0 3.4 6.4 3.6 11 2.4zM24 14c3-6 11-7 11-2.4 0 3.4-6.4 3.6-11 2.4z" />
+        <rect className="gift-box" x="6" y="14" width="36" height="9" rx="2.5" />
+        <rect className="gift-ribbon" x="21.5" y="14" width="5" height="9" />
+      </g>
+    </svg>
   );
 }
