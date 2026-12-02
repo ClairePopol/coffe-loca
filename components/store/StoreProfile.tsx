@@ -77,7 +77,7 @@ export default function StoreProfile() {
         <StoreHero pixel id="sp-title" kicker="LOCA MART" side="AKUN" title={<>Masuk untuk<br /><em>lihat pesananmu.</em></>}>
           <p>Pesanan dan titipan Loca Store tersimpan di akun member kamu.</p>
         </StoreHero>
-        <section className="store-content store-shop"><div className="store-actions" style={{ marginTop: 0 }}><a className="btn-red sprofile-btn" href="/login?next=/store/profile">LOGIN / REGISTER</a></div></section>
+        <section className="store-content store-shop"><div className="store-actions" style={{ marginTop: 0 }}><a className="btn-red sprofile-btn" href="/store/login?next=/store/profile">LOGIN / REGISTER</a></div></section>
       </>
     );
   }

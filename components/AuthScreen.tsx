@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { getSupabaseClient } from "@/lib/supabase";
 import { normalizePhone, phoneToAuthEmail } from "@/lib/phone";
 import { PageFooter, PageHeader } from "@/components/PageShell";
+import StoreHeader from "@/components/store/StoreHeader";
+import PixelSprite from "@/components/store/PixelSprite";
 
 type AuthMode = "login" | "register";
 
@@ -21,7 +23,10 @@ function friendlyAuthError(error: unknown, isRegister: boolean) {
   return message || (isRegister ? "Akun gagal dibuat. Coba lagi." : "Gagal masuk. Coba lagi.");
 }
 
-export default function LoginPage() {
+/** Login / register form. `theme="store"` is the Loca Mart (pixel game) look on /store/login; same Supabase accounts,
+ *  same checks and owner approval as the Coffee login on /login — only the presentation differs. */
+export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "store" }) {
+  const store = theme === "store";
   const [mode, setMode] = useState<AuthMode>("login");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -98,7 +103,7 @@ export default function LoginPage() {
       if (row && row.role === "member" && row.approved === false) { await holdForApproval("login"); return; }
       // only these pages may ask to be returned to (whitelist, never echo arbitrary URLs)
       const next = new URLSearchParams(window.location.search).get("next");
-      router.push(next === "/store" || next === "/events" || next === "/store/profile" ? next : "/profile");
+      router.push(next === "/store" || next === "/store/profile" ? next : next === "/events" ? "/store#event" : store ? "/store" : "/profile");
       router.refresh();
     } catch (error) {
       setErrorMessage(friendlyAuthError(error, isRegister));
@@ -108,23 +113,40 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="page-shell auth-page">
-      <PageHeader />
+    <main className={`page-shell auth-page${store ? " store-pixel auth-store" : ""}`}>
+      {store ? <StoreHeader /> : <PageHeader />}
+      {store && <span className="px-stars auth-store-stars" aria-hidden="true" />}
 
       <section className="auth-layout" aria-labelledby="auth-title">
-        <div className="auth-intro page-heading">
-          <span className="eyebrow"><i /> COFFEE LOCA / AREA MEMBER</span>
-          <h1 id="auth-title"><em>Apa nih yg baru ?</em></h1>
-          <p>Masuk untuk claim promo, hadiah menarik & update aktifitas mingguan LOCA</p>
-          <div className="auth-art" aria-hidden="true">
-            <div className="auth-art-ring auth-art-ring-one" />
-            <div className="auth-art-ring auth-art-ring-two" />
-            <img src="/white-coffee-bean.png" alt="" />
+        {store ? (
+          <div className="auth-intro page-heading">
+            <span className="eyebrow"><PixelSprite name="cursor" className="px-blink" /> LOCA MART / PLAYER LOGIN</span>
+            <h1 id="auth-title">Siap<br /><em>main?</em></h1>
+            <p>Satu akun untuk Coffee Loca &amp; Loca Mart: pesan barang, titip cari kartu, dan ikut event.</p>
+            <div className="auth-store-loot" aria-hidden="true">
+              <PixelSprite name="coin" className="auth-loot-coin auth-loot-coin-1" />
+              <PixelSprite name="coin" className="auth-loot-coin auth-loot-coin-2" />
+              <PixelSprite name="cardFire" className="auth-loot-card auth-loot-card-1" />
+              <PixelSprite name="cardWater" className="auth-loot-card auth-loot-card-2" />
+              <PixelSprite name="chest" className="auth-loot-chest" />
+              <PixelSprite name="bean" className="auth-loot-bean" />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="auth-intro page-heading">
+            <span className="eyebrow"><i /> COFFEE LOCA / AREA MEMBER</span>
+            <h1 id="auth-title"><em>Apa nih yg baru ?</em></h1>
+            <p>Masuk untuk claim promo, hadiah menarik & update aktifitas mingguan LOCA</p>
+            <div className="auth-art" aria-hidden="true">
+              <div className="auth-art-ring auth-art-ring-one" />
+              <div className="auth-art-ring auth-art-ring-two" />
+              <img src="/white-coffee-bean.png" alt="" />
+            </div>
+          </div>
+        )}
 
         <div className="auth-card card">
-          <div className="card-topline"><span>MEMBER ACCESS</span></div>
+          <div className="card-topline"><span>{store ? "INSERT COIN · 1 AKUN UNTUK COFFEE & MART" : "MEMBER ACCESS"}</span></div>
           {(<>
           <div className="auth-tabs" role="tablist" aria-label="Akses akun">
             <button id="auth-tab-login" type="button" className={mode === "login" ? "is-active" : ""} role="tab" aria-selected={mode === "login"} aria-controls="auth-panel" onClick={() => switchMode("login")}>LOGIN</button>
@@ -132,9 +154,9 @@ export default function LoginPage() {
           </div>
           <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${mode}`}>
             <div className="auth-card-heading" key={mode}>
-              <span className="auth-kicker">{isRegister ? "AYO" : "SELAMAT DATANG KEMBALI"}</span>
-              <h2>{isRegister ? "Mulai dari sini." : "Kita ngopi di Loca."}</h2>
-              <p>{isRegister ? "Buat akun untuk tau lebih lanjut." : "Claim rewards dan hadiahnya."}</p>
+              <span className="auth-kicker">{store ? (isRegister ? "NEW GAME" : "CONTINUE?") : isRegister ? "AYO" : "SELAMAT DATANG KEMBALI"}</span>
+              <h2>{store ? (isRegister ? "Player baru." : "Lanjut main.") : isRegister ? "Mulai dari sini." : "Kita ngopi di Loca."}</h2>
+              <p>{store ? (isRegister ? "Akunnya sama dengan member Coffee Loca, jadi cukup daftar sekali." : "Pakai akun Loca yang sama dengan member Coffee.") : isRegister ? "Buat akun untuk tau lebih lanjut." : "Claim rewards dan hadiahnya."}</p>
             </div>
 
             <form className="auth-form" onSubmit={handleSubmit}>
@@ -148,7 +170,7 @@ export default function LoginPage() {
               {isRegister && <label className="field"><span>TANGGAL LAHIR <em className="field-optional">OPSIONAL</em></span><input name="birth_date" type="date" max={new Date().toISOString().slice(0, 10)} autoComplete="bday" /><small className="field-hint">🎂 Isi tanggal lahirmu, ada voucher spesial untuk merayakan ulang tahun kamu.</small></label>}
               {isRegister && <label className="field"><span>KONFIRMASI PASSWORD</span><input name="password-confirmation" type={showPassword ? "text" : "password"} placeholder="Ulangi password" autoComplete="new-password" minLength={6} required /></label>}
               {!isRegister && <div className="auth-form-meta"><span className="auth-forgot">Lupa password? <b>Minta bantuan kasir Coffe Loca.</b></span></div>}
-              <button className="btn-primary" type="submit" disabled={loading}><span>{loading ? "MENGHUBUNGKAN..." : isRegister ? "BUAT AKUN" : "MASUK KE LOCA"}</span><span className="arrow-icon" aria-hidden="true" /></button>
+              <button className="btn-primary" type="submit" disabled={loading}><span>{loading ? "MENGHUBUNGKAN..." : isRegister ? (store ? "BUAT PLAYER" : "BUAT AKUN") : store ? "▶ START" : "MASUK KE LOCA"}</span><span className="arrow-icon" aria-hidden="true" /></button>
               {errorMessage && <p className="notice notice-error" role="alert">{errorMessage}</p>}
             </form>
           </div>
@@ -168,7 +190,7 @@ export default function LoginPage() {
           </div>
         </div>
       )}
-      <PageFooter items={["COFFE LOCA · MEDAN", "EST. WITH CARE", "© 2026"]} />
+      <PageFooter items={store ? ["LOCA MART · MEDAN", "1 AKUN UNTUK COFFEE & MART", "© 2026"] : ["COFFE LOCA · MEDAN", "EST. WITH CARE", "© 2026"]} />
     </main>
   );
 }

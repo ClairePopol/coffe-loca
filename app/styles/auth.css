@@ -75,3 +75,59 @@
 .auth-modal-close { position:absolute; top:10px; right:14px; border:0; background:none; font-size:26px; line-height:1; cursor:pointer; color:inherit; }
 .field-optional { margin-left:8px; padding:2px 8px; border-radius:99px; color:var(--green); background:var(--green-soft); font-size:10px; font-style:normal; font-weight:800; letter-spacing:.12em; }
 
+
+/* Loca Mart login (/store/login): same form, pixel game look (.store-pixel tokens from store.css) */
+.auth-store { background:linear-gradient(180deg,#0b0820 0%,#171034 55%,#2a1d5e 100%); }
+.auth-store::before,.auth-store::after { display:none; }
+.auth-store .auth-intro .eyebrow { display:inline-flex; align-items:center; gap:10px; color:var(--px-yellow); font-family:var(--px-label); font-size:11px; font-weight:400; letter-spacing:.08em; }
+.auth-store .auth-intro .eyebrow .px-sprite { width:8px; height:11px; color:var(--px-yellow); }
+.auth-store .auth-intro h1 { margin:18px 0 0; color:#fff; font-family:var(--px-display); font-size:clamp(48px,6.4vw,96px); font-weight:400; letter-spacing:.01em; line-height:1.02; text-shadow:4px 4px 0 var(--px-red),8px 8px 0 var(--px-line); }
+.auth-store .auth-intro h1 em { color:var(--px-yellow); font-style:normal; text-shadow:4px 4px 0 var(--px-red-d),8px 8px 0 var(--px-line); }
+.auth-store .auth-intro>p { max-width:420px; margin:22px 0 0; padding-left:16px; border-left:4px solid var(--px-red); color:rgba(255,255,255,.78); font-family:var(--px-font); font-size:17px; line-height:1.55; }
+.auth-store-loot { position:relative; width:min(380px,100%); height:200px; margin-top:28px; }
+.auth-store-loot .px-sprite { position:absolute; height:auto; filter:drop-shadow(5px 5px 0 rgba(0,0,0,.4)); }
+.auth-loot-chest { bottom:0; left:28%; width:34%; animation:pxBob 2.4s steps(2) infinite; }
+.auth-loot-card { width:15%; animation:pxBob 2.8s steps(2) infinite; }
+.auth-loot-card-1 { top:6%; left:8%; rotate:-12deg; }
+.auth-loot-card-2 { top:2%; right:14%; rotate:10deg; animation-delay:.6s; }
+.auth-loot-coin { width:8%; animation:pxCoin 2.6s steps(1) infinite; }
+.auth-loot-coin-1 { top:18%; left:36%; }
+.auth-loot-coin-2 { top:8%; left:56%; animation-delay:.8s; }
+.auth-loot-bean { bottom:0; right:10%; width:12%; animation:pxHop 1.8s steps(2) infinite; }
+
+.auth-store .auth-card { margin:8px; border-radius:0; color:var(--px-line); background:var(--px-panel); box-shadow:inset 0 0 0 4px var(--px-panel),inset 0 0 0 8px var(--px-line),var(--px-frame),var(--px-drop); animation:pxPop .4s steps(3) both; }
+.auth-store .card-topline { color:var(--px-red-d); font-family:var(--px-label); font-size:10px; letter-spacing:.06em; }
+.auth-store .card-topline::before,.auth-store .card-topline::after { display:none; }
+.auth-store .auth-tabs { gap:12px; padding:4px; border-radius:0; background:transparent; }
+.auth-store .auth-tabs button { border-radius:0; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame-2); font-family:var(--px-label); font-size:12px; font-weight:400; letter-spacing:.06em; }
+.auth-store .auth-tabs button.is-active { color:#fff; background:var(--px-red); box-shadow:var(--px-bevel),var(--px-frame-2); }
+.auth-store .auth-kicker { color:var(--px-red); font-family:var(--px-label); font-size:11px; font-weight:400; letter-spacing:.06em; }
+.auth-store .auth-kicker::before { content:"▶ "; }
+.auth-store .auth-card-heading h2 { color:var(--px-line); font-family:var(--px-font); font-size:clamp(30px,3vw,40px); font-weight:700; letter-spacing:0; line-height:1; }
+.auth-store .auth-card-heading p,.auth-store .field-hint,.auth-store .auth-forgot,.auth-store .auth-switch { color:#4a4166; font-family:var(--px-font); }
+.auth-store .auth-card .field>span { color:var(--px-red-d); }
+.auth-store .auth-card .field input { background:#fff; }
+.auth-store .field-optional { font-style:normal; }
+.auth-store .auth-password button { border-radius:0; color:var(--px-red-d); font-family:var(--px-label); font-weight:400; }
+.auth-store .auth-password button:hover { background:var(--px-panel-2); }
+.auth-store .auth-forgot b { color:var(--px-red); }
+.auth-store .btn-primary { border:0; border-radius:0; color:#fff; background:var(--px-red); box-shadow:var(--px-bevel),var(--px-frame); font-family:var(--px-label); font-weight:400; letter-spacing:.06em; transition:transform .1s steps(2),background .12s; }
+.auth-store .btn-primary:hover:not(:disabled) { background:#ff3b42; transform:translateY(-2px); }
+.auth-store .btn-primary:active:not(:disabled) { transform:translate(2px,2px); }
+.auth-store .auth-switch button { color:var(--px-red); font-family:var(--px-label); font-weight:400; }
+.auth-store .auth-modal-card { border-radius:0; color:var(--px-line); background:var(--px-panel); box-shadow:inset 0 0 0 4px var(--px-panel),inset 0 0 0 8px var(--px-line),var(--px-frame),var(--px-drop); }
+.auth-store .auth-modal-card h2 { font-family:var(--px-font); font-weight:700; letter-spacing:0; }
+.auth-store .auth-modal-card p { font-family:var(--px-font); }
+.auth-store .auth-modal-close { border-radius:0; color:#fff; background:var(--px-red); box-shadow:var(--px-frame-2); }
+.auth-store .auth-link { font-family:var(--px-label); }
+.auth-store .page-footer span:nth-child(2) { display:inline; }
+.auth-store .page-footer span:last-child { color:rgba(255,255,255,.55); }
+@media (max-width:760px) {
+  .auth-store .auth-intro h1 { font-size:clamp(40px,12vw,56px); text-shadow:3px 3px 0 var(--px-red),6px 6px 0 var(--px-line); }
+  .auth-store .auth-intro h1 em { text-shadow:3px 3px 0 var(--px-red-d),6px 6px 0 var(--px-line); }
+  .auth-store .auth-intro>p { font-size:15px; }
+  .auth-store-loot { height:140px; margin-top:18px; }
+  .auth-store .auth-card { justify-self:stretch; width:auto; }
+}
+.auth-store { padding-top:76px; } /* room for the fixed Loca Mart header */
+@media (max-width:760px) { .auth-store { padding-top:66px; } }

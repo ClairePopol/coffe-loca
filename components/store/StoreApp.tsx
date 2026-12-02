@@ -140,7 +140,7 @@ export default function StoreApp() {
 
   async function checkout() {
     setNotice(null);
-    if (!buyer) { window.location.href = "/login?next=/store"; return; }
+    if (!buyer) { window.location.href = "/store/login?next=/store"; return; }
     if (!buyer.approved && !buyer.staff) { setNotice({ tone: "error", text: "Akunmu belum diverifikasi owner, jadi belum bisa memesan." }); return; }
     if (lines.length === 0) return;
     setPlacing(true);
@@ -167,7 +167,7 @@ export default function StoreApp() {
   async function sendWish() {
     const text = wish.trim();
     if (!text) return;
-    if (!buyer) { window.location.href = "/login?next=/store"; return; }
+    if (!buyer) { window.location.href = "/store/login?next=/store"; return; }
     const { error } = await getSupabaseClient().from("store_wishlist").insert({ note: text, product_id: detail?.id ?? null });
     if (error) setNotice({ tone: "error", text: storeError(error, "Titipan gagal dikirim.") });
     else { setNotice({ tone: "ok", text: "Titipan terkirim. Kami kabari lewat WhatsApp kalau barangnya ada." }); setWish(""); }
