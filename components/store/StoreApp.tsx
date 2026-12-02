@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
-import StoreHero from "@/components/store/StoreHero";
+import { motion } from "motion/react";
+import StoreScrollHero from "@/components/store/StoreScrollHero";
+import { lenisRef } from "@/lib/lenis";
 import PixelSprite, { PLACEHOLDER_SPRITES } from "@/components/store/PixelSprite";
 import {
   DEFAULT_CATEGORIES, PRODUCT_COLUMNS, type CartLine, type Category, type Product, type StoreCategory,
@@ -160,26 +162,27 @@ export default function StoreApp() {
     catch { setNotice({ tone: "error", text: "Tidak bisa menyalin otomatis. Tekan lama pada teks pesan untuk menyalin." }); }
   }
 
+  /** Hero level buttons: "boardgame" / "accessories" / "pokemon" (first pokemon_* category) / "all", then go to the catalogue. */
+  function pickFromHero(key: string) {
+    const match = key === "all" ? null : categories.find((c) => c.id === key) ?? categories.find((c) => c.id.startsWith(key));
+    setCategory(match ? match.id : "all");
+    const lenis = lenisRef.current;
+    if (lenis) lenis.scrollTo("#katalog", { duration: 1.2, offset: -70 });
+    else document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   const noticeEl = notice && <p className={`notice store-notice${notice.tone === "error" ? " notice-error" : ""}`} role={notice.tone === "error" ? "alert" : "status"}>{notice.text}</p>;
 
   return (
     <>
-    <StoreHero
-      pixel
-      id="store-title"
-      kicker="LOCA MART"
-      side="BOARDGAME · TCG · AKSESORI"
+    <StoreScrollHero
       title={<>Bawa pulang<br /><em>serunya Loca.</em></>}
-      hud={<>
-        <span className="px-hud-item"><small>PLAYER</small><b>{buyer ? buyer.name.split(" ")[0].toUpperCase() : "GUEST"}</b></span>
-        <span className="px-hud-item"><small>LIFE</small><b className="px-hearts"><PixelSprite name="heart" /><PixelSprite name="heart" /><PixelSprite name="heart" /></b></span>
-        <span className="px-hud-item"><small>ITEM</small><b>{String(products.length).padStart(3, "0")}</b></span>
-        <span className="px-hud-item"><small>TAS</small><b><PixelSprite name="bag" />{String(count).padStart(2, "0")}</b></span>
-      </>}
-    >
-      <p>Boardgame, kartu Pokémon, dan aksesori. Pilih barangnya, kirim pesanan lewat WhatsApp, lalu ambil di kedai atau kami atur pengirimannya.</p>
-      <a className="px-start" href="#katalog"><PixelSprite name="cursor" className="px-blink" /> TEKAN START</a>
-    </StoreHero>
+      intro={<p className="pxs-intro">Boardgame, kartu Pokémon, dan aksesori. Pilih barangnya, kirim pesanan lewat WhatsApp, lalu ambil di kedai atau kami atur pengirimannya.</p>}
+      player={buyer ? buyer.name.split(" ")[0].toUpperCase() : "GUEST"}
+      items={products.length}
+      bag={count}
+      onPick={pickFromHero}
+    />
 
     <section className="store-content store-shop" id="katalog" aria-label="Katalog">
       <h2 className="px-section-title"><PixelSprite name="star" /> PILIH KATEGORI <PixelSprite name="star" /></h2>
@@ -213,7 +216,14 @@ export default function StoreApp() {
             {visible.map((p, i) => {
               const s = stockState(p.stock);
               return (
-                <li key={p.id} className={`store-card${s.tone === "out" ? " is-out" : ""}`}>
+                <motion.li
+                  key={p.id}
+                  className={`store-card${s.tone === "out" ? " is-out" : ""}`}
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+                  transition={{ duration: 0.36, delay: (i % 4) * 0.07, ease: (t: number) => Math.ceil(t * 4) / 4 }}
+                >
                   <span className="store-card-no">#{String(i + 1).padStart(2, "0")}</span>
                   <button type="button" className="store-card-art" onClick={() => setDetail(p)} aria-label={`Lihat ${p.name}`}>
                     {p.image_url ? <img src={p.image_url} alt="" loading="lazy" /> : <PixelSprite name={PLACEHOLDER_SPRITES[p.id % PLACEHOLDER_SPRITES.length]} className="store-card-placeholder" />}
@@ -224,7 +234,7 @@ export default function StoreApp() {
                   <strong>{p.name}</strong>
                   <span className="store-price"><PixelSprite name="coin" className="px-coin" />{formatIDR(p.price)}</span>
                   <button type="button" className="btn-red store-add" disabled={s.tone === "out"} onClick={() => add(p)}>{s.tone === "out" ? "HABIS" : qtyOf(p.id) > 0 ? `DI TAS (${qtyOf(p.id)})` : "+ TAMBAH"}</button>
-                </li>
+                </motion.li>
               );
             })}
           </ul>
@@ -237,7 +247,7 @@ export default function StoreApp() {
       )}
 
       {detail && (
-        <div className="store-overlay" role="dialog" aria-modal="true" aria-label={detail.name} onClick={(e) => { if (e.target === e.currentTarget) setDetail(null); }}>
+        <div className="store-overlay" data-lenis-prevent role="dialog" aria-modal="true" aria-label={detail.name} onClick={(e) => { if (e.target === e.currentTarget) setDetail(null); }}>
           <div className="store-sheet">
             <button type="button" className="store-close" onClick={() => setDetail(null)} aria-label="Tutup">×</button>
             <div className="store-sheet-art">{detail.image_url ? <img src={detail.image_url} alt={detail.name} /> : <PixelSprite name={PLACEHOLDER_SPRITES[detail.id % PLACEHOLDER_SPRITES.length]} className="store-card-placeholder" />}</div>
@@ -260,7 +270,7 @@ export default function StoreApp() {
       )}
 
       {(cartOpen || placed) && (
-        <div className="store-overlay" role="dialog" aria-modal="true" aria-label="Tas belanja" onClick={(e) => { if (e.target === e.currentTarget && !placing) { setCartOpen(false); } }}>
+        <div className="store-overlay" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Tas belanja" onClick={(e) => { if (e.target === e.currentTarget && !placing) { setCartOpen(false); } }}>
           <div className="store-sheet store-cart">
             <button type="button" className="store-close" onClick={() => { setCartOpen(false); setPlaced(null); }} aria-label="Tutup">×</button>
             {placed ? (

@@ -47,6 +47,15 @@ const SPRITES = {
     rows: ["....kkkk....", "..kkBBBBkk..", ".kBhhBBbBBk.", ".kBhBBbBBBk.", "kBBBBbBBBBBk", "kBWkBbBWkBBk", "kBWkbBBWkBBk", "kBBBbBBBBBBk", "kBBbBpBBpBBk", ".kBbBBBBBBk.", ".kkBBBBBBkk.", "...kkkkkk...", "...kk..kk..."],
     palette: { k: OUTLINE, B: "#8a5a3b", b: "#5c3a22", h: "#c08a5c", W: "#ffffff", p: "#ff8fa3" },
   },
+  // wooden signpost (level markers in the scrolling hero)
+  sign: {
+    rows: ["kkkkkkkkkkkkkk", "kOOOOOOOOOOOOk", "kOooooooooooOk", "kOooooooooooOk", "kOooooooooooOk", "kOOOOOOOOOOOOk", "kkkkkkkkkkkkkk", ".....kOOk.....", ".....kOOk.....", ".....kOOk.....", ".....kOOk.....", "....kkkkkk...."],
+    palette: { k: OUTLINE, O: "#b5652b", o: "#d9894a" },
+  },
+  hill: {
+    rows: ["......kkkk......", "....kkGGGGkk....", "...kGGgGGGGGk...", "..kGGGGGGgGGGk..", ".kGGgGGGGGGGGGk.", "kGGGGGGGgGGGGGGk"],
+    palette: { k: OUTLINE, G: "#2f7a4a", g: "#43d17a" },
+  },
   heart: {
     rows: [".RR.RR.", "RWRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R..."],
     palette: { R: "#e5262d", W: "#ffb3b3" },
