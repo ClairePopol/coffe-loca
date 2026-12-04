@@ -8,17 +8,18 @@ import { formatPhone, isPhoneAuthEmail, userPhone } from "@/lib/phone";
 import { isStaff, roleLabel } from "@/lib/roles";
 import StoreHero from "@/components/store/StoreHero";
 import PixelSprite from "@/components/store/PixelSprite";
+import AvatarEditor from "@/components/AvatarEditor";
 import TrophyCabinet, { type PointTotals } from "@/components/store/TrophyCabinet";
 import { ORDER_COLUMNS, formatIDR, statusLabel, storeError, type Order } from "@/lib/store";
 
 type Wish = { id: number; note: string; created_at: string };
-type Account = { role: string; approved: boolean };
+type Account = { role: string; approved: boolean; avatar_url: string | null };
 const when = (iso: string) => new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Loca Store account page: who you are, your store orders and "titip cari" requests. Coffee stamps / vouchers stay on /profile. */
 export default function StoreProfile() {
   const [user, setUser] = useState<User | null>(null);
-  const [account, setAccount] = useState<Account>({ role: "member", approved: true });
+  const [account, setAccount] = useState<Account>({ role: "member", approved: true, avatar_url: null });
   const [orders, setOrders] = useState<Order[]>([]);
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [totals, setTotals] = useState<PointTotals | null>(null);
@@ -34,11 +35,11 @@ export default function StoreProfile() {
       setUser(data.user);
       if (!data.user) return;
       const [p, o, w] = await Promise.all([
-        supabase.from("profiles").select("role, approved").eq("id", data.user.id).maybeSingle(),
+        supabase.from("profiles").select("role, approved, avatar_url").eq("id", data.user.id).maybeSingle(),
         supabase.from("store_orders").select(ORDER_COLUMNS).eq("user_id", data.user.id).order("created_at", { ascending: false }).limit(50),
         supabase.from("store_wishlist").select("id, note, created_at").eq("user_id", data.user.id).order("created_at", { ascending: false }).limit(50),
       ]);
-      if (p.data) setAccount({ role: p.data.role ?? "member", approved: p.data.approved !== false });
+      if (p.data) setAccount({ role: p.data.role ?? "member", approved: p.data.approved !== false, avatar_url: p.data.avatar_url ?? null });
       const failed = o.error ?? w.error;
       if (failed) setError(storeError(failed, "Data toko gagal dimuat."));
       setOrders((o.data ?? []) as unknown as Order[]);
@@ -101,7 +102,7 @@ export default function StoreProfile() {
     />
     <section className="store-content store-shop sprofile" aria-label="Akun">
       <div className="sprofile-card">
-        <span className="sprofile-avatar" aria-hidden="true">{initials}</span>
+        <AvatarEditor className="sprofile-avatar" avatarUrl={account.avatar_url} initials={initials} onChange={(url) => setAccount((current) => ({ ...current, avatar_url: url }))} />
         <div>
           <span className="px-p1">P1</span>
           <strong>{name}</strong>

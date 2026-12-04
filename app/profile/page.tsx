@@ -7,19 +7,20 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { PageFooter, PageHeader } from "@/components/PageShell";
 import { useConfirm } from "@/components/ConfirmDialog";
 import RedeemStamps from "@/components/RedeemStamps";
+import AvatarEditor from "@/components/AvatarEditor";
 import { MemberCardBack, MemberCardFront, STAMP_GOAL } from "@/components/MemberCardFaces";
 import { isStaff as isStaffRole, roleLabel } from "@/lib/roles";
 import { formatPhone, isPhoneAuthEmail, userPhone } from "@/lib/phone";
 import { OWNER_WHATSAPP_URL } from "@/lib/owner";
 import { VOUCHER_QR_PREFIX, errorMessage, formatDateId, monthBounds, todayWib, type BirthdayVoucher, type CafeEvent, type Promo, type Reward, type Voucher } from "@/lib/content";
 
-type Profile = { stamps: number; role: string; approved: boolean };
+type Profile = { stamps: number; role: string; approved: boolean; avatar_url: string | null };
 /** How members earn stamps (shown under the member card). */
 const STAMP_RULE = "Setiap pembelanjaan 50k sebelum pajak dapat 1 stamp";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<Profile>({ stamps: 0, role: "member", approved: true });
+  const [profile, setProfile] = useState<Profile>({ stamps: 0, role: "member", approved: true, avatar_url: null });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   // Managed by staff in the admin panel (supabase/content.sql). Empty until loaded / when nothing is published.
@@ -108,8 +109,8 @@ export default function ProfilePage() {
         if (!authData.user) { window.location.href = "/login"; return; }
         if (!active) return;
         setUser(authData.user);
-        const { data } = await supabase.from("profiles").select("stamps, role, approved").eq("id", authData.user.id).maybeSingle();
-        if (active && data) setProfile({ stamps: data.stamps ?? 0, role: data.role ?? "member", approved: data.approved !== false });
+        const { data } = await supabase.from("profiles").select("stamps, role, approved, avatar_url").eq("id", authData.user.id).maybeSingle();
+        if (active && data) setProfile({ stamps: data.stamps ?? 0, role: data.role ?? "member", approved: data.approved !== false, avatar_url: data.avatar_url ?? null });
 
         // Birthday voucher first (granted server-side, once a year, in the birth month) so it is already in the gift
         // bubble below. Outside the birth month, or before supabase/auto-vouchers.sql ran, nothing happens.
@@ -264,7 +265,7 @@ export default function ProfilePage() {
           ) : (
             <div className="card profile-wallet-panel">
               <div className="profile-identity">
-                <div className="profile-avatar">{user.user_metadata?.avatar_url ? <img src={user.user_metadata.avatar_url} alt="" /> : initials}</div>
+                <AvatarEditor className="profile-avatar" avatarUrl={profile.avatar_url} initials={initials} onChange={(url) => setProfile((current) => ({ ...current, avatar_url: url }))} />
                 <div><span className="profile-kicker">{`${roleLabel(profile.role).toUpperCase()} COFFE LOCA`}</span><h2>{displayName}</h2>{contact && <p>{contact}</p>}</div>
               </div>
 

@@ -267,3 +267,19 @@
   .gift-bubble,.gift-bubble::before,.gift-bubble .gift-icon,.gift-count,.gift-hint,.gift-panel,.gift-head-icon .gift-lid { animation:none !important; }
   .gift-hint { display:none; }
 }
+
+/* AvatarEditor (Coffee /profile + LOCA MART /store/profile): pencil on the profile picture + small menu */
+.avatar-editor { position:relative; display:inline-flex; flex:none; }
+.avatar-edit-btn { position:absolute; right:-4px; bottom:-4px; z-index:2; display:grid; width:26px; height:26px; place-items:center; padding:0; border:2px solid #fff; border-radius:50%; color:#fff; background:var(--red); box-shadow:0 4px 10px rgba(0,0,0,.2); cursor:pointer; }
+.avatar-edit-btn svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.avatar-edit-btn:disabled { opacity:.7; cursor:wait; }
+.avatar-menu { position:absolute; top:calc(100% + 8px); left:0; z-index:20; display:grid; min-width:170px; padding:6px; border-radius:12px; background:#fff; box-shadow:var(--shadow-card-hover); }
+.avatar-menu button { padding:9px 12px; border:0; border-radius:8px; color:var(--ink); background:none; font:inherit; font-size:13px; font-weight:600; text-align:left; cursor:pointer; }
+.avatar-menu button:hover { background:var(--sand); }
+.avatar-menu button.is-danger { color:var(--red); }
+.avatar-error { position:absolute; top:calc(100% + 8px); left:0; z-index:19; width:max-content; max-width:240px; padding:6px 10px; border-radius:8px; color:#fff; background:var(--red); font-size:12px; }
+.store-pixel .avatar-edit-btn { border:0; border-radius:0; background:var(--px-red); box-shadow:var(--px-frame-2); }
+.store-pixel .avatar-menu { border-radius:0; background:var(--px-panel); box-shadow:var(--px-frame),var(--px-drop); }
+.store-pixel .avatar-menu button { border-radius:0; color:var(--px-line); }
+.store-pixel .sprofile-avatar { overflow:hidden; }
+.store-pixel .sprofile-avatar img { width:100%; height:100%; object-fit:cover; }
