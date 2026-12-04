@@ -594,20 +594,39 @@ function MenuSection() {
   const [dishIndex, setDishIndex] = useState<number | null>(null);
   const orderedDishes = groupDishes(active.dishes).flatMap((group) => group.items.map((dish) => ({ dish, group: group.label })));
 
-  // Load the live menu (and whether this visitor may edit it) once the section is getting close.
+  // Whether this visitor may edit (Admin Umum + Owner): checked right away and again on every login/logout, so the
+  // pencil never depends on scrolling or on a reload after signing in.
+  useEffect(() => {
+    let cancelled = false;
+    const supabase = getSupabaseClient();
+    const check = async () => {
+      const { data: auth } = await supabase.auth.getSession();
+      const userId = auth.session?.user.id;
+      const { data: profile } = userId ? await supabase.from("profiles").select("role").eq("id", userId).maybeSingle() : { data: null };
+      if (cancelled) return;
+      const allowed = isAdminUp(profile?.role);
+      setCanEdit(allowed);
+      if (!allowed) setEditing(false);
+    };
+    check().catch(() => undefined);
+    // Supabase calls must not run inside the auth callback itself (it holds the auth lock), hence the timeout.
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") window.setTimeout(() => { check().catch(() => undefined); }, 0);
+    });
+    return () => {
+      cancelled = true;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Load the live menu once the section is getting close.
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
     let cancelled = false;
     const load = async () => {
-      const supabase = getSupabaseClient();
-      const [{ data: auth }, loaded] = await Promise.all([supabase.auth.getSession(), fetchMenu(supabase)]);
-      if (cancelled) return;
-      if (loaded) { setMenu(loaded); setSource("db"); }
-      const userId = auth.session?.user.id;
-      if (!userId) return;
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
-      if (!cancelled) setCanEdit(isAdminUp(profile?.role));
+      const loaded = await fetchMenu(getSupabaseClient());
+      if (!cancelled && loaded) { setMenu(loaded); setSource("db"); }
     };
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
