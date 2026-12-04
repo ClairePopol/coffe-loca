@@ -301,7 +301,7 @@ export default function ProfilePage() {
               </div>
 
               <p className="mc-rule"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.3 2.3 4.7-4.9" /></svg>{STAMP_RULE}</p>
-              <p className="mc-progress">{remaining === 0 ? `Yey, you made it! 🎉 Kartu penuh — tukar hadiahmu atau lanjut menabung · total ${totalStamps} stamp` : fullCards > 0 ? `${remaining} stamp lagi untuk kartu penuh ke-${fullCards + 1} · total ${totalStamps} stamp` : `${remaining} stamp lagi untuk kopi gratis`}</p>
+              {remaining > 0 && <p className="mc-progress">{fullCards > 0 ? `${remaining} stamp lagi untuk kartu penuh ke-${fullCards + 1} · total ${totalStamps} stamp` : `${remaining} stamp lagi untuk kopi gratis`}</p>}
 
               <div className="member-card-controls">
                 <button className="btn-ghost mc-flip" type="button" onClick={flip} aria-pressed={flipped}>
