@@ -7,13 +7,13 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { PageFooter, PageHeader } from "@/components/PageShell";
 import { useConfirm } from "@/components/ConfirmDialog";
 import RedeemStamps from "@/components/RedeemStamps";
+import { MemberCardBack, MemberCardFront, STAMP_GOAL } from "@/components/MemberCardFaces";
 import { isStaff as isStaffRole, roleLabel } from "@/lib/roles";
 import { formatPhone, isPhoneAuthEmail, userPhone } from "@/lib/phone";
 import { OWNER_WHATSAPP_URL } from "@/lib/owner";
 import { VOUCHER_QR_PREFIX, errorMessage, formatDateId, monthBounds, todayWib, type CafeEvent, type Promo, type Reward, type Voucher } from "@/lib/content";
 
 type Profile = { stamps: number; role: string; approved: boolean };
-const STAMP_GOAL = 10;
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -258,52 +258,20 @@ export default function ProfilePage() {
               <div ref={cardRef} className="member-card-scene" style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }} onPointerMove={handlePointerMove} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
                 <div className={`member-card side-${side}${phase !== "idle" ? ` is-${phase}` : ""}`} onClick={flip} onAnimationEnd={onFlipAnimationEnd} aria-live="polite">
                   {side === "front" ? (
-                    <section className="member-card-face member-card-front" aria-label="Kartu member Coffe Loca">
-                      <span className="mc-shine" aria-hidden="true" />
-                      <span className="mc-ghost-pin" aria-hidden="true" />
-                      <div className="mc-front-main">
-                        <div className="mc-front-left">
-                          <img className="mc-loca" src="/member-loca.webp" alt="LOCA" width={520} height={626} />
-                          <div className="mc-identity">
-                            <small>NAMA MEMBER</small>
-                            <strong>{displayName}</strong>
-                            <span className="mc-number">{memberNumber}</span>
-                          </div>
-                        </div>
-                        <div className="mc-front-right">
-                          <span className="mc-tier">{roleLabel(profile.role).toUpperCase()}</span>
-                          <button ref={qrTriggerRef} className="mc-qr" type="button" onClick={(event) => { event.stopPropagation(); setQrOpen(true); }} aria-label="Perbesar QR member">
-                            <QRCodeSVG value={memberCode} size={112} bgColor="#ffffff" fgColor="#141414" level="M" />
-                            <i className="profile-scan-line" />
-                          </button>
-                          <span className="mc-since">{memberSince ? `SEJAK ${memberSince.toUpperCase()}` : "SCAN DI KASIR"}</span>
-                        </div>
-                      </div>
-                      <footer className="mc-address"><span>Jl. T. Amir Hamzah No. 11 (seberang showroom Nissan)</span><i aria-hidden="true" /><span>0818 1881 1081</span></footer>
-                    </section>
+                    <MemberCardFront
+                      name={displayName}
+                      number={memberNumber}
+                      tier={roleLabel(profile.role).toUpperCase()}
+                      since={memberSince ? `SEJAK ${memberSince.toUpperCase()}` : "SCAN DI KASIR"}
+                      qr={
+                        <button ref={qrTriggerRef} className="mc-qr" type="button" onClick={(event) => { event.stopPropagation(); setQrOpen(true); }} aria-label="Perbesar QR member">
+                          <QRCodeSVG value={memberCode} size={112} bgColor="#ffffff" fgColor="#141414" level="M" />
+                          <i className="profile-scan-line" />
+                        </button>
+                      }
+                    />
                   ) : (
-                    <section className="member-card-face member-card-back" aria-label={`Kartu stamp: ${stamps} dari ${STAMP_GOAL}, total ${totalStamps} stamp`}>
-                      <img className="mc-cup" src="/member-cup.webp" alt="" aria-hidden="true" width={591} height={900} />
-                      <div className="mc-panel">
-                        <span className="mc-count"><b>{stamps}</b>/{STAMP_GOAL}</span>
-                        <div className="mc-stamps">
-                          {Array.from({ length: STAMP_GOAL }, (_, index) => {
-                            const filled = index < stamps;
-                            const free = index === STAMP_GOAL - 1;
-                            const label = index === 0 ? "START" : index === 1 ? "LETSGO" : "GO";
-                            return (
-                              <span key={index} className={`mc-stamp${filled ? " is-filled" : ""}${free ? " is-free" : ""}`} style={{ ["--i" as string]: index, ["--tilt" as string]: `${((index * 37) % 31) - 15}deg` }}>
-                                {free ? <b>YOU<br />MADE<br />IT!</b> : <b>{label}</b>}
-                                {filled && <i className="mc-ink" aria-hidden="true" />}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-                      <div className="mc-back-text">
-                        <strong className="mc-back-title">COFFEE LOCA</strong>
-                      </div>
-                    </section>
+                    <MemberCardBack stamps={stamps} label={`Kartu stamp: ${stamps} dari ${STAMP_GOAL}, total ${totalStamps} stamp`} />
                   )}
                 </div>
               </div>

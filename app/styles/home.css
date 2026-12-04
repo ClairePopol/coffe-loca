@@ -278,41 +278,69 @@
 
 /* "What Is Happening This Month" (#this-month, MonthSection in app/page.tsx): white card stacked between the story and
    the menu, target of the hero's THIS MONTH EVENT button. The menu card overlaps its bottom (margin-top:-72px), hence
-   the large bottom padding. Boards share the look of the story's ritual cards (/ 01 + pulsing dot). */
+   the large bottom padding. The member cards reuse the member page's card faces (.member-card / .mc-*, profile.css);
+   boards share the look of the story's ritual cards (/ 01 + pulsing dot). */
 .month-section { position:relative; z-index:1; isolation:isolate; margin-top:-56px; padding-top:clamp(84px,9vw,116px); padding-bottom:170px; overflow:clip; border-radius:clamp(28px,4.2vw,62px) clamp(28px,4.2vw,62px) 0 0; color:var(--ink); background:var(--paper); box-shadow:0 -20px 80px rgba(20,20,20,.14); }
 .month-section>* { max-width:1280px; margin-right:auto; margin-left:auto; }
-.month-top { display:flex; align-items:center; justify-content:space-between; gap:24px; padding-bottom:16px; border-bottom:1.5px solid var(--line); }
+.month-top { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-bottom:16px; border-bottom:1.5px solid var(--line); }
 .month-top h2 { margin:0; color:var(--red); font-size:clamp(15px,1.5vw,21px); font-weight:800; letter-spacing:.02em; line-height:1.2; text-transform:uppercase; }
-.month-top img { flex:none; width:clamp(116px,13vw,170px); height:auto; }
+.month-pill { display:inline-flex; flex:none; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; color:var(--red); background:var(--red-soft); font-size:11px; font-weight:800; letter-spacing:.14em; }
+.month-pill i { width:7px; height:7px; border-radius:50%; background:var(--red); animation:ritualPulse 2.3s ease-out infinite; }
 
-.month-member { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:center; gap:clamp(32px,6vw,90px); margin-top:clamp(44px,6vw,84px); }
-.month-cards { position:relative; display:block; aspect-ratio:1.55; }
-.month-card { position:absolute; width:74%; height:auto; border-radius:clamp(10px,1.2vw,18px); box-shadow:0 22px 44px rgba(120,10,14,.22),0 4px 10px rgba(20,20,20,.08); transition:transform .6s var(--ease-out); }
-.month-card-back { top:5%; left:0; transform:rotate(-9deg); }
-.month-card-front { right:0; bottom:5%; transform:rotate(-5deg); }
-.month-cards:hover .month-card-back { transform:rotate(-12deg) translate(-10px,-6px); }
-.month-cards:hover .month-card-front { transform:rotate(-2deg) translate(8px,4px); }
-.month-member-copy p { max-width:430px; margin:0; color:var(--ink); font-size:clamp(15px,1.35vw,19px); font-weight:800; letter-spacing:.01em; line-height:1.35; text-transform:uppercase; }
-.month-click { display:inline-flex; align-items:center; gap:14px; min-width:150px; margin-top:28px; padding-bottom:8px; border-bottom:1.5px solid var(--ink); color:var(--red); font-size:clamp(14px,1.2vw,17px); font-weight:800; letter-spacing:.04em; transition:gap .3s var(--ease-out),border-color .25s; }
+/* Member card invite: card face behind, stamp side in front (sample data). They slide in, then the stamps get inked. */
+.month-member { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:clamp(36px,6vw,96px); margin-top:clamp(52px,6vw,92px); }
+.month-cards { position:relative; display:block; aspect-ratio:1.3; isolation:isolate; }
+.month-cards-glow { position:absolute; z-index:-1; inset:4% 2%; border-radius:50%; background:radial-gradient(closest-side,rgba(212,35,42,.2),rgba(212,35,42,.06) 62%,transparent); }
+.month-cards .month-mc { position:absolute; width:74%; transition:transform .8s var(--ease-out),opacity .8s var(--ease-out); }
+.month-cards .month-mc-front { top:0; left:0; transform:rotate(-7deg); }
+.month-cards .month-mc-back { right:0; bottom:0; transform:rotate(3deg); transition-delay:.12s; }
+.month-member:not(.is-in) .month-mc-front { opacity:0; transform:translate(-36px,24px) rotate(-14deg); }
+.month-member:not(.is-in) .month-mc-back { opacity:0; transform:translate(36px,44px) rotate(11deg); }
+.month-cards:hover .month-mc-front { transform:translate(-14px,-10px) rotate(-10deg); transition-delay:0s; }
+.month-cards:hover .month-mc-back { transform:translate(12px,8px) rotate(5deg); transition-delay:0s; }
+.month-mc .member-card-face { box-shadow:0 26px 50px rgba(120,10,10,.24),0 6px 14px rgba(20,20,20,.1); }
+.month-cards .mc-qr { cursor:inherit; }
+.month-cards .mc-qr:hover { transform:none; }
+.month-member:not(.is-in) .mc-ink { opacity:0; }
+.month-member.is-in .mc-ink { animation:mcStampIn .5s both cubic-bezier(.34,1.56,.64,1); animation-delay:calc(.75s + var(--i) * .12s); }
+.month-eyebrow { display:inline-flex; align-items:center; gap:10px; color:var(--red); font-size:11px; font-weight:800; letter-spacing:.18em; }
+.month-eyebrow::before { width:24px; height:2px; content:""; background:var(--red); }
+.month-member-copy p { max-width:460px; margin:16px 0 0; color:var(--ink); font-size:clamp(17px,1.6vw,23px); font-weight:800; letter-spacing:-.005em; line-height:1.3; text-transform:uppercase; }
+.month-perks { display:flex; flex-wrap:wrap; gap:8px; margin:24px 0 0; padding:0; list-style:none; }
+.month-perks li { display:inline-flex; align-items:baseline; gap:5px; padding:8px 13px; border-radius:999px; color:var(--muted-2); background:var(--sand); font-size:12.5px; font-weight:600; }
+.month-perks b { color:var(--ink); font-weight:800; }
+.month-click { display:inline-flex; align-items:center; gap:14px; min-width:150px; margin-top:30px; padding-bottom:8px; border-bottom:1.5px solid var(--ink); color:var(--red); font-size:clamp(14px,1.2vw,17px); font-weight:800; letter-spacing:.04em; transition:gap .3s var(--ease-out),border-color .25s; }
 .month-click .arrow-icon { width:12px; height:12px; }
 .month-click:hover { gap:22px; border-color:var(--red); }
 
-.month-boards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:clamp(56px,7vw,96px); padding:0; list-style:none; }
-.month-board { position:relative; display:flex; min-height:300px; flex-direction:column; padding:24px 26px 22px; border-radius:var(--radius-lg); background:#fff; box-shadow:var(--shadow-card); transition:transform .45s var(--ease-out),box-shadow .45s; }
+/* 01 / 02 / 03 boards */
+.month-boards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:clamp(60px,7vw,100px); padding:0; list-style:none; }
+.month-board { position:relative; display:flex; min-height:320px; flex-direction:column; padding:24px 26px 22px; overflow:hidden; border-radius:var(--radius-lg); background:#fff; box-shadow:var(--shadow-card); transition:transform .45s var(--ease-out),box-shadow .45s; }
+.month-board::before { position:absolute; top:0; right:26px; left:26px; height:3px; content:""; border-radius:0 0 3px 3px; background:var(--red); transform:scaleX(0); transition:transform .45s var(--ease-out); }
 .month-board:hover { transform:translateY(-6px); box-shadow:var(--shadow-card-hover); }
+.month-board:hover::before { transform:scaleX(1); }
+.month-boards:not(.is-in) .month-board { opacity:0; }
+.month-boards.is-in .month-board { animation:monthUp .75s var(--ease-out) backwards; }
+.month-boards.is-in .month-board:nth-child(2) { animation-delay:.1s; }
+.month-boards.is-in .month-board:nth-child(3) { animation-delay:.2s; }
+.month-board-head { display:flex; align-items:center; gap:12px; }
+.month-board-icon { display:grid; width:44px; height:44px; flex:none; place-items:center; border-radius:14px; color:var(--red); background:var(--red-soft); transition:transform .45s var(--ease-out),background .3s,color .3s; }
+.month-board-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.month-board:hover .month-board-icon { color:#fff; background:var(--red); transform:rotate(-8deg) scale(1.05); }
 .month-board-num { color:var(--red); font-size:12px; font-weight:800; letter-spacing:.14em; }
 .month-board-num::before { content:"/ "; }
+.month-board .ritual-dot { top:42px; }
 .month-board:nth-child(2) .ritual-dot { animation-delay:.45s; }
 .month-board:nth-child(3) .ritual-dot { animation-delay:.9s; }
-.month-board h3 { margin:28px 0 16px; color:var(--ink); font-size:clamp(22px,1.9vw,27px); font-weight:800; letter-spacing:-.03em; line-height:1.05; }
+.month-board h3 { margin:22px 0 16px; color:var(--ink); font-size:clamp(22px,1.9vw,27px); font-weight:800; letter-spacing:-.03em; line-height:1.05; }
 .month-board-list { display:grid; gap:10px; margin:0 0 20px; padding:0; list-style:none; }
-.month-board-empty { margin:0 0 20px; color:var(--muted-2); font-size:14px; line-height:1.55; }
+.month-board-list small { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.month-board-empty { margin:0 0 20px; padding:16px; border:1.5px dashed var(--line-strong); border-radius:12px; color:var(--muted-2); font-size:14px; line-height:1.55; }
 .month-board-loading { display:grid; gap:10px; margin-bottom:20px; }
 .month-board-loading i { height:58px; border-radius:12px; background:linear-gradient(90deg,var(--sand) 25%,var(--sand-2) 50%,var(--sand) 75%) 0 0/200% 100%; animation:monthShimmer 1.4s linear infinite; }
 .month-board-more { display:inline-flex; align-items:center; gap:10px; align-self:flex-start; margin-top:auto; padding-bottom:6px; border-bottom:1.5px solid var(--ink); color:var(--ink); font-size:11px; font-weight:800; letter-spacing:.12em; transition:color .25s,border-color .25s,gap .3s var(--ease-out); }
 .month-board-more .arrow-icon { width:10px; height:10px; color:var(--red); }
 .month-board-more:hover { gap:14px; border-color:var(--red); color:var(--red); }
-.month-board-list small { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
 
 /* 01 promo: a dashed red ticket, like the member page's gift tickets */
 .month-promo { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; padding:14px 16px; border:1.5px dashed rgba(212,35,42,.4); border-radius:12px; background:var(--red-soft); }
@@ -336,23 +364,47 @@
 .month-event time b { font-size:22px; letter-spacing:-.02em; line-height:1; }
 .month-event em { display:block; margin-top:3px; color:var(--red); font-size:11px; font-style:normal; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
 
-.month-socials { display:flex; flex-wrap:wrap; justify-content:space-around; gap:14px 28px; margin-top:clamp(52px,6vw,84px); }
-.month-socials a { color:var(--red); font-size:clamp(22px,2.6vw,36px); font-weight:800; letter-spacing:.01em; line-height:1.1; transition:color .25s,transform .3s var(--ease-out); }
-.month-socials a:hover { color:var(--ink); transform:translateY(-3px); }
+/* Socials strip */
+.month-socials { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:clamp(56px,6vw,88px); border-top:1.5px solid var(--line); border-bottom:1.5px solid var(--line); }
+.month-socials a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:28px 12px; text-align:center; transition:background .3s; }
+.month-socials a+a { border-left:1.5px solid var(--line); }
+.month-socials small { color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.18em; }
+.month-socials span { display:inline-flex; align-items:center; gap:10px; color:var(--red); font-size:clamp(20px,2.4vw,34px); font-weight:800; letter-spacing:.01em; line-height:1.1; }
+.month-socials .arrow-icon { width:12px; height:12px; opacity:0; transform:translate(-6px,6px); transition:opacity .3s,transform .35s var(--ease-out); }
+.month-socials a:hover { background:var(--red-soft); }
+.month-socials a:hover .arrow-icon { opacity:1; transform:none; }
 
 @keyframes monthShimmer { to { background-position:-200% 0; } }
-@media (prefers-reduced-motion:reduce) { .month-board-loading i { animation:none; } }
+@keyframes monthUp { from { opacity:0; transform:translateY(30px); } }
 @media (max-width:980px) {
   .month-boards { grid-template-columns:1fr; gap:12px; }
   .month-board { min-height:0; }
-  .month-board h3 { margin-top:16px; }
 }
 @media (max-width:800px) {
   .month-section { padding-bottom:150px; }
+  .month-top h2 { font-size:14px; }
+  .month-pill { padding:6px 10px; font-size:9.5px; letter-spacing:.12em; }
   .month-member { grid-template-columns:1fr; gap:34px; }
   .month-cards { width:min(100%,520px); margin:0 auto; }
-  .month-click { margin-top:22px; }
-  .month-board { padding:20px 20px 20px; }
-  .month-socials { display:grid; grid-template-columns:1fr 1fr; gap:18px 12px; text-align:center; }
+  .month-member-copy p { margin-top:12px; }
+  .month-click { margin-top:24px; }
+  .month-board { padding:20px; }
+  .month-board .ritual-dot { top:38px; right:20px; }
+  .month-socials { grid-template-columns:1fr 1fr; }
+  .month-socials a { padding:20px 8px; }
+  .month-socials a+a { border-left:0; }
+  .month-socials a:nth-child(even) { border-left:1.5px solid var(--line); }
+  .month-socials a:nth-child(n+3) { border-top:1.5px solid var(--line); }
+  .month-socials small { font-size:9px; letter-spacing:.14em; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .month-cards .month-mc,.month-board { transition:none; }
+  .month-member:not(.is-in) .month-mc-front,.month-member:not(.is-in) .month-mc-back { opacity:1; }
+  .month-member:not(.is-in) .month-mc-front { transform:rotate(-7deg); }
+  .month-member:not(.is-in) .month-mc-back { transform:rotate(3deg); }
+  .month-member .mc-ink { opacity:1; animation:none; }
+  .month-boards:not(.is-in) .month-board { opacity:1; }
+  .month-boards.is-in .month-board { animation:none; }
+  .month-board-loading i,.month-pill i { animation:none; }
 }
 

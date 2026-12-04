@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SITE } from "@/lib/site";
 import NeonSign from "@/components/NeonSign";
@@ -27,6 +27,12 @@ function pickFrameSet(current: FrameSet | null): FrameSet {
   if (aspect <= TALL_ASPECT - 0.04) return "tall";
   if (aspect >= TALL_ASPECT + 0.04) return "wide";
   return current ?? (aspect <= TALL_ASPECT ? "tall" : "wide");
+}
+
+/** A hero part that has faded out is also `visibility: hidden`, so its links (map, review, THIS MONTH EVENT…) can't be
+ *  clicked or tabbed to while invisible: all parts sit on top of each other in the same sticky screen. */
+function useHiddenWhenFaded(opacity: MotionValue<number>) {
+  return useTransform(opacity, (value) => (value < 0.04 ? "hidden" : "visible"));
 }
 
 function imageUrl(set: FrameSet, index: number) {
@@ -214,6 +220,10 @@ export default function SequenceScroll() {
   const secondX = useTransform(easedProgress, [0.48, 0.54, 0.67, 0.73], [25, 0, 0, 12]);
   const ctaOpacity = useTransform(easedProgress, [0.77, 0.85, 0.97, 1], [0, 1, 1, 0.85]);
   const ctaY = useTransform(easedProgress, [0.77, 0.85], [22, 0]);
+  const titleVisibility = useHiddenWhenFaded(titleOpacity);
+  const firstVisibility = useHiddenWhenFaded(firstOpacity);
+  const secondVisibility = useHiddenWhenFaded(secondOpacity);
+  const ctaVisibility = useHiddenWhenFaded(ctaOpacity);
   const exitWashOpacity = useTransform(easedProgress, [0.84, 0.93, 1], [0, 0.22, 0.72]);
 
   return (
@@ -224,7 +234,7 @@ export default function SequenceScroll() {
           <div className="sequence-shade" />
           <motion.div className="sequence-exit-wash" style={{ opacity: exitWashOpacity }} aria-hidden="true" />
           <div className="sequence-copy">
-            <motion.div className="hero-copy" style={{ opacity: titleOpacity, y: titleY }}>
+            <motion.div className="hero-copy" style={{ opacity: titleOpacity, y: titleY, visibility: titleVisibility }}>
               <span className="eyebrow"><i /> MEDAN SPECIALITY COFFEE</span>
               <h1><em><span className="hero-loca">LOCA</span><span className="hero-tion">-tion</span></em><span className="hero-for-row"><em>for</em><span className="hero-for-list"><span>coffee</span><span>food</span><span>hangout</span></span></span></h1>
               <article className="location-detail hero-address">
@@ -239,11 +249,11 @@ export default function SequenceScroll() {
               <HeroReviewCta compact />
               <HeroLocMap compact />
             </motion.div>
-            <motion.div className="hero-map-card" style={{ opacity: titleOpacity, y: titleY }}>
+            <motion.div className="hero-map-card" style={{ opacity: titleOpacity, y: titleY, visibility: titleVisibility }}>
               <HeroReviewCta />
               <HeroLocMap />
             </motion.div>
-            <motion.div className="story-copy story-left" style={{ opacity: firstOpacity, x: firstX }}>
+            <motion.div className="story-copy story-left" style={{ opacity: firstOpacity, x: firstX, visibility: firstVisibility }}>
               <h2>COFFEE</h2>
               <p className="story-beans">SPECIALITY COFFEE BLENDED 100% ARABICA<br />YOUR BEANS OPTIONS :</p>
               <div className="story-bean-row">
@@ -252,7 +262,7 @@ export default function SequenceScroll() {
               </div>
               <p className="story-beans story-beans-mix">OR MIX BETWEEN <b>BOLD BERRY</b> &amp; <b>BACK TO BLACK</b></p>
             </motion.div>
-            <motion.div className="story-copy story-right" style={{ opacity: secondOpacity, x: secondX }}>
+            <motion.div className="story-copy story-right" style={{ opacity: secondOpacity, x: secondX, visibility: secondVisibility }}>
               <h2>COMFORT <span className="story-red">FOOD</span></h2>
               <p className="story-hashtag">#YOURDAILYCOMFORTFOOD</p>
               <figure className="story-dish">
@@ -260,7 +270,7 @@ export default function SequenceScroll() {
                 <figcaption>TONGSENG<br />AYAM/SAPI</figcaption>
               </figure>
             </motion.div>
-            <motion.div className="hero-cta-copy hero-hangout" style={{ opacity: ctaOpacity, y: ctaY }}>
+            <motion.div className="hero-cta-copy hero-hangout" style={{ opacity: ctaOpacity, y: ctaY, visibility: ctaVisibility }}>
               <h2>HANGOUT</h2>
               <p className="hangout-rooms"><span>MEETING</span><span>SMOKING ROOM BER AC</span><span>VIP ROOM</span></p>
               <p className="hangout-games">TCG - BOARDGAME - MAHJONG</p>

@@ -17,6 +17,8 @@ import SequenceScroll, { HERO_HOLDS } from "@/components/SequenceScroll";
 import Wordmark from "@/components/Wordmark";
 import LocaMascot from "@/components/LocaMascot";
 import NeonSign from "@/components/NeonSign";
+import { MemberCardBack, MemberCardFront } from "@/components/MemberCardFaces";
+import { QRCodeSVG } from "qrcode.react";
 import { periodForHour, type DayPeriod } from "@/lib/dayPeriod";
 
 const menuItems = [
@@ -274,8 +276,22 @@ function EntryChoice() {
 
 function SmoothScroll() {
   useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.88, anchors: true });
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.88 });
     lenisRef.current = lenis;
+    // Same-page #links (THIS MONTH EVENT, LIHAT YANG KAMI SAJIKAN, back to top) glide via Lenis. Not Lenis' own
+    // `anchors` option: it scrolls without cancelling the browser's jump, so a link to the hash already in the URL
+    // (e.g. THIS MONTH EVENT pressed a second time) did nothing at all. Links that handle themselves (navigation
+    // menu) call preventDefault first and are skipped.
+    const onAnchorClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const hash = (event.target as Element | null)?.closest?.('a[href^="#"]')?.getAttribute("href");
+      const target = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+      if (!target) return;
+      event.preventDefault();
+      window.history.replaceState(null, "", hash);
+      lenis.scrollTo(target);
+    };
+    document.addEventListener("click", onAnchorClick);
     gsap.registerPlugin(ScrollTrigger);
     const updateScrollTrigger = () => ScrollTrigger.update();
     const raf = (time: number) => lenis.raf(time * 1000);
@@ -293,6 +309,7 @@ function SmoothScroll() {
     observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     return () => {
       observer.disconnect();
+      document.removeEventListener("click", onAnchorClick);
       lenisRef.current = null;
       lenis.off("scroll", updateScrollTrigger);
       gsap.ticker.remove(raf);
@@ -649,12 +666,40 @@ type MonthEvent = Pick<CafeEvent, "id" | "title" | "detail" | "event_date" | "ti
 type MonthData = { promos: MonthPromo[]; rewards: MonthReward[]; events: MonthEvent[] };
 /** Items shown per board; the rest are behind the board's link (member card / store EVENT tab). */
 const MONTH_BOARD_LIMIT = 3;
+/** Stamps inked on the sample stamp card. */
+const MONTH_SAMPLE_STAMPS = 7;
 
-function MonthBoard({ number, title, items, empty, more, children }: { number: string; title: string; items: unknown[] | null; empty: string; more: { href: string; label: string }; children: React.ReactNode }) {
+const MONTH_ICONS = {
+  promo: <><path d="M4 7.5h16V10a2 2 0 0 0 0 4v2.5H4V14a2 2 0 0 0 0-4z" /><path d="M14.5 7.5v9" strokeDasharray="1.6 2.2" /></>,
+  reward: <><rect x="4" y="10" width="16" height="10" rx="1.6" /><path d="M3 7h18v3H3zM12 7v13" /><path d="M12 7c-1.4-2.8-5-3.4-5-1.2C7 7 9.6 7 12 7zm0 0c1.4-2.8 5-3.4 5-1.2C17 7 14.4 7 12 7z" /></>,
+  event: <><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /><path d="M8.5 14h2M13.5 14h2M8.5 17h2" /></>,
+};
+
+/** Adds `is-in` to the element the first time it is at least `threshold` visible (one-shot reveal animations). */
+function useSeenOnce<T extends HTMLElement>(threshold = 0.2) {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || seen) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { setSeen(true); observer.disconnect(); }
+    }, { threshold });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [seen, threshold]);
+  return [ref, seen] as const;
+}
+
+function MonthBoard({ number, icon, title, items, empty, more, children }: { number: string; icon: keyof typeof MONTH_ICONS; title: string; items: unknown[] | null; empty: string; more: { href: string; label: string }; children: React.ReactNode }) {
   const hidden = items ? items.length - MONTH_BOARD_LIMIT : 0;
   return (
-    <li className="month-board">
-      <span className="month-board-num">{number}</span><i className="ritual-dot" aria-hidden="true" />
+    <li className={`month-board month-board-${icon}`}>
+      <div className="month-board-head">
+        <span className="month-board-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{MONTH_ICONS[icon]}</svg></span>
+        <span className="month-board-num">{number}</span>
+        <i className="ritual-dot" aria-hidden="true" />
+      </div>
       <h3>{title}</h3>
       {items === null ? (
         <div className="month-board-loading" aria-hidden="true"><i /><i /></div>
@@ -668,16 +713,26 @@ function MonthBoard({ number, title, items, empty, more, children }: { number: s
   );
 }
 
-/** "What Is Happening This Month" (#this-month, target of the hero's THIS MONTH EVENT button). The three boards show the
- *  same data as the member card page (/profile): this month's promos, the reward showcase and this month's events,
- *  managed by staff in the admin panel. Anonymous visitors may read the active rows (supabase/home-this-month.sql,
- *  events-page.sql); the queries only start once the section is near the viewport so they never compete with the hero. */
+/** "What Is Happening This Month" (#this-month, target of the hero's THIS MONTH EVENT button).
+ *  - Member card invite: the same two card faces as the member page (components/MemberCardFaces) with sample data;
+ *    the sample QR opens the login page, and the stamps get inked one by one when the cards come into view.
+ *  - Three boards with the same data as the member card page (/profile): this month's promos, the reward showcase and
+ *    this month's events, managed by staff in the admin panel. Anonymous visitors may read the active rows
+ *    (supabase/home-this-month.sql, events-page.sql); the queries start once the section is near the viewport so they
+ *    never compete with the hero. */
 function MonthSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [cardsRef, cardsIn] = useSeenOnce<HTMLDivElement>(0.35);
+  const [boardsRef, boardsIn] = useSeenOnce<HTMLOListElement>(0.12);
   const [data, setData] = useState<MonthData | null>(null);
   const [signedIn, setSignedIn] = useState(false);
+  // client-only (the page is prerendered at build time): this month's name and the login URL for the sample QR
+  const [monthLabel, setMonthLabel] = useState("");
+  const [loginUrl, setLoginUrl] = useState("");
 
   useEffect(() => {
+    setMonthLabel(new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).toUpperCase());
+    setLoginUrl(`${window.location.origin}/login`);
     const section = sectionRef.current;
     if (!section) return;
     let cancelled = false;
@@ -712,32 +767,49 @@ function MonthSection() {
   const rewards = data?.rewards ?? null;
   const events = data?.events ?? null;
   const socials = [
-    { label: "INSTAGRAM", href: SITE.instagram },
-    { label: "TIKTOK", href: SITE.tiktok },
-    { label: "WHATSAPP", href: `https://wa.me/${SITE.whatsapp}` },
-    { label: "GRABFOOD", href: SITE.grabFoodUrl },
+    { label: "INSTAGRAM", note: "IKUTI KAMI", href: SITE.instagram },
+    { label: "TIKTOK", note: "TONTON KESERUANNYA", href: SITE.tiktok },
+    { label: "WHATSAPP", note: "CHAT KAMI", href: `https://wa.me/${SITE.whatsapp}` },
+    { label: "GRABFOOD", note: "PESAN ANTAR", href: SITE.grabFoodUrl },
   ];
 
   return (
     <section ref={sectionRef} className="month-section section-pad" id="this-month" data-nav-theme="light" aria-labelledby="month-title">
       <header className="month-top">
         <h2 id="month-title">What Is Happening This Month</h2>
-        <img src="/loca-logo-dark.webp" alt="Coffee Loca" width={640} height={119} loading="lazy" decoding="async" />
+        {monthLabel && <span className="month-pill"><i aria-hidden="true" />{monthLabel}</span>}
       </header>
 
-      <div className="month-member">
-        <a className="month-cards" href={memberHref} tabIndex={-1} aria-hidden="true">
-          <img className="month-card month-card-back" src="/member-card/logo.webp" alt="" width={1000} height={556} loading="lazy" decoding="async" />
-          <img className="month-card month-card-front" src="/member-card/stamps.webp" alt="" width={1000} height={556} loading="lazy" decoding="async" />
+      <div ref={cardsRef} className={`month-member${cardsIn ? " is-in" : ""}`}>
+        <a className="month-cards" href={memberHref} aria-label={signedIn ? "Lihat kartu member kamu" : "Daftar atau login untuk kartu member virtual"}>
+          <span className="month-cards-glow" aria-hidden="true" />
+          <div className="member-card month-mc month-mc-front" aria-hidden="true">
+            <MemberCardFront
+              name="NAMA KAMU"
+              number="LOCA · 0000 0000"
+              tier="MEMBER"
+              since="SCAN DI KASIR"
+              qr={<span className="mc-qr month-mc-qr">{loginUrl ? <QRCodeSVG value={loginUrl} size={112} bgColor="#ffffff" fgColor="#141414" level="M" /> : <svg viewBox="0 0 112 112" />}</span>}
+            />
+          </div>
+          <div className="member-card month-mc month-mc-back" aria-hidden="true">
+            <MemberCardBack stamps={MONTH_SAMPLE_STAMPS} label="Contoh kartu stamp" />
+          </div>
         </a>
         <div className="month-member-copy">
+          <span className="month-eyebrow">KARTU MEMBER VIRTUAL</span>
           <p>Dapatkan kartu member virtualmu dan dapatkan banyak promo menarik, juga update-update event di toko</p>
+          <ul className="month-perks">
+            <li><b>1 kopi</b>= 1 stamp</li>
+            <li><b>10 stamp</b>= kopi gratis</li>
+            <li><b>Promo &amp; event</b>tiap bulan</li>
+          </ul>
           <a className="month-click" href={memberHref}>{signedIn ? "LIHAT KARTU MEMBER" : "CLICK HERE"} <i className="arrow-icon" aria-hidden="true" /></a>
         </div>
       </div>
 
-      <ol className="month-boards">
-        <MonthBoard number="01" title="This Month Promo" items={promos} empty="Promo bulan ini segera hadir." more={{ href: memberHref, label: "KLAIM DI KARTU MEMBER" }}>
+      <ol ref={boardsRef} className={`month-boards${boardsIn ? " is-in" : ""}`}>
+        <MonthBoard number="01" icon="promo" title="This Month Promo" items={promos} empty="Promo bulan ini segera hadir." more={{ href: memberHref, label: "KLAIM DI KARTU MEMBER" }}>
           {promos?.slice(0, MONTH_BOARD_LIMIT).map((promo) => (
             <li key={promo.id} className="month-promo">
               <strong>{promo.title}</strong>
@@ -747,7 +819,7 @@ function MonthSection() {
             </li>
           ))}
         </MonthBoard>
-        <MonthBoard number="02" title="Etalase Redeem Hadiah" items={rewards} empty="Etalase hadiah segera diisi." more={{ href: memberHref, label: "TUKAR STAMP-MU" }}>
+        <MonthBoard number="02" icon="reward" title="Etalase Redeem Hadiah" items={rewards} empty="Etalase hadiah segera diisi." more={{ href: memberHref, label: "TUKAR STAMP-MU" }}>
           {rewards?.slice(0, MONTH_BOARD_LIMIT).map((reward) => (
             <li key={reward.id} className="month-reward">
               {reward.image_url ? <img src={reward.image_url} alt="" width={64} height={64} loading="lazy" decoding="async" /> : <span className="month-reward-ph" aria-hidden="true" />}
@@ -756,7 +828,7 @@ function MonthSection() {
             </li>
           ))}
         </MonthBoard>
-        <MonthBoard number="03" title="This Month Event" items={events} empty="Belum ada acara bulan ini. Pantau terus, ya!" more={{ href: "/store?tab=event", label: "LIHAT SEMUA EVENT" }}>
+        <MonthBoard number="03" icon="event" title="This Month Event" items={events} empty="Belum ada acara bulan ini. Pantau terus, ya!" more={{ href: "/store?tab=event", label: "LIHAT SEMUA EVENT" }}>
           {events?.slice(0, MONTH_BOARD_LIMIT).map((event) => {
             const date = new Date(`${event.event_date}T00:00:00`);
             return (
@@ -770,7 +842,12 @@ function MonthSection() {
       </ol>
 
       <nav className="month-socials" aria-label="Coffee Loca di media sosial dan GrabFood">
-        {socials.map((social) => <a key={social.label} href={social.href} target="_blank" rel="noreferrer">{social.label}</a>)}
+        {socials.map((social) => (
+          <a key={social.label} href={social.href} target="_blank" rel="noreferrer">
+            <small>{social.note}</small>
+            <span>{social.label} <i className="arrow-icon" aria-hidden="true" /></span>
+          </a>
+        ))}
       </nav>
     </section>
   );
@@ -867,7 +944,7 @@ export default function Home() {
             </ol>
           </section>
 
-          {/* Target of the hero's "THIS MONTH EVENT" button. Content comes later; for now a short "soon" note. */}
+          {/* Target of the hero's "THIS MONTH EVENT" button */}
           <MonthSection />
 
           <MenuSection />

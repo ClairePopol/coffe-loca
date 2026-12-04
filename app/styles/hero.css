@@ -61,6 +61,10 @@
 .pill-button-light span:last-child { color:currentColor; font-size:13px; }
 @keyframes scrollLine { 0%,100% { opacity:.4; transform:scaleY(.6); transform-origin:top; } 50% { opacity:1; transform:scaleY(1); transform-origin:top; } }
 .story-world { padding-top:80vh; color:var(--ink); background:transparent; }
+/* Its transparent top (padding + the -100vh overlap) lies over the hero's last screen: let clicks pass through to the
+   hero (HANGOUT's THIS MONTH EVENT button) and only catch them on the sections themselves. */
+.story-world { pointer-events:none; }
+.story-world>* { pointer-events:auto; }
 @media (min-width:761px) and (max-width:1400px) {
   .sequence-copy .eyebrow { font-size:10px; }
   .text-link { font-size:10px; }
