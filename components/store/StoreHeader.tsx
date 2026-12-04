@@ -81,7 +81,7 @@ export default function StoreHeader({ brand = STORE_BRAND }: { brand?: Brand }) 
               <motion.div className="menu-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.5 }}>
                 <div><span className="menu-bottom-label">AREA MEMBER</span><a href={user ? "/store/profile" : `/store/login?next=${brand.next}`} onClick={close}>{user ? "Lihat profile" : "Login / Register"} <i className="arrow-icon" aria-hidden="true" /></a><a href="/">Kembali ke Coffee Loca <i className="arrow-icon" aria-hidden="true" /></a></div>
                 <div><span className="menu-bottom-label">KUNJUNGI KAMI</span><a href={SITE.mapsUrl} target="_blank" rel="noreferrer">{SITE.addressLine} <i className="arrow-icon" aria-hidden="true" /></a></div>
-                <div><span className="menu-bottom-label">SAPA KAMI</span><a href={`mailto:${SITE.email}`}>{SITE.email} <i className="arrow-icon" aria-hidden="true" /></a></div>
+                <div><span className="menu-bottom-label">SAPA KAMI</span><a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp {SITE.whatsappDisplay} <i className="arrow-icon" aria-hidden="true" /></a></div>
                 <div><span className="menu-bottom-label">IKUTI CERITA</span><div className="social-links"><a href={SITE.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={SITE.tiktok} target="_blank" rel="noreferrer">TikTok</a></div></div>
               </motion.div>
             </div>

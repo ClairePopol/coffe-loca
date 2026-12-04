@@ -48,6 +48,7 @@ function MenuIcon({ open }: { open: boolean }) {
 function Navigation() {
   const [open, setOpen] = useState(false);
   const [lightSurface, setLightSurface] = useState(false);
+  const [redSurface, setRedSurface] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const close = () => setOpen(false);
   useScrollLock(open);
@@ -107,12 +108,14 @@ function Navigation() {
   useEffect(() => {
     const updateSurface = () => {
       const probeY = 100;
-      const lightSections = document.querySelectorAll<HTMLElement>('[data-nav-theme="light"]');
-      const overLightSection = Array.from(lightSections).some((section) => {
-        const bounds = section.getBoundingClientRect();
-        return bounds.top <= probeY && bounds.bottom > probeY;
-      });
-      setLightSurface(overLightSection);
+      const isUnderHeader = (selector: string) =>
+        Array.from(document.querySelectorAll<HTMLElement>(selector)).some((section) => {
+          const bounds = section.getBoundingClientRect();
+          return bounds.top <= probeY && bounds.bottom > probeY;
+        });
+      setLightSurface(isUnderHeader('[data-nav-theme="light"]'));
+      // red sections (#this-month): the logo's red "LOCA" would vanish, so it turns all white
+      setRedSurface(isUnderHeader('[data-nav-theme="red"]'));
     };
     updateSurface();
     window.addEventListener("scroll", updateSurface, { passive: true });
@@ -128,7 +131,7 @@ function Navigation() {
 
   return (
     <>
-      <header className={`site-header${lightSurface || open ? " header-on-light" : ""}`}>
+      <header className={`site-header${lightSurface || open ? " header-on-light" : ""}${redSurface && !open ? " header-on-red" : ""}`}>
         <Wordmark href="/" inverse label="Coffe Loca, kembali ke menu pilihan" onClick={openChooser} />
         <div className="header-actions">
           {user ? <a className="header-profile-link" href="/profile" aria-label={`Buka profil ${accountName}`} title={accountName}>{user.user_metadata?.avatar_url ? <img src={user.user_metadata.avatar_url} alt="" /> : <span>{accountInitials}</span>}</a> : <a className="header-account-link" href="/login">LOGIN <span className="arrow-icon" aria-hidden="true" /></a>}
@@ -152,7 +155,7 @@ function Navigation() {
               <motion.div className="menu-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.5 }}>
                 <div><span className="menu-bottom-label">AREA MEMBER</span><a href={user ? "/profile" : "/login"} onClick={close}>{user ? "Lihat profile" : "Login / Register"} <i className="arrow-icon" aria-hidden="true" /></a></div>
                 <div><span className="menu-bottom-label">KUNJUNGI KAMI</span><a href={SITE.mapsUrl} target="_blank" rel="noreferrer">{SITE.addressLine} <i className="arrow-icon" aria-hidden="true" /></a></div>
-                <div><span className="menu-bottom-label">SAPA KAMI</span><a href={`mailto:${SITE.email}`}>{SITE.email} <i className="arrow-icon" aria-hidden="true" /></a></div>
+                <div><span className="menu-bottom-label">SAPA KAMI</span><a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp {SITE.whatsappDisplay} <i className="arrow-icon" aria-hidden="true" /></a></div>
                 <div><span className="menu-bottom-label">IKUTI CERITA</span><div className="social-links"><a href={SITE.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={SITE.tiktok} target="_blank" rel="noreferrer">TikTok</a></div></div>
               </motion.div>
             </div>
@@ -602,10 +605,10 @@ function MenuSection() {
 
   return (
     <section ref={sectionRef} className="menu-section section-pad" id="menu" aria-labelledby="menu-title">
-      <div className="section-kicker section-kicker-dark menu-kicker"><span>02 / MENU COFFE LOCA</span><span>MAKAN ENAK, JEDA LEBIH LAMA</span></div>
+      <div className="section-kicker section-kicker-dark menu-kicker"><span>BUKU MENU COFFE LOCA</span><span>MAKAN ENAK, JEDA LEBIH LAMA</span></div>
       <div className="menu-heading">
-        <div><span className="eyebrow"><i /> DARI YANG HANGAT SAMPAI YANG RENYAH</span><h2 id="menu-title">Ada yang<br /><em>kamu suka.</em></h2></div>
-        <p>Comfort food, camilan, dan racikan kopi favorit untuk menemani waktu di Loca. Semua harga dalam Rupiah.</p>
+        <div><span className="eyebrow"><i /> #YOURDAILYCOMFORTFOOD</span><h2 id="menu-title">Makan Apa<br /><em>Hari Ini &gt;</em></h2></div>
+        <p>Good Coffee, Comfort food &amp; Cemilan yang asik untuk menemani keseharianmu.</p>
       </div>
       <div className="menu-category-tabs" role="tablist" aria-label="Kategori menu">
         {categories.map((category, index) => {
@@ -662,10 +665,11 @@ function SiteFooter() {
         </div>
         <div className="footer-col">
           <span className="footer-label">SAPA KAMI</span>
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp {SITE.whatsappDisplay} <i className="arrow-icon" aria-hidden="true" /></a>
           <a href={SITE.instagram} target="_blank" rel="noreferrer">Instagram <i className="arrow-icon" aria-hidden="true" /></a>
           <a href={SITE.tiktok} target="_blank" rel="noreferrer">TikTok <i className="arrow-icon" aria-hidden="true" /></a>
-          <a href="/store">Loca Store <i className="arrow-icon" aria-hidden="true" /></a>
+          <a href="/store">LOCAMART <i className="arrow-icon" aria-hidden="true" /></a>
+          <a className="footer-grab" href={SITE.grabFoodUrl} target="_blank" rel="noreferrer">Pesan di GrabFood <i className="arrow-icon" aria-hidden="true" /></a>
         </div>
       </div>
       <div className="footer-word" aria-hidden="true">Take it easy.</div>
@@ -730,6 +734,15 @@ export default function Home() {
               <li><span>02</span><strong>Waktu untuk menarik napas</strong><small>Sudut tenang untuk kerja, baca, atau sekadar diam.</small><i className="ritual-dot" /></li>
               <li><span>03</span><strong>Ruang untuk berbagi cerita</strong><small>Boardgame, obrolan panjang, dan teman yang baik.</small><i className="ritual-dot" /></li>
             </ol>
+          </section>
+
+          {/* Target of the hero's "THIS MONTH EVENT" button. Content comes later; for now a short "soon" note. */}
+          <section className="month-section section-pad" id="this-month" data-nav-theme="red" aria-labelledby="month-title">
+            <div className="section-kicker"><span>02 / EVENT BULAN INI</span><span>TCG · BOARDGAME · MAHJONG</span></div>
+            <div className="month-layout">
+              <h2 id="month-title">What Happen<br /><em>This Month</em></h2>
+              <p className="month-soon">Agenda dan event bulan ini segera diumumkan di sini. Pantau terus, ya!</p>
+            </div>
           </section>
 
           <MenuSection />

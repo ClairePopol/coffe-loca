@@ -121,3 +121,6 @@
 @keyframes period-set { from { transform:translateY(-1px); } to { transform:translateY(5px); } }
 @keyframes period-twinkle { 50% { opacity:.2; transform:scale(.6); } }
 @media (prefers-reduced-motion:reduce) { .period-icon * { animation:none !important; } }
+
+/* Over the red "What Happen This Month" section the logo's red LOCA would disappear: show the whole logo in white */
+.site-header.header-on-red .wordmark-full-img { filter:brightness(0) invert(1); }

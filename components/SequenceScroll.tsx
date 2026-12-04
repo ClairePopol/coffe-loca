@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import RedeemStamps from "@/components/RedeemStamps";
 import { SITE } from "@/lib/site";
 import NeonSign from "@/components/NeonSign";
 
@@ -11,11 +10,27 @@ const FRAME_COUNT = 161;
 /** Scroll-progress ranges (0–1 through the hero) where each part is fully shown: title, COFFEE, FOOD, CTA.
  *  The auto-play in app/page.tsx (HeroAutoScroll) lingers a few seconds inside each one. */
 export const HERO_HOLDS: [number, number][] = [[0, 0.12], [0.28, 0.39], [0.55, 0.66], [0.86, 0.97]];
-const FRAME_PATH = "/image-sequence/ezgif-frame-";
 const BACKGROUND = "#090502";
 
-function imageUrl(index: number) {
-  return `${FRAME_PATH}${String(index + 1).padStart(3, "0")}.webp`;
+/** Two sets of the same 161 hero frames, AI-upscaled 2x (Real-ESRGAN) from the 1280x714 source in /image-sequence:
+ *  - wide: 1920x1071, for landscape screens;
+ *  - tall: 886x1428 = only the centre of each frame, for portrait phones. "cover" drawing shows nothing but that centre
+ *    on a tall screen anyway, so phones get twice the sharpness without downloading the parts they never see. */
+// Until the upscaled sets exist both point at the current 1280x714 frames; then: "/image-sequence/wide/", "/image-sequence/tall/".
+const FRAME_SETS = { wide: "/image-sequence/ezgif-frame-", tall: "/image-sequence/ezgif-frame-" } as const;
+type FrameSet = keyof typeof FRAME_SETS;
+const TALL_ASPECT = 886 / 1428;
+
+/** Width/height ratio decides the set, with a small dead zone so a phone's URL bar showing/hiding never swaps sets. */
+function pickFrameSet(current: FrameSet | null): FrameSet {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  if (aspect <= TALL_ASPECT - 0.04) return "tall";
+  if (aspect >= TALL_ASPECT + 0.04) return "wide";
+  return current ?? (aspect <= TALL_ASPECT ? "tall" : "wide");
+}
+
+function imageUrl(set: FrameSet, index: number) {
+  return `${FRAME_SETS[set]}${String(index + 1).padStart(3, "0")}.webp`;
 }
 
 /** The Google map from "Mampir ke Loca", also shown in the first hero screen (right card on desktop, under the hours box on phones).
@@ -33,7 +48,7 @@ function HeroLocMap({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** "Tulis review" call to action shown right above the hero map: five stars + an invitation (no rating or review count),
+/** "Tulis review" call to action shown right above the hero map: five big full stars (no rating number or review count),
  *  linking straight to Google's review form. */
 function HeroReviewCta({ compact = false }: { compact?: boolean }) {
   return (
@@ -41,7 +56,7 @@ function HeroReviewCta({ compact = false }: { compact?: boolean }) {
       {!compact && <span className="hero-review-kicker">UDAH MAMPIR? REVIEW DI GOOGLE</span>}
       <span className="hero-review-row">
         <span className="hero-review-score">
-          <span><i className="hero-review-stars" aria-hidden="true">★★★★★</i><small>{compact ? "Udah mampir? Kasih review di Google, yuk!" : "Ceritain pengalaman ngopi kamu di Loca, yuk!"}</small></span>
+          <i className="hero-review-stars" aria-hidden="true">★★★★★</i>
         </span>
         <span className="hero-review-btn">TULIS REVIEW <i className="arrow-icon" aria-hidden="true" /></span>
       </span>
@@ -91,7 +106,16 @@ export default function SequenceScroll() {
   const progressRef = useRef(0);
   const [ready, setReady] = useState(false);
   const [preloaderProgress, setPreloaderProgress] = useState(0);
+  const [frameSet, setFrameSet] = useState<FrameSet | null>(null);
   const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start start", "end end"] });
+
+  // choose the frame set for this screen; rotating a phone switches it (and reloads the frames)
+  useEffect(() => {
+    const pick = () => setFrameSet((current) => pickFrameSet(current));
+    pick();
+    window.addEventListener("resize", pick);
+    return () => window.removeEventListener("resize", pick);
+  }, []);
   const easedProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 28, mass: 0.35 });
 
   useEffect(() => {
@@ -122,6 +146,7 @@ export default function SequenceScroll() {
   }, []);
 
   useEffect(() => {
+    if (!frameSet) return;
     let cancelled = false;
     let revealed = false;
     const frames: HTMLImageElement[] = new Array(FRAME_COUNT);
@@ -143,7 +168,7 @@ export default function SequenceScroll() {
         };
         image.onload = () => { image.decode().catch(() => undefined).finally(done); };
         image.onerror = done;
-        image.src = imageUrl(index);
+        image.src = imageUrl(frameSet, index);
       });
 
     // Only the first frame blocks the page. The rest stream in quietly, a few at a time, after it is shown.
@@ -167,7 +192,7 @@ export default function SequenceScroll() {
       cancelled = true;
       window.clearTimeout(fallbackTimer);
     };
-  }, [draw]);
+  }, [draw, frameSet]);
 
   useMotionValueEvent(easedProgress, "change", (value) => {
     progressRef.current = value;
@@ -235,10 +260,17 @@ export default function SequenceScroll() {
                 <figcaption>TONGSENG<br />AYAM/SAPI</figcaption>
               </figure>
             </motion.div>
-            <motion.div className="hero-cta-copy" style={{ opacity: ctaOpacity, y: ctaY }}>
-              <span className="eyebrow"><i /> THE LOCA WAY</span>
-              <h2>Temui sudut<br /><em>favoritmu.</em></h2>
-              <RedeemStamps />
+            <motion.div className="hero-cta-copy hero-hangout" style={{ opacity: ctaOpacity, y: ctaY }}>
+              <h2>HANGOUT</h2>
+              <p className="hangout-rooms"><span>MEETING</span><span>SMOKING ROOM BER AC</span><span>VIP ROOM</span></p>
+              <p className="hangout-games">TCG - BOARDGAME - MAHJONG</p>
+              <ul className="hangout-logos" aria-label="Main di Loca">
+                <li><img src="/hangout/pokemon-tcg.webp" alt="Pokémon Trading Card Game" width={391} height={200} loading="lazy" decoding="async" /></li>
+                <li><img src="/hangout/board-games.webp" alt="Board games" width={385} height={200} loading="lazy" decoding="async" /></li>
+                <li><img src="/hangout/mahjong-time.webp" alt="Mahjong" width={306} height={200} loading="lazy" decoding="async" /></li>
+                <li><img src="/hangout/riftbound.webp" alt="Riftbound: League of Legends Trading Card Game" width={423} height={200} loading="lazy" decoding="async" /></li>
+              </ul>
+              <a className="pill-button pill-button-light" href="#this-month"><span>THIS MONTH EVENT</span><span className="arrow-icon" aria-hidden="true" /></a>
             </motion.div>
           </div>
           <div className="sequence-footer"><img className="sequence-kata" src="/kata.webp" alt="Coffee, food, hangout" width={700} height={211} /></div>
