@@ -4,8 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { errorMessage } from "@/lib/content";
 
-/** Admin Store ke atas: how long a member's LOCA MART event history (points + awards) is kept (store_settings.history_days,
- *  supabase/store-history.sql). Points stay in the balance and trophies stay in the cabinet; only the history list forgets. */
+/** Admin Store ke atas: how long past events stay in the LOCA MART EVENT tab (store_settings.history_days). A daily job
+ *  deletes older ones (supabase/store-event-cleanup.sql); trophies keep the event's name and date, points stay. */
 export default function AdminStoreHistory() {
   const [days, setDays] = useState("");
   const [saved, setSaved] = useState<number | null>(null);
@@ -27,7 +27,7 @@ export default function AdminStoreHistory() {
     setBusy(true); setNote(null);
     const { error } = await getSupabaseClient().from("store_settings").update({ history_days: value, updated_at: new Date().toISOString() }).eq("id", true);
     if (error) setNote({ tone: "error", text: errorMessage(error, "Pengaturan gagal disimpan.") });
-    else { setSaved(value); setNote({ tone: "ok", text: `Riwayat event sekarang disimpan ${value} hari.` }); }
+    else { setSaved(value); setNote({ tone: "ok", text: `Event yang sudah lewat sekarang disimpan ${value} hari.` }); }
     setBusy(false);
   }
 
@@ -35,13 +35,13 @@ export default function AdminStoreHistory() {
   return (
     <form className="admin-history-setting" onSubmit={save}>
       <div>
-        <strong>Riwayat event member</strong>
-        <small>Catatan point &amp; juara di profil Loca Mart terhapus otomatis setelah:</small>
+        <strong>Riwayat event (tab EVENT Loca Mart)</strong>
+        <small>Event yang sudah lewat dihapus otomatis tiap malam setelah:</small>
       </div>
       <label className="field"><span className="sr-only">Lama simpan (hari)</span><input type="number" min={7} max={3650} step={1} inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} /></label>
       <span className="admin-history-unit">HARI</span>
       <button className="btn-primary" type="submit" disabled={busy || Number(days) === saved}><span>{busy ? "MENYIMPAN…" : "SIMPAN"}</span></button>
-      <p>Saldo point &amp; piala di lemari tidak ikut terhapus.{note && <b className={note.tone === "error" ? "is-error" : ""}> {note.text}</b>}</p>
+      <p>Dihitung dari tanggal event. Pendaftar event itu ikut terhapus; point member &amp; piala di lemari tetap.{note && <b className={note.tone === "error" ? "is-error" : ""}> {note.text}</b>}</p>
     </form>
   );
 }

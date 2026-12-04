@@ -10,23 +10,24 @@ import { useScrollLock } from "@/lib/useScrollLock";
  *  - Podium awards: juara 1 = gold trophy, juara 2 = gold medal, juara 3 = silver medal. They stay in the cabinet for
  *    good; tap one for its event and date. The shelves show the latest SHELF_SIZE; the rest is in a scrollable list that
  *    loads PAGE_SIZE at a time, so hundreds or thousands of awards stay light. Totals are counted in the database.
- *  - Event history (points + awards) shows the newest HISTORY_SIZE entries; each disappears after the retention period
- *    the store admin sets (points stay in the balance). */
-type Award = { id: number; place: 1 | 2 | 3; created_at: string; events: { title: string; event_date: string } | null };
-type HistoryRow = { kind: "point" | "award"; points: number | null; place: 1 | 2 | 3 | null; note: string | null; event_title: string | null; event_date: string | null; created_at: string; expires_at: string };
+ *  - Event history (points + awards) shows the newest HISTORY_SIZE entries. */
+/** event_title / event_date are the award's own copy, so it keeps its info after the event itself is deleted. */
+type Award = { id: number; place: 1 | 2 | 3; created_at: string; event_title: string | null; event_date: string | null; events: { title: string; event_date: string } | null };
+type HistoryRow = { kind: "point" | "award"; points: number | null; place: 1 | 2 | 3 | null; note: string | null; event_title: string | null; event_date: string | null; created_at: string };
 export type PointTotals = { balance: number; first_place: number; second_place: number; third_place: number };
 
 const SHELF_SIZE = 12;
 const PAGE_SIZE = 200;
 const HISTORY_SIZE = 10;
-const AWARD_COLUMNS = "id, place, created_at, events(title, event_date)";
+const AWARD_COLUMNS = "id, place, created_at, event_title, event_date, events(title, event_date)";
 export const PODIUM: Record<1 | 2 | 3, { sprite: SpriteName; label: string }> = {
   1: { sprite: "trophy", label: "Piala emas · Juara 1" },
   2: { sprite: "medal", label: "Medali emas · Juara 2" },
   3: { sprite: "medalSilver", label: "Medali perak · Juara 3" },
 };
 const dateId = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
-const awardDate = (award: Award) => award.events?.event_date ?? award.created_at;
+const awardDate = (award: Award) => award.events?.event_date ?? award.event_date ?? award.created_at;
+const awardEvent = (award: Award) => award.events?.title ?? award.event_title ?? "Event Loca Mart";
 
 export default function TrophyCabinet({ memberId, onTotals }: { memberId: string; onTotals?: (totals: PointTotals) => void }) {
   const [totals, setTotals] = useState<PointTotals | null>(null);
@@ -79,7 +80,7 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
           <div key={index} className="trophy-shelf">
             {row.length === 0 && index === 0 && <p className="trophy-empty">Rak masih kosong. <a href="/store#event">Ikut event →</a></p>}
             {row.map((award) => (
-              <button key={award.id} type="button" className={`trophy-item is-p${award.place}`} onClick={() => setPicked(award)} aria-label={`${PODIUM[award.place].label}, ${award.events?.title ?? "event"}`}>
+              <button key={award.id} type="button" className={`trophy-item is-p${award.place}`} onClick={() => setPicked(award)} aria-label={`${PODIUM[award.place].label}, ${awardEvent(award)}`}>
                 <PixelSprite name={PODIUM[award.place].sprite} />
               </button>
             ))}
@@ -114,7 +115,7 @@ function AwardDetail({ award, onClose }: { award: Award; onClose: () => void }) 
         <button type="button" className="store-close" onClick={onClose} aria-label="Tutup">×</button>
         <span className={`award-detail-art is-p${award.place}`}><PixelSprite name={podium.sprite} /></span>
         <span className="eyebrow"><i /> {podium.label.toUpperCase()}</span>
-        <h2>{award.events?.title ?? "Event Loca Mart"}</h2>
+        <h2>{awardEvent(award)}</h2>
         <p>Didapat di event tanggal <b>{dateId(awardDate(award))}</b>.</p>
       </div>
     </div>
@@ -157,7 +158,7 @@ function TrophyRoom({ memberId, total, onClose }: { memberId: string; total: num
               {list.map((award) => (
                 <li key={award.id} className={`is-p${award.place}`}>
                   <PixelSprite name={PODIUM[award.place].sprite} />
-                  <span><strong>{award.events?.title ?? "Event Loca Mart"}</strong><small>{PODIUM[award.place].label} · {dateId(awardDate(award))}</small></span>
+                  <span><strong>{awardEvent(award)}</strong><small>{PODIUM[award.place].label} · {dateId(awardDate(award))}</small></span>
                 </li>
               ))}
             </ul>
@@ -172,7 +173,7 @@ function TrophyRoom({ memberId, total, onClose }: { memberId: string; total: num
   );
 }
 
-/** Newest HISTORY_SIZE points + awards (my_store_history also removes the caller's entries past the retention period). */
+/** Newest HISTORY_SIZE points + awards (my_store_history). */
 function EventHistory() {
   const [rows, setRows] = useState<HistoryRow[] | null>(null);
   useEffect(() => {
@@ -183,7 +184,6 @@ function EventHistory() {
     return () => { cancelled = true; };
   }, []);
   if (!rows) return null;
-  const daysLeft = (iso: string) => Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 86400000));
   return (
     <div className="point-history">
       <h3><small>{HISTORY_SIZE} TERAKHIR</small>Riwayat event</h3>
@@ -196,7 +196,7 @@ function EventHistory() {
                 : <b>{(row.points ?? 0) > 0 ? `+${row.points}` : row.points}</b>}
               <span>
                 <strong>{row.kind === "award" && row.place ? `${PODIUM[row.place].label} — ${row.event_title ?? "Event"}` : row.note ?? row.event_title ?? "Point"}</strong>
-                <small>{dateId(row.event_date ?? row.created_at)} · terhapus dalam {daysLeft(row.expires_at)} hari</small>
+                <small>{dateId(row.event_date ?? row.created_at)}</small>
               </span>
             </li>
           ))}
