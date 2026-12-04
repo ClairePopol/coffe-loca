@@ -543,10 +543,23 @@
 .admin-points-awards { display:inline-flex; gap:6px; }
 .admin-points button { padding:5px 9px; border:1.5px solid var(--line-strong); border-radius:99px; color:var(--ink); background:#fff; font-family:var(--font); font-size:10px; font-weight:800; letter-spacing:.08em; cursor:pointer; }
 .admin-points button.is-on { border-color:var(--ink); color:#fff; background:var(--ink); }
-.admin-points button.is-on.is-win { border-color:var(--red); background:var(--red); }
+.admin-points button.is-on.is-p1 { border-color:#c98a00; color:#3a2600; background:#ffcf3f; }
+.admin-points button.is-on.is-p2 { border-color:#c98a00; color:#3a2600; background:#ffe48a; }
+.admin-points button.is-on.is-p3 { border-color:#8a94a6; color:#1d2430; background:#d4dbe6; }
 .admin-points .admin-points-clear { padding:5px 8px; color:var(--muted-2); }
 .admin-points-give { display:inline-flex; align-items:center; gap:6px; margin-left:auto; }
 .admin-points-give input { width:78px; padding:5px 8px; border:1.5px solid var(--line-strong); border-radius:8px; font:inherit; font-size:13px; }
 .admin-points-give button { border-color:var(--red); color:#fff; background:var(--red); }
 .admin-points-give small { color:var(--green, #1f8f4e); font-weight:800; }
 @media (max-width:600px) { .admin-points-give { margin-left:0; } }
+
+/* AdminStore → Acara: how long the member event history is kept */
+.admin-history-setting { display:grid; grid-template-columns:minmax(0,1fr) 96px auto auto; align-items:center; gap:10px 12px; margin:0 0 18px; padding:14px 16px; border-radius:var(--radius); background:var(--sand); }
+.admin-history-setting strong { display:block; font-size:14px; }
+.admin-history-setting small { color:var(--muted-2); font-size:12px; }
+.admin-history-setting .field { margin:0; }
+.admin-history-unit { color:var(--muted-2); font-size:11px; font-weight:800; letter-spacing:.1em; }
+.admin-history-setting p { grid-column:1 / -1; margin:0; color:var(--muted); font-size:12px; }
+.admin-history-setting p b { color:var(--green, #1f8f4e); }
+.admin-history-setting p b.is-error { color:var(--red); }
+@media (max-width:600px) { .admin-history-setting { grid-template-columns:1fr 90px auto; } .admin-history-setting>div { grid-column:1 / -1; } }

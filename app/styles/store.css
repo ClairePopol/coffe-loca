@@ -868,9 +868,10 @@
 .trophy-shelves { display:grid; gap:0; padding:14px 14px 0; background:#2a1a3f; box-shadow:var(--px-frame); }
 .trophy-shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:end; min-height:76px; padding:8px 6px 0; border-bottom:10px solid #8a5a2b; box-shadow:0 4px 0 #5a3412; }
 .trophy-shelf+.trophy-shelf { margin-top:14px; }
-.trophy-item { display:grid; place-items:end center; height:64px; }
+.trophy-item { display:grid; place-items:end center; height:64px; padding:0; border:0; background:none; cursor:pointer; transition:transform .12s steps(2); }
+.trophy-item:hover,.trophy-item:focus-visible { transform:translateY(-4px); }
 .trophy-item .px-sprite { width:auto; height:44px; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35)); }
-.trophy-item.is-trophy .px-sprite { height:56px; }
+.trophy-item.is-p1 .px-sprite,.trophy-item.is-p3 .px-sprite { height:56px; }
 .trophy-empty { grid-column:1 / -1; align-self:center; margin:0 0 14px; color:rgba(255,255,255,.6); font-size:14px; text-align:center; }
 .trophy-empty a { color:var(--px-yellow); }
 .trophy-more { width:100%; margin-top:14px; }
@@ -879,9 +880,20 @@
 .trophy-year { margin-top:16px; }
 .trophy-year h3 { display:flex; align-items:baseline; gap:10px; margin:0 0 8px; font-family:var(--px-display); font-size:22px; font-weight:400; }
 .trophy-year h3 small { color:var(--muted-2); font-family:var(--px-label); font-size:10px; }
-.trophy-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(30px,1fr)); gap:6px; content-visibility:auto; contain-intrinsic-size:auto 120px; }
-.trophy-mini { display:grid; place-items:center; aspect-ratio:1; background:var(--sand); }
-.trophy-mini .px-sprite { width:auto; height:22px; }
+.trophy-room { max-height:86svh; overflow-y:auto; overscroll-behavior:contain; }
+.trophy-list { display:grid; gap:6px; margin:0; padding:0; list-style:none; content-visibility:auto; contain-intrinsic-size:auto 400px; }
+.trophy-list li { display:grid; grid-template-columns:34px minmax(0,1fr); align-items:center; gap:12px; padding:8px 10px; background:var(--sand); }
+.trophy-list .px-sprite { width:auto; height:28px; justify-self:center; }
+.trophy-list strong { display:block; overflow:hidden; font-size:14px; text-overflow:ellipsis; white-space:nowrap; }
+.trophy-list small { color:var(--muted-2); font-size:12px; }
+.award-detail { max-width:420px; text-align:center; }
+.award-detail-art { display:grid; place-items:center; height:120px; margin:4px auto 10px; }
+.award-detail-art .px-sprite { width:auto; height:100px; filter:drop-shadow(5px 5px 0 rgba(0,0,0,.2)); }
+.award-detail-art.is-p2 .px-sprite { height:84px; }
+.award-detail h2 { margin:8px 0; }
+.award-detail p { margin:0; color:var(--muted-2); }
+.point-history-award { display:grid; place-items:center; }
+.point-history-award .px-sprite { width:auto; height:24px; }
 .point-history { margin-top:26px; }
 .point-history h3 { display:grid; gap:4px; margin:0 0 10px; color:#fff; font-family:var(--px-display); font-size:22px; font-weight:400; }
 .point-history h3 small { color:var(--px-cyan); font-family:var(--px-label); font-size:10px; letter-spacing:.1em; }
@@ -895,5 +907,13 @@
   .trophy-shelf { grid-template-columns:repeat(6,minmax(0,1fr)); min-height:58px; padding:6px 2px 0; }
   .trophy-item { height:48px; }
   .trophy-item .px-sprite { height:30px; }
-  .trophy-item.is-trophy .px-sprite { height:40px; }
+  .trophy-item.is-p1 .px-sprite,.trophy-item.is-p3 .px-sprite { height:40px; }
 }
+
+/* EVENT tab: podium (juara 1–3) on an event card */
+.event-podium { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; padding:0; list-style:none; }
+.event-podium li { display:inline-flex; align-items:center; gap:7px; padding:5px 10px 5px 7px; color:var(--px-line); background:#ffe48a; box-shadow:var(--px-frame-2); }
+.event-podium li.is-p3 { background:#d4dbe6; }
+.event-podium .px-sprite { width:auto; height:20px; }
+.event-podium small { font-family:var(--px-label); font-size:9px; letter-spacing:.06em; }
+.event-podium b { max-width:160px; overflow:hidden; font-family:var(--font); font-size:13px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }

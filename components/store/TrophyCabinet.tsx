@@ -2,28 +2,37 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
-import PixelSprite from "@/components/store/PixelSprite";
+import PixelSprite, { type SpriteName } from "@/components/store/PixelSprite";
 import { useScrollLock } from "@/lib/useScrollLock";
 
-/** LOCA MART profile block (supabase/store-points.sql): the point balance (top centre, what gets redeemed) and the
- *  trophy cabinet — a medal per event joined, a trophy per 1st place. Awards are a collection only; points are given
- *  separately by Admin Store ke atas. Built to stay light with hundreds or thousands of awards: totals come from
- *  my_store_points() (counted in the database), the cabinet shows the latest SHELF_SIZE, the trophy room and the point
- *  history load in pages. */
-type Award = { id: number; kind: "medal" | "trophy"; created_at: string; events: { title: string; event_date: string } | null };
-type PointLog = { id: number; points: number; note: string | null; created_at: string };
-export type PointTotals = { balance: number; medals: number; trophies: number };
+/** LOCA MART profile block (supabase/store-points.sql + store-history.sql): the point balance (top centre, what gets
+ *  redeemed), the trophy cabinet and the event history.
+ *  - Podium awards: juara 1 = gold trophy, juara 2 = gold medal, juara 3 = silver trophy. They stay in the cabinet for
+ *    good; tap one for its event and date. The shelves show the latest SHELF_SIZE; the rest is in a scrollable list that
+ *    loads PAGE_SIZE at a time, so hundreds or thousands of awards stay light. Totals are counted in the database.
+ *  - Event history (points + awards) shows the newest HISTORY_SIZE entries; each disappears after the retention period
+ *    the store admin sets (points stay in the balance). */
+type Award = { id: number; place: 1 | 2 | 3; created_at: string; events: { title: string; event_date: string } | null };
+type HistoryRow = { kind: "point" | "award"; points: number | null; place: 1 | 2 | 3 | null; note: string | null; event_title: string | null; event_date: string | null; created_at: string; expires_at: string };
+export type PointTotals = { balance: number; first_place: number; second_place: number; third_place: number };
 
 const SHELF_SIZE = 12;
 const PAGE_SIZE = 200;
-const AWARD_COLUMNS = "id, kind, created_at, events(title, event_date)";
-const POINT_PAGE = 20;
-const awardTitle = (award: Award) => `${award.kind === "trophy" ? "Piala juara 1" : "Medali"} · ${award.events?.title ?? "Event"} · ${new Date(award.events?.event_date ?? award.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}`;
+const HISTORY_SIZE = 10;
+const AWARD_COLUMNS = "id, place, created_at, events(title, event_date)";
+export const PODIUM: Record<1 | 2 | 3, { sprite: SpriteName; label: string }> = {
+  1: { sprite: "trophy", label: "Piala emas · Juara 1" },
+  2: { sprite: "medal", label: "Medali emas · Juara 2" },
+  3: { sprite: "trophySilver", label: "Piala perak · Juara 3" },
+};
+const dateId = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+const awardDate = (award: Award) => award.events?.event_date ?? award.created_at;
 
 export default function TrophyCabinet({ memberId, onTotals }: { memberId: string; onTotals?: (totals: PointTotals) => void }) {
   const [totals, setTotals] = useState<PointTotals | null>(null);
   const [shelf, setShelf] = useState<Award[]>([]);
   const [roomOpen, setRoomOpen] = useState(false);
+  const [picked, setPicked] = useState<Award | null>(null);
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
@@ -36,7 +45,7 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
       ]);
       if (cancelled) return;
       if (sum.error || latest.error) { setMissing(true); return; }
-      const next = (sum.data as PointTotals | null) ?? { balance: 0, medals: 0, trophies: 0 };
+      const next = (sum.data as PointTotals | null) ?? { balance: 0, first_place: 0, second_place: 0, third_place: 0 };
       setTotals(next);
       onTotals?.(next);
       setShelf((latest.data ?? []) as unknown as Award[]);
@@ -45,7 +54,7 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
   }, [memberId, onTotals]);
 
   if (missing) return null;
-  const awards = (totals?.medals ?? 0) + (totals?.trophies ?? 0);
+  const awards = (totals?.first_place ?? 0) + (totals?.second_place ?? 0) + (totals?.third_place ?? 0);
   const rows = [shelf.slice(0, SHELF_SIZE / 2), shelf.slice(SHELF_SIZE / 2)];
 
   return (
@@ -58,38 +67,65 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
       <div className="trophy-head">
         <h2 id="trophy-title"><small>LEMARI PIALA</small>Koleksi penghargaan</h2>
         <span className="trophy-counts">
-          <em><PixelSprite name="trophy" /> ×{totals?.trophies ?? 0}</em>
-          <em><PixelSprite name="medal" /> ×{totals?.medals ?? 0}</em>
+          {([1, 2, 3] as const).map((place) => (
+            <em key={place} title={PODIUM[place].label}><PixelSprite name={PODIUM[place].sprite} /> ×{totals ? [totals.first_place, totals.second_place, totals.third_place][place - 1] : 0}</em>
+          ))}
         </span>
       </div>
-      <p className="trophy-rule"><PixelSprite name="medal" /> Medali tiap ikut event · <PixelSprite name="trophy" /> Piala tiap juara 1</p>
+      <p className="trophy-rule"><PixelSprite name="trophy" /> Juara 1 · <PixelSprite name="medal" /> Juara 2 · <PixelSprite name="trophySilver" /> Juara 3 — ketuk untuk detail</p>
       <div className="trophy-shelves">
         {rows.map((row, index) => (
           <div key={index} className="trophy-shelf">
             {row.length === 0 && index === 0 && <p className="trophy-empty">Rak masih kosong. <a href="/store#event">Ikut event →</a></p>}
             {row.map((award) => (
-              <span key={award.id} className={`trophy-item is-${award.kind}`} title={awardTitle(award)}>
-                <PixelSprite name={award.kind} />
-              </span>
+              <button key={award.id} type="button" className={`trophy-item is-p${award.place}`} onClick={() => setPicked(award)} aria-label={`${PODIUM[award.place].label}, ${award.events?.title ?? "event"}`}>
+                <PixelSprite name={PODIUM[award.place].sprite} />
+              </button>
             ))}
           </div>
         ))}
       </div>
       {awards > shelf.length && (
-        <button type="button" className="btn-outline trophy-more" onClick={() => setRoomOpen(true)}>LIHAT SEMUA ({awards})</button>
+        <button type="button" className="btn-outline trophy-more" onClick={() => setRoomOpen(true)}>SHOW MORE · SEMUA PENGHARGAAN ({awards})</button>
       )}
+      {picked && <AwardDetail award={picked} onClose={() => setPicked(null)} />}
       {roomOpen && <TrophyRoom memberId={memberId} total={awards} onClose={() => setRoomOpen(false)} />}
-      <PointHistory memberId={memberId} />
+      <EventHistory />
     </section>
   );
 }
 
-/** Every award, newest first, PAGE_SIZE per request, grouped by year in a compact icon grid. */
+function useEscape(onClose: () => void) {
+  useScrollLock(true);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+}
+
+function AwardDetail({ award, onClose }: { award: Award; onClose: () => void }) {
+  useEscape(onClose);
+  const podium = PODIUM[award.place];
+  return (
+    <div className="store-overlay" data-lenis-prevent role="dialog" aria-modal="true" aria-label={podium.label} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="store-sheet award-detail">
+        <button type="button" className="store-close" onClick={onClose} aria-label="Tutup">×</button>
+        <span className={`award-detail-art is-p${award.place}`}><PixelSprite name={podium.sprite} /></span>
+        <span className="eyebrow"><i /> {podium.label.toUpperCase()}</span>
+        <h2>{award.events?.title ?? "Event Loca Mart"}</h2>
+        <p>Didapat di event tanggal <b>{dateId(awardDate(award))}</b>.</p>
+      </div>
+    </div>
+  );
+}
+
+/** Every award, newest first, as a scrollable list (PAGE_SIZE per request), grouped by year. */
 function TrophyRoom({ memberId, total, onClose }: { memberId: string; total: number; onClose: () => void }) {
   const [items, setItems] = useState<Award[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  useScrollLock(true);
+  useEscape(onClose);
 
   const loadMore = useCallback(async (from: number) => {
     setLoading(true);
@@ -100,35 +136,30 @@ function TrophyRoom({ memberId, total, onClose }: { memberId: string; total: num
     setLoading(false);
   }, [memberId]);
   useEffect(() => { loadMore(0); }, [loadMore]);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   const years = new Map<string, Award[]>();
   for (const award of items) {
-    const year = (award.events?.event_date ?? award.created_at).slice(0, 4);
+    const year = awardDate(award).slice(0, 4);
     years.set(year, [...(years.get(year) ?? []), award]);
   }
 
   return (
-    <div className="store-overlay" data-lenis-prevent data-scroll-lock-allow role="dialog" aria-modal="true" aria-label="Ruang piala" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="store-sheet trophy-room">
+    <div className="store-overlay" data-lenis-prevent data-scroll-lock-allow role="dialog" aria-modal="true" aria-label="Semua penghargaan" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="store-sheet trophy-room" data-scroll-lock-allow>
         <button type="button" className="store-close" onClick={onClose} aria-label="Tutup">×</button>
         <span className="eyebrow"><i /> RUANG PIALA</span>
         <h2>{total} penghargaan</h2>
         {[...years].map(([year, list]) => (
           <section key={year} className="trophy-year">
-            <h3>{year} <small>{list.filter((a) => a.kind === "trophy").length} piala · {list.filter((a) => a.kind === "medal").length} medali</small></h3>
-            <div className="trophy-grid">
+            <h3>{year} <small>{list.length} penghargaan</small></h3>
+            <ul className="trophy-list">
               {list.map((award) => (
-                <span key={award.id} className={`trophy-mini is-${award.kind}`} title={awardTitle(award)}>
-                  <PixelSprite name={award.kind} />
-                  <span className="sr-only">{awardTitle(award)}</span>
-                </span>
+                <li key={award.id} className={`is-p${award.place}`}>
+                  <PixelSprite name={PODIUM[award.place].sprite} />
+                  <span><strong>{award.events?.title ?? "Event Loca Mart"}</strong><small>{PODIUM[award.place].label} · {dateId(awardDate(award))}</small></span>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         ))}
         {error && <p className="notice notice-error" role="alert">{error}</p>}
@@ -140,34 +171,36 @@ function TrophyRoom({ memberId, total, onClose }: { memberId: string; total: num
   );
 }
 
-/** Point history (+ given by admin, − redeemed later), newest first, POINT_PAGE at a time. */
-function PointHistory({ memberId }: { memberId: string }) {
-  const [logs, setLogs] = useState<PointLog[]>([]);
-  const [more, setMore] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const load = useCallback(async (from: number) => {
-    setLoading(true);
-    const { data } = await getSupabaseClient().from("store_point_logs").select("id, points, note, created_at").eq("member_id", memberId)
-      .order("created_at", { ascending: false }).range(from, from + POINT_PAGE);
-    const rows = (data ?? []) as PointLog[];
-    setMore(rows.length > POINT_PAGE);
-    setLogs((current) => [...current, ...rows.slice(0, POINT_PAGE)]);
-    setLoading(false);
-  }, [memberId]);
-  useEffect(() => { load(0); }, [load]);
-  if (logs.length === 0) return null;
+/** Newest HISTORY_SIZE points + awards (my_store_history also removes the caller's entries past the retention period). */
+function EventHistory() {
+  const [rows, setRows] = useState<HistoryRow[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getSupabaseClient().rpc("my_store_history", { p_limit: HISTORY_SIZE }).then(({ data, error }) => {
+      if (!cancelled) setRows(error ? [] : ((data ?? []) as HistoryRow[]));
+    });
+    return () => { cancelled = true; };
+  }, []);
+  if (!rows) return null;
+  const daysLeft = (iso: string) => Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 86400000));
   return (
     <div className="point-history">
-      <h3><small>POINT LOG</small>Riwayat point</h3>
-      <ul>
-        {logs.map((log) => (
-          <li key={log.id} className={log.points < 0 ? "is-minus" : ""}>
-            <b>{log.points > 0 ? `+${log.points}` : log.points}</b>
-            <span><strong>{log.note ?? "Point"}</strong><small>{new Date(log.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })}</small></span>
-          </li>
-        ))}
-      </ul>
-      {more && <button type="button" className="btn-outline trophy-more" disabled={loading} onClick={() => load(logs.length)}>{loading ? "MEMUAT…" : "MUAT LAGI"}</button>}
+      <h3><small>{HISTORY_SIZE} TERAKHIR</small>Riwayat event</h3>
+      {rows.length === 0 ? <p className="trophy-empty">Belum ada riwayat. <a href="/store#event">Ikut event →</a></p> : (
+        <ul>
+          {rows.map((row, index) => (
+            <li key={`${row.kind}-${row.created_at}-${index}`} className={row.kind === "award" ? `is-award is-p${row.place}` : (row.points ?? 0) < 0 ? "is-minus" : ""}>
+              {row.kind === "award" && row.place
+                ? <b className="point-history-award"><PixelSprite name={PODIUM[row.place].sprite} /></b>
+                : <b>{(row.points ?? 0) > 0 ? `+${row.points}` : row.points}</b>}
+              <span>
+                <strong>{row.kind === "award" && row.place ? `${PODIUM[row.place].label} — ${row.event_title ?? "Event"}` : row.note ?? row.event_title ?? "Point"}</strong>
+                <small>{dateId(row.event_date ?? row.created_at)} · terhapus dalam {daysLeft(row.expires_at)} hari</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

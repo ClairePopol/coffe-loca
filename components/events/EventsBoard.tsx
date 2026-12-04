@@ -6,6 +6,7 @@ import { todayWib } from "@/lib/content";
 import PixelSprite from "@/components/store/PixelSprite";
 import PixelKitsune from "@/components/store/PixelKitsune";
 import OfficialArt from "@/components/events/OfficialArt";
+import { PODIUM } from "@/components/store/TrophyCabinet";
 import { EVENT_ART } from "@/lib/eventArt";
 import { CATEGORY_COLUMNS, EVENT_COLUMNS, dateParts, eventsError, feeLabel, safeHttpUrl, type EventCategory, type EventItem } from "@/lib/events";
 
@@ -51,6 +52,18 @@ export default function EventsBoard({ data, registration }: { data: EventsData; 
   const matches = (event: EventItem) => category === "all" || event.category_id === category;
   const upcoming = events.filter((e) => e.event_date >= today && matches(e));
   const past = events.filter((e) => e.event_date < today && matches(e)).reverse().slice(0, 12);
+  // Podium per event (supabase/store-history.sql event_winners(); public). Missing function → no podium, nothing breaks.
+  const [winners, setWinners] = useState<Map<number, { place: 1 | 2 | 3; full_name: string }[]>>(new Map());
+  useEffect(() => {
+    let cancelled = false;
+    getSupabaseClient().rpc("event_winners").then(({ data, error }) => {
+      if (cancelled || error) return;
+      const byEvent = new Map<number, { place: 1 | 2 | 3; full_name: string }[]>();
+      for (const row of (data ?? []) as { event_id: number; place: 1 | 2 | 3; full_name: string }[]) byEvent.set(row.event_id, [...(byEvent.get(row.event_id) ?? []), row]);
+      setWinners(byEvent);
+    });
+    return () => { cancelled = true; };
+  }, []);
   const countFor = (id: number) => events.filter((e) => e.event_date >= today && e.category_id === id).length;
 
   const card = (event: EventItem, isPast: boolean) => {
@@ -69,6 +82,13 @@ export default function EventsBoard({ data, registration }: { data: EventsData; 
           </span>
           <strong>{event.title}</strong>
           {event.detail && <p>{event.detail}</p>}
+          {(winners.get(event.id)?.length ?? 0) > 0 && (
+            <ol className="event-podium" aria-label="Juara">
+              {winners.get(event.id)!.map((w) => (
+                <li key={`${w.place}-${w.full_name}`} className={`is-p${w.place}`}><PixelSprite name={PODIUM[w.place].sprite} /><small>JUARA {w.place}</small><b>{w.full_name}</b></li>
+              ))}
+            </ol>
+          )}
           <span className="event-foot">
             {fee && <b className="event-fee"><PixelSprite name="cash" className="px-cash" />{fee}</b>}
             {!isPast && (registration?.enabled ? (

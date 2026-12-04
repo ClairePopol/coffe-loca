@@ -71,6 +71,11 @@ const SPRITES = {
     rows: ["kkk..kkk", "kRRk.kBk", ".kRRkBk.", "..kRBk..", "..kkkk..", ".kYYYYk.", "kYyYYYOk", "kYYyYYOk", "kYYYYYOk", ".kOOOOk.", "..kkkk.."],
     palette: { k: OUTLINE, R: "#e5262d", B: "#3b5bdb", Y: "#ffcf3f", y: "#fff1a8", O: "#c98a00" },
   },
+  // juara 3: silver trophy (juara 1 = `trophy`, juara 2 = `medal`)
+  trophySilver: {
+    rows: ["kkkkkkkkkkkk", "kSSSSSSSSSSk", "kSwSSSSSSgSk", "kSwSSSSSSgSk", ".kSSSSSSSgk.", "..kSSSSSgk..", "...kkSSkk...", "....kSgk....", "...kSSSgk...", "..kkkkkkkk..", "..kOOOOOOk..", "..kkkkkkkk.."],
+    palette: { k: OUTLINE, S: "#d4dbe6", w: "#ffffff", g: "#8a94a6", O: "#7a3e14" },
+  },
   trophy: {
     rows: ["kkkkkkkkkkkk", "kYYYYYYYYYYk", "kYyYYYYYYoYk", "kYyYYYYYYoYk", ".kYYYYYYYok.", "..kYYYYYok..", "...kkYYkk...", "....kYok....", "...kYYYok...", "..kkkkkkkk..", "..kOOOOOOk..", "..kkkkkkkk.."],
     palette: { k: OUTLINE, Y: "#ffcf3f", y: "#fff1a8", o: "#c98a00", O: "#7a3e14" },

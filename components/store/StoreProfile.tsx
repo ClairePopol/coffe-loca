@@ -5,7 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { formatPhone, isPhoneAuthEmail, userPhone } from "@/lib/phone";
-import { roleLabel } from "@/lib/roles";
+import { isStaff, roleLabel } from "@/lib/roles";
 import StoreHero from "@/components/store/StoreHero";
 import PixelSprite from "@/components/store/PixelSprite";
 import TrophyCabinet, { type PointTotals } from "@/components/store/TrophyCabinet";
@@ -139,6 +139,7 @@ export default function StoreProfile() {
       )}
 
       <div className="store-actions">
+        {isStaff(account.role) && <a className="btn-red sprofile-btn sprofile-admin" href="/admin">ADMIN PANEL</a>}
         <a className="btn-red sprofile-btn" href="/store">BELANJA LAGI</a>
         <a className="btn-outline sprofile-btn" href="/store#event">LIHAT EVENT</a>
         <a className="btn-outline sprofile-btn" href="/profile">KARTU MEMBER COFFEE</a>

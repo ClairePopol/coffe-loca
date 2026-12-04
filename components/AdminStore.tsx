@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useConfirm } from "@/components/ConfirmDialog";
 import PhotoCropper from "@/components/PhotoCropper";
+import AdminStoreHistory from "@/components/AdminStoreHistory";
 import AdminEvents from "@/components/AdminEvents";
 import {
   DEFAULT_CATEGORIES, LOW_STOCK, ORDER_COLUMNS, ORDER_STATUS, PRODUCT_COLUMNS, type Category, type Order, type OrderStatus, type Product, type StoreCategory,
@@ -330,7 +331,7 @@ export default function AdminStore({ userId }: { userId: string }) {
         </div>
       ))}
 
-      {tab === "events" && <AdminEvents userId={userId} onCount={setEventCount} />}
+      {tab === "events" && <><AdminStoreHistory /><AdminEvents userId={userId} onCount={setEventCount} /></>}
 
       {!loading && tab === "wishlist" && (wishes.length === 0 ? <p className="admin-empty">Belum ada titipan dari member.</p> : (
         <ul className="admin-order-list">
