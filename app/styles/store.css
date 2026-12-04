@@ -618,7 +618,7 @@
 }
 
 /* /store main menu: BELANJA / EVENT (game "select" screen) */
-.pxm-menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:0 0 36px; padding:4px; }
+.pxm-menu { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin:0 0 36px; padding:4px; }
 .pxm-menu button { position:relative; display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; gap:16px; min-height:104px; padding:18px 22px; border:0; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame),var(--px-drop); font-family:var(--px-font); text-align:left; cursor:pointer; transition:transform .12s steps(2),background .12s; }
 .pxm-menu button:hover { transform:translateY(-4px); }
 .pxm-menu button.is-active { background:var(--px-red); }
@@ -662,7 +662,7 @@
 .pxs-clear .pxs-clear-event .px-sprite { color:var(--px-line); }
 
 @media (max-width:760px) {
-  .pxm-menu { gap:16px; margin-bottom:28px; }
+  .pxm-menu { grid-template-columns:minmax(0,1fr); gap:12px; margin-bottom:28px; }
   .pxm-menu button { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; gap:8px 10px; min-height:0; padding:14px 12px; }
   .pxm-cursor { display:none; }
   .pxm-icon { width:34px; height:34px; grid-column:1; grid-row:1; }
@@ -828,4 +828,24 @@
   .myevents-list li { grid-template-columns:50px minmax(0,1fr); gap:10px; }
   .myevents-date { height:50px; }
   .myevents-cancel { grid-column:2; justify-self:start; }
+}
+
+/* Prices in clear digits (Pixelify's 5 read like an 8) with an 8-bit banknote: real money, not the hero's play coins. */
+.store-pixel .store-price,.store-pixel .store-cartbar b,.store-pixel .store-total b,.store-pixel .store-line-total,.store-pixel .store-lines small,.store-pixel .event-fee { font-family:var(--font); font-variant-numeric:tabular-nums; font-weight:800; letter-spacing:-.01em; }
+.px-cash { width:26px; height:15px; flex:none; }
+.store-pixel .event-fee .px-cash { width:22px; height:13px; }
+
+/* PREORDER countdown: strip over the card photo, wider strip in the detail sheet */
+.px-preorder { position:absolute; right:8px; bottom:8px; left:8px; z-index:2; display:flex; align-items:center; gap:8px; padding:6px 9px; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame-2); }
+.px-preorder .px-sprite { width:14px; height:14px; flex:none; }
+.px-preorder small { font-family:var(--px-label); font-size:9px; letter-spacing:.06em; opacity:.85; }
+.px-preorder b { margin-left:auto; color:var(--px-yellow); font-family:var(--font); font-size:14px; font-variant-numeric:tabular-nums; font-weight:800; letter-spacing:.02em; }
+.px-preorder.is-open { background:var(--px-red); }
+.px-preorder.is-closed { background:#3a3450; }
+.px-preorder.is-wide { position:static; margin:4px 0 2px; padding:10px 14px; }
+.px-preorder.is-wide b { font-size:18px; }
+@media (max-width:760px) {
+  .px-preorder { right:6px; bottom:6px; left:6px; gap:6px; padding:5px 7px; }
+  .px-preorder small { font-size:8px; }
+  .px-preorder b { font-size:12px; }
 }

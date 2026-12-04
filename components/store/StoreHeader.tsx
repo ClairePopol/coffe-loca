@@ -10,8 +10,9 @@ import Wordmark from "@/components/Wordmark";
 // Same pattern as the Coffee header in app/page.tsx (profile link + hamburger + fullscreen red menu),
 // but always on the light surface because /store has a white background.
 const menuItems = [
-  { title: "Belanja", href: "/store#belanja", number: "01", note: "BOARDGAME · TCG · AKSESORI" },
-  { title: "Event", href: "/store#event", number: "02", note: "TURNAMEN & KEGIATAN LOCA" },
+  { title: "Ready Stock", href: "/store#belanja", number: "01", note: "PSA SLAB | SEALED | PRODUCT | AKSESORIS" },
+  { title: "Preorder", href: "/store#preorder", number: "02", note: "OPEN & CLOSE PREORDER" },
+  { title: "Event", href: "/store#event", number: "03", note: "TURNAMEN & KEGIATAN LOCA" },
 ];
 
 export type Brand = { second: string; tagline: string; href: string; label: string; menuTop: string; next: string; logo?: string };

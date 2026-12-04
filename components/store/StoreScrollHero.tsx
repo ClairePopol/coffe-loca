@@ -18,12 +18,14 @@ const PICKUPS: { at: number; sprite: SpriteName; lift: number }[] = [
   { at: 0.59, sprite: "coin", lift: 2 }, { at: 0.64, sprite: "booster", lift: 1 },
   { at: 0.77, sprite: "coin", lift: 0 }, { at: 0.81, sprite: "cardFire", lift: 2 }, { at: 0.85, sprite: "coin", lift: 1 },
 ];
-type Level = { no: string; title: string; text: string; range: [number, number, number, number]; sign: number; pick: string; cta: string; mascot?: boolean };
+type Level = { no: string; title: string; text: string; range: [number, number, number, number]; sign: number; pick: string; cta: string; href?: string; mascot?: boolean };
+/** Position (no, range, sign) is fixed per slot; the content order is Pokémon → Aksesori → Event → Boardgame. Boardgame
+ *  links out to Uncle's Board Games (`href`) instead of a catalogue category. */
 const LEVELS: Level[] = [
-  { no: "1-1", title: "Boardgame", text: "Game meja buat main bareng teman, dari yang santai sampai yang bikin mikir keras.", range: [0.15, 0.19, 0.31, 0.34], sign: 0.18, pick: "boardgame", cta: "LIHAT BOARDGAME" },
-  { no: "1-2", title: "Pokémon TCG", text: "Booster, box, deck, sampai kartu satuan. Official retailer, weekly event di Loca.", range: [0.35, 0.39, 0.5, 0.53], sign: 0.38, pick: "pokemon", cta: "LIHAT POKÉMON TCG" },
-  { no: "1-3", title: "Aksesori", text: "Sleeves, deck box, dan playmat biar koleksimu tetap aman dan kece.", range: [0.54, 0.58, 0.67, 0.7], sign: 0.57, pick: "accessories", cta: "LIHAT AKSESORI" },
-  { no: "1-4", title: "Event & Turnamen", text: "Turnamen kartu, malam boardgame, dan kegiatan komunitas. Cek jadwalnya lalu daftar langsung.", range: [0.71, 0.75, 0.84, 0.87], sign: 0.74, pick: "event", cta: "LIHAT EVENT", mascot: true },
+  { no: "1-1", title: "Pokémon TCG", text: "Booster, box, deck, sampai kartu satuan. Official retailer, weekly event di Loca.", range: [0.15, 0.19, 0.31, 0.34], sign: 0.18, pick: "pokemon", cta: "LIHAT POKÉMON TCG" },
+  { no: "1-2", title: "Aksesori", text: "Sleeves, deck box, dan playmat biar koleksimu tetap aman dan kece.", range: [0.35, 0.39, 0.5, 0.53], sign: 0.38, pick: "accessories", cta: "LIHAT AKSESORI" },
+  { no: "1-3", title: "Event & Turnamen", text: "Turnamen kartu, malam boardgame, dan kegiatan komunitas. Cek jadwalnya lalu daftar langsung.", range: [0.54, 0.58, 0.67, 0.7], sign: 0.57, pick: "event", cta: "LIHAT EVENT", mascot: true },
+  { no: "1-4", title: "Boardgame", text: "Game meja buat main bareng teman, dari yang santai sampai yang bikin mikir keras.", range: [0.71, 0.75, 0.84, 0.87], sign: 0.74, pick: "boardgame", cta: "LIHAT BOARDGAME", href: "https://unclesboardgames.com/games" },
 ];
 
 type Props = {
@@ -108,7 +110,7 @@ export default function StoreScrollHero({ title, intro, player, myEvents, onMyEv
 
   if (reduced) {
     return (
-      <StoreHero pixel id="store-title" kicker="LOCA MART" side="BOARDGAME · TCG · AKSESORI" title={title} hud={hud}>
+      <StoreHero pixel id="store-title" kicker="LOCA MART" side="BUY · SELL · TRADE" title={title} hud={hud}>
         {intro}
         <a className="px-start" href="#katalog"><PixelSprite name="cursor" className="px-blink" /> TEKAN START</a>
       </StoreHero>
@@ -132,7 +134,7 @@ export default function StoreScrollHero({ title, intro, player, myEvents, onMyEv
         </div>
 
         <motion.div className="pxs-title" style={{ opacity: titleOpacity, y: titleY, visibility: titleVisibility }}>
-          <span className="pxs-kicker"><PixelSprite name="cursor" className="px-blink" /> LOCA MART · BOARDGAME · TCG · AKSESORI</span>
+          <span className="pxs-kicker"><PixelSprite name="cursor" className="px-blink" /> LOCA MART · BUY · SELL · TRADE</span>
           <h1 id="store-title">{title}</h1>
           {intro}
           <motion.button type="button" className="px-start" style={{ opacity: startOpacity }} onClick={start}><PixelSprite name="cursor" className="px-blink" /> TEKAN START</motion.button>
@@ -204,7 +206,9 @@ function LevelBox({ level, progress, onPick }: { level: Level; progress: MotionV
       <span className="pxs-level-no">LEVEL {level.no}</span>
       <h2>{level.title}</h2>
       <p>{level.text}</p>
-      <button type="button" className="pxs-level-go" onClick={() => onPick(level.pick)}>{level.cta} <PixelSprite name="cursor" /></button>
+      {level.href
+        ? <a className="pxs-level-go" href={level.href} target="_blank" rel="noreferrer">{level.cta} <PixelSprite name="cursor" /></a>
+        : <button type="button" className="pxs-level-go" onClick={() => onPick(level.pick)}>{level.cta} <PixelSprite name="cursor" /></button>}
       {level.mascot && EVENT_ART && <OfficialArt art={EVENT_ART} compact />}
       {level.mascot && <PixelKitsune className="pxs-level-kit" />}
     </motion.article>

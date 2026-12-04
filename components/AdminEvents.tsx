@@ -17,6 +17,7 @@ type Registrant = { event_id: number; member_id: string; full_name: string; cont
  */
 export default function AdminEvents({ userId, onCount }: { userId: string; onCount?: (n: number) => void }) {
   const [status, setStatus] = useState<Status>(null);
+  const [regVia, setRegVia] = useState<"whatsapp" | "link">("whatsapp");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [events, setEvents] = useState<CafeEvent[]>([]);
@@ -79,7 +80,9 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const url = text(data, "url");
+    // DAFTAR always signs up in the app first (MY EVENT); then it continues to this link, or WhatsApp when there is none
+    const url = regVia === "link" ? text(data, "url") : "";
+    if (regVia === "link" && !url) { setStatus({ tone: "error", text: "Isi link pendaftaran, atau pilih opsi WhatsApp." }); return; }
     if (url && !safeHttpUrl(url)) { setStatus({ tone: "error", text: "Link pendaftaran harus diawali http:// atau https://." }); return; }
     const feeText = text(data, "fee");
     const fee = feeText === "" ? null : Math.floor(Number(feeText));
@@ -91,7 +94,7 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
       "Acara ditambahkan. Tampil di tab Event pada /store dan profil member.",
       "Acara gagal ditambahkan.",
     );
-    if (ok) form.reset();
+    if (ok) { form.reset(); setRegVia("whatsapp"); }
   }
 
   async function addCategory(event: FormEvent<HTMLFormElement>) {
@@ -156,7 +159,12 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
                   </label>
                   <label className="field"><span>BIAYA (RP, OPSIONAL)</span><input name="fee" type="number" min={0} step={1} inputMode="numeric" placeholder="0 = gratis, kosong = tidak ditampilkan" /></label>
                 </div>
-                <label className="field"><span>LINK PENDAFTARAN (OPSIONAL)</span><input name="url" type="url" maxLength={300} placeholder="https://…" /></label>
+                <fieldset className="admin-reg-via">
+                  <legend>SETELAH MEMBER TEKAN DAFTAR (OTOMATIS MASUK MY EVENT), ARAHKAN KE</legend>
+                  <label><input type="radio" name="regvia" checked={regVia === "whatsapp"} onChange={() => setRegVia("whatsapp")} /> WhatsApp Loca Mart <small>pesan pendaftaran sudah terisi</small></label>
+                  <label><input type="radio" name="regvia" checked={regVia === "link"} onChange={() => setRegVia("link")} /> Link pendaftaran <small>mis. formulir / situs resmi</small></label>
+                </fieldset>
+                {regVia === "link" && <label className="field"><span>LINK PENDAFTARAN</span><input name="url" type="url" maxLength={300} required placeholder="https://…" /></label>}
               </>
             )}
             <button className="btn-primary" type="submit" disabled={busy}><span>{busy ? "MENYIMPAN..." : "TAMBAH ACARA"}</span><i className="arrow-icon" aria-hidden="true" /></button>
@@ -170,8 +178,8 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
                       <strong>{item.title}{!item.is_active && <em>NONAKTIF</em>}</strong>
                       {item.detail && <small>{item.detail}</small>}
                       <span>{formatDateId(item.event_date)}{item.time_text ? ` · ${item.time_text}` : ""}</span>
-                      {(item.category_id || item.fee !== null && item.fee !== undefined || item.registration_url) && (
-                        <span>{[categories.find((c) => c.id === item.category_id)?.name, feeLabel(item.fee ?? null), item.registration_url ? "ada link daftar" : null].filter(Boolean).join(" · ")}</span>
+                      {!catsMissing && (
+                        <span>{[categories.find((c) => c.id === item.category_id)?.name, feeLabel(item.fee ?? null), item.registration_url ? "daftar via link" : "daftar via WhatsApp"].filter(Boolean).join(" · ")}</span>
                       )}
                     </div>
                     <div className="admin-content-actions">

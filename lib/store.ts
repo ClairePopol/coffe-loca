@@ -1,5 +1,5 @@
+import { SITE } from "@/lib/site";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { OWNER_WHATSAPP_URL } from "@/lib/owner";
 
 /** A category id is a short slug stored in store_products.category (see supabase/store-categories.sql). */
 export type StoreCategory = string;
@@ -40,8 +40,11 @@ export type Product = {
   image_url: string | null;
   is_active: boolean;
   created_at: string;
+  /** Preorder window (supabase/store-preorder.sql): a product with preorder_closes_at is a preorder item. */
+  preorder_opens_at?: string | null;
+  preorder_closes_at?: string | null;
 };
-export const PRODUCT_COLUMNS = "id, name, description, category, card_info, price, stock, image_url, is_active, created_at";
+export const PRODUCT_COLUMNS = "id, name, description, category, card_info, price, stock, image_url, is_active, created_at, preorder_opens_at, preorder_closes_at";
 export const LOW_STOCK = 3;
 
 export type OrderStatus = "new" | "confirmed" | "ready" | "completed" | "cancelled";
@@ -74,6 +77,27 @@ export function stockState(stock: number): { tone: "ok" | "low" | "out"; label: 
   if (stock <= 0) return { tone: "out", label: "Habis" };
   if (stock <= LOW_STOCK) return { tone: "low", label: `Sisa ${stock}` };
   return { tone: "ok", label: "Tersedia" };
+}
+
+export const isPreorder = (p: Pick<Product, "preorder_closes_at">) => Boolean(p.preorder_closes_at);
+
+export type PreorderPhase = "soon" | "open" | "closed";
+/** Where a preorder item is in its window at `now` (ms), and the moment the countdown runs to. */
+export function preorderPhase(p: Pick<Product, "preorder_opens_at" | "preorder_closes_at">, now: number): { phase: PreorderPhase; until: number } | null {
+  if (!p.preorder_closes_at) return null;
+  const closes = Date.parse(p.preorder_closes_at);
+  const opens = p.preorder_opens_at ? Date.parse(p.preorder_opens_at) : null;
+  if (opens !== null && now < opens) return { phase: "soon", until: opens };
+  return now < closes ? { phase: "open", until: closes } : { phase: "closed", until: closes };
+}
+
+/** 93784000 ms → "1H 02:03:04" (days only when > 0). */
+export function countdownText(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(total / 86400);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const clock = `${pad(Math.floor((total % 86400) / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+  return days > 0 ? `${days}H ${clock}` : clock;
 }
 
 /** Uploads a processed WebP blob (from PhotoCropper) to the public "store-images" bucket. */
@@ -127,8 +151,10 @@ export function orderMessage(order: { id: number; buyer_name?: string | null; to
 }
 
 /** wa.me link with the message pre-filled, or the owner's wa.link when no store number is configured. */
+/** Chat with the shop, message prefilled. Without NEXT_PUBLIC_STORE_WHATSAPP it goes to the owner (SITE.whatsapp, the
+ *  number behind lib/owner.ts' wa.link) so the text is still filled in. */
 export function whatsappUrl(message: string) {
-  return STORE_WA_NUMBER ? `https://wa.me/${STORE_WA_NUMBER}?text=${encodeURIComponent(message)}` : OWNER_WHATSAPP_URL;
+  return `https://wa.me/${STORE_WA_NUMBER || SITE.whatsapp}?text=${encodeURIComponent(message)}`;
 }
 export const hasStoreWhatsapp = STORE_WA_NUMBER !== "";
 

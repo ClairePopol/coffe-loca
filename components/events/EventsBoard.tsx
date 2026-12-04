@@ -38,11 +38,11 @@ export function useEventsData(): EventsData {
 export const upcomingCount = (events: EventItem[]) => { const today = todayWib(); return events.filter((e) => e.event_date >= today).length; };
 
 /** In-app registration for the EVENT tab (StoreApp owns the state; see supabase/event-registrations.sql). */
-export type EventRegistration = { enabled: boolean; ids: Set<number>; busyId: number | null; onRegister: (event: EventItem) => void; onCancel: (event: EventItem) => void };
+export type EventRegistration = { enabled: boolean; ids: Set<number>; busyId: number | null; onRegister: (event: EventItem) => void; onCancel: (event: EventItem) => void; followUpUrl: (event: EventItem) => string };
 
 /** "EVENT" tab of /store (this used to be the /events page): upcoming + past events, filtered by category.
- *  With `registration` enabled, DAFTAR signs the member up in the app (TERDAFTAR + BATAL afterwards) and an event's own
- *  registration_url becomes a secondary "situs resmi" link; without it (SQL not run yet) DAFTAR opens registration_url. */
+ *  With `registration` enabled, DAFTAR signs the member up in the app (TERDAFTAR + BATAL afterwards) and continues to the
+ *  event's registration_url or, without one, a WhatsApp chat (StoreApp.eventFollowUpUrl); that link stays below. */
 export default function EventsBoard({ data, registration }: { data: EventsData; registration?: EventRegistration }) {
   const { events, categories, loading, error } = data;
   const [category, setCategory] = useState<number | "all">("all");
@@ -70,7 +70,7 @@ export default function EventsBoard({ data, registration }: { data: EventsData; 
           <strong>{event.title}</strong>
           {event.detail && <p>{event.detail}</p>}
           <span className="event-foot">
-            {fee && <b className="event-fee"><PixelSprite name="coin" className="px-coin" />{fee}</b>}
+            {fee && <b className="event-fee"><PixelSprite name="cash" className="px-cash" />{fee}</b>}
             {!isPast && (registration?.enabled ? (
               registration.ids.has(event.id) ? (
                 <>
@@ -81,7 +81,7 @@ export default function EventsBoard({ data, registration }: { data: EventsData; 
                 <button type="button" className="btn-red event-register" disabled={registration.busyId === event.id} onClick={() => registration.onRegister(event)}>{registration.busyId === event.id ? "MENDAFTAR…" : "DAFTAR"}</button>
               )
             ) : url && <a className="btn-red event-register" href={url} target="_blank" rel="noopener noreferrer">DAFTAR</a>)}
-            {!isPast && registration?.enabled && url && <a className="event-official" href={url} target="_blank" rel="noopener noreferrer">Daftar di situs resmi <i className="arrow-icon" aria-hidden="true" /></a>}
+            {!isPast && registration?.enabled && registration.ids.has(event.id) && <a className="event-official" href={registration.followUpUrl(event)} target="_blank" rel="noopener noreferrer">{url ? "Daftar di situs resmi" : "Lanjut di WhatsApp"} <i className="arrow-icon" aria-hidden="true" /></a>}
           </span>
         </div>
       </li>

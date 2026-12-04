@@ -9,6 +9,16 @@ const SPRITES = {
     rows: ["..kkkk..", ".kyyYYk.", "kyYYYYok", "kyYkkYok", "kyYkkYok", "kYYYYYok", ".kYoook.", "..kkkk.."],
     palette: { k: OUTLINE, Y: "#ffcf3f", y: "#fff1a8", o: "#c98a00" },
   },
+  // 8-bit banknote for prices (real money, unlike the hero's decorative coins)
+  cash: {
+    rows: ["kkkkkkkkkkkkkk", "kGGGGGGGGGGGGk", "kGgGGGkkGGGgGk", "kGGGGkYYkGGGGk", "kGGGGkYYkGGGGk", "kGgGGGkkGGGgGk", "kGGGGGGGGGGGGk", "kkkkkkkkkkkkkk"],
+    palette: { k: OUTLINE, G: "#3ecf6a", g: "#c6f7d2", Y: "#ffcf3f" },
+  },
+  // preorder countdown
+  clock: {
+    rows: ["...kkkk...", ".kkWWWWkk.", ".kWWkWWWk.", "kWWWkWWWWk", "kWWWkWWWWk", "kWWWkkkWWk", "kWWWWWWWWk", ".kWWWWWWk.", ".kkWWWWkk.", "...kkkk..."],
+    palette: { k: OUTLINE, W: "#fff6d8" },
+  },
   bag: {
     rows: ["....kkkk....", "...k....k...", "...k....k...", ".kkkkkkkkkk.", ".kRRRRRRRrk.", ".kRWRRRRRrk.", ".kRWRRRRRrk.", ".kRRRYYRRrk.", ".kRRRYYRRrk.", ".kRRRRRRRrk.", ".krrrrrrrrk.", ".kkkkkkkkkk."],
     palette: { k: OUTLINE, R: "#e5262d", r: "#a8161c", W: "#ff8a8a", Y: "#ffcf3f" },

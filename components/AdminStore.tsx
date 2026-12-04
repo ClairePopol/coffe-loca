@@ -14,8 +14,15 @@ type Status = { tone: "ok" | "error"; text: string } | null;
 type Wish = { id: number; note: string; created_at: string; product_id: number | null; product_name: string | null; buyer_name: string | null; buyer_phone: string | null };
 type Tab = "orders" | "products" | "categories" | "events" | "wishlist";
 type Crop = { source: Blob; title: string };
-type Draft = { id: number | null; name: string; category: StoreCategory; card_info: string; price: string; stock: string; description: string; is_active: boolean; image_url: string | null };
-const EMPTY: Draft = { id: null, name: "", category: "boardgame", card_info: "", price: "", stock: "1", description: "", is_active: true, image_url: null };
+type Draft = { id: number | null; name: string; category: StoreCategory; card_info: string; price: string; stock: string; description: string; is_active: boolean; image_url: string | null; preorder: boolean; opens: string; closes: string };
+const EMPTY: Draft = { id: null, name: "", category: "boardgame", card_info: "", price: "", stock: "1", description: "", is_active: true, image_url: null, preorder: false, opens: "", closes: "" };
+/** ISO timestamp ↔ <input type="datetime-local"> value, in the admin's local time (WIB at the shop). */
+const toLocalInput = (iso: string | null | undefined) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : null);
 const when = (iso: string) => new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** Store control: orders inbox, product CRUD (with photo cropper), and the "titip cari" list. Only Admin Store / Admin Umum / Owner reach this (RLS enforces it too). */
@@ -104,11 +111,15 @@ export default function AdminStore({ userId }: { userId: string }) {
     const price = Math.floor(Number(draft.price));
     const stock = Math.floor(Number(draft.stock));
     if (!draft.name.trim() || !Number.isFinite(price) || price < 0 || !Number.isFinite(stock) || stock < 0) { setStatus({ tone: "error", text: "Isi nama, harga (≥ 0), dan stok (≥ 0)." }); return; }
+    const preorder_closes_at = draft.preorder ? fromLocalInput(draft.closes) : null;
+    const preorder_opens_at = draft.preorder ? fromLocalInput(draft.opens) : null;
+    if (draft.preorder && !preorder_closes_at) { setStatus({ tone: "error", text: "Isi waktu close preorder." }); return; }
+    if (preorder_opens_at && preorder_closes_at && preorder_opens_at >= preorder_closes_at) { setStatus({ tone: "error", text: "Waktu open preorder harus sebelum waktu close." }); return; }
     setBusy(true); setStatus(null);
     try {
       const supabase = getSupabaseClient();
       const image_url = photo ? await uploadStoreBlob(supabase, photo.blob) : draft.image_url;
-      const row = { name: draft.name.trim(), category: draft.category, card_info: draft.card_info.trim() || null, price, stock, description: draft.description.trim() || null, is_active: draft.is_active, image_url };
+      const row = { name: draft.name.trim(), category: draft.category, card_info: draft.card_info.trim() || null, price, stock, description: draft.description.trim() || null, is_active: draft.is_active, image_url, preorder_opens_at, preorder_closes_at };
       const { error } = draft.id ? await supabase.from("store_products").update(row).eq("id", draft.id) : await supabase.from("store_products").insert({ ...row, created_by: userId });
       if (error) throw error;
       setStatus({ tone: "ok", text: draft.id ? "Produk diperbarui." : "Produk ditambahkan." });
@@ -120,7 +131,7 @@ export default function AdminStore({ userId }: { userId: string }) {
     setBusy(false);
   }
 
-  const startEdit = (p: Product | null) => { setPhoto(null); setStatus(null); setDraft(p ? { id: p.id, name: p.name, category: p.category, card_info: p.card_info ?? "", price: String(p.price), stock: String(p.stock), description: p.description ?? "", is_active: p.is_active, image_url: p.image_url } : { ...EMPTY, category: categories.find((c) => c.is_active)?.id ?? EMPTY.category }); };
+  const startEdit = (p: Product | null) => { setPhoto(null); setStatus(null); setDraft(p ? { id: p.id, name: p.name, category: p.category, card_info: p.card_info ?? "", price: String(p.price), stock: String(p.stock), description: p.description ?? "", is_active: p.is_active, image_url: p.image_url, preorder: Boolean(p.preorder_closes_at), opens: toLocalInput(p.preorder_opens_at), closes: toLocalInput(p.preorder_closes_at) } : { ...EMPTY, category: categories.find((c) => c.is_active)?.id ?? EMPTY.category }); };
   const adjustStock = (p: Product, delta: number) => run(() => getSupabaseClient().from("store_products").update({ stock: Math.max(0, p.stock + delta) }).eq("id", p.id), "", "Stok gagal diubah.");
   const toggleActive = (p: Product) => run(() => getSupabaseClient().from("store_products").update({ is_active: !p.is_active }).eq("id", p.id), "", "Status gagal diubah.");
   async function removeProduct(p: Product) {
@@ -242,6 +253,15 @@ export default function AdminStore({ userId }: { userId: string }) {
               <input type="file" accept="image/*" onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
               <small className="field-hint">Geser, zoom, dan putar sebelum disimpan. Dipotong 4:3, maks. 800px.</small>
             </div>
+            <div className="admin-product-wide admin-preorder">
+              <label className="admin-product-check"><input type="checkbox" checked={draft.preorder} onChange={(e) => setDraft({ ...draft, preorder: e.target.checked })} /> Preorder (masuk tab PREORDER, ada hitung mundur; stok = kuota)</label>
+              {draft.preorder && (
+                <div className="admin-preorder-times">
+                  <label className="field"><span>OPEN PREORDER (OPSIONAL)</span><input type="datetime-local" value={draft.opens} onChange={(e) => setDraft({ ...draft, opens: e.target.value })} /></label>
+                  <label className="field"><span>CLOSE PREORDER</span><input type="datetime-local" required value={draft.closes} onChange={(e) => setDraft({ ...draft, closes: e.target.value })} /></label>
+                </div>
+              )}
+            </div>
             <label className="admin-product-check"><input type="checkbox" checked={draft.is_active} onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })} /> Tampil di katalog</label>
             <div className="admin-product-actions">
               <button className="btn-primary" type="submit" disabled={busy}><span>{draft.id ? "SIMPAN" : "TAMBAH"}</span><i className="arrow-icon" aria-hidden="true" /></button>
@@ -254,7 +274,7 @@ export default function AdminStore({ userId }: { userId: string }) {
             {shownProducts.map((p) => (
               <li key={p.id} className={p.is_active ? "" : "is-off"}>
                 {p.image_url ? <img src={p.image_url} alt="" loading="lazy" /> : <span className="admin-product-noimg" aria-hidden="true" />}
-                <span className="admin-product-info"><strong>{p.name}{!p.is_active && <em>NONAKTIF</em>}</strong><small>{categoryLabel(p.category, categories)}{p.card_info ? ` · ${p.card_info}` : ""} · {formatIDR(p.price)}</small></span>
+                <span className="admin-product-info"><strong>{p.name}{!p.is_active && <em>NONAKTIF</em>}{p.preorder_closes_at && <em>PREORDER</em>}</strong><small>{categoryLabel(p.category, categories)}{p.card_info ? ` · ${p.card_info}` : ""} · {formatIDR(p.price)}</small></span>
                 <span className={`admin-stock${p.stock <= LOW_STOCK ? " is-low" : ""}`}>
                   <button type="button" disabled={busy || p.stock === 0} onClick={() => adjustStock(p, -1)} aria-label={`Kurangi stok ${p.name}`}>−</button>
                   <b>{p.stock}</b>
