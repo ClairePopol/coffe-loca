@@ -8,7 +8,9 @@ import { Fragment, KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useSt
 import { createPortal } from "react-dom";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
-import { coffeeAndDrinks, comfortFood, snacks, type Dish } from "@/lib/menu";
+import { coffeeAndDrinks, comfortFood, fetchMenu, rowToDish, snacks, type Dish, type MenuItemRow, type MenuSectionId } from "@/lib/menu";
+import { isAdminUp } from "@/lib/roles";
+import MenuEditor, { type MenuEditTarget } from "@/components/MenuEditor";
 import { SITE } from "@/lib/site";
 import { formatDateId, monthBounds, todayWib, type CafeEvent, type Promo, type Reward } from "@/lib/content";
 import { lenisRef } from "@/lib/lenis";
@@ -27,14 +29,17 @@ const menuItems = [
   { title: "Event & turnamen", href: "/store#event", number: "03", note: "JADWAL KEGIATAN LOCA" },
 ];
 
-type CategoryId = "comfort" | "snack" | "drinks";
+type CategoryId = MenuSectionId;
 type Category = { id: CategoryId; number: string; title: string; subtitle: string; dishes: Dish[] };
 
+/** Homepage menu tabs. `dishes` here is the built-in copy (lib/menu.ts); MenuSection swaps in the menu_items rows. */
 const categories: Category[] = [
   { id: "comfort", number: "01", title: "Comfort Food", subtitle: "YANG SELALU BIKIN NYAMAN", dishes: comfortFood },
   { id: "snack", number: "02", title: "Snack", subtitle: "TEMAN NGOBROL & JEDA", dishes: snacks },
   { id: "drinks", number: "03", title: "Coffee & Drinks", subtitle: "KOPI, JUICE & SIGNATURE LOCA", dishes: coffeeAndDrinks },
 ];
+const builtInMenu = Object.fromEntries(categories.map((category) => [category.id, category.dishes])) as Record<CategoryId, Dish[]>;
+const byMenuOrder = (a: Dish, b: Dish) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || (a.id ?? 0) - (b.id ?? 0);
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -436,39 +441,55 @@ function TextReveal({ children }: { children: string }) {
   );
 }
 
-function MenuPanel({ category, onOpen }: { category: Category; onOpen: (index: number) => void }) {
+/** Menu edit callbacks (Admin Umum + Owner, edit mode on): a row opens the editor instead of the dish popup. */
+type MenuEditActions = { onEdit: (dish: Dish) => void; onAdd: (group?: string) => void; onMove: (dish: Dish, direction: -1 | 1) => void; busy: boolean };
+
+const PencilIcon = () => <svg className="menu-pencil-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z" /><path d="m14.5 7.5 3 3" /></svg>;
+
+function MenuPanel({ category, onOpen, edit }: { category: Category; onOpen: (index: number) => void; edit?: MenuEditActions }) {
   const groups = groupDishes(category.dishes);
+  const hasGroups = groups.some((group) => group.label);
   let counter = 0;
 
   return (
-    <div className="menu-list-panel" data-nav-theme="light">
+    <div className={`menu-list-panel${edit ? " is-editing" : ""}`} data-nav-theme="light">
       <header className="menu-list-heading">
         <span className="menu-category-number">{category.number}</span>
         <div><span className="menu-list-subtitle">{category.subtitle}</span><h3>{category.title}</h3></div>
-        <span className="menu-list-count">{pad(category.dishes.length)} ITEMS</span>
+        <span className="menu-list-count">{pad(category.dishes.filter((dish) => !dish.hidden).length)} ITEMS</span>
       </header>
       {groups.map((group) => (
         <section className="menu-group" key={group.label ?? "all"} aria-label={group.label ?? category.title}>
           {group.label && <h4 className="menu-group-label"><span>{group.label}</span><small>{pad(group.items.length)}</small></h4>}
           <ol className="menu-list">
-            {group.items.map((dish) => {
+            {group.items.map((dish, position) => {
               counter += 1;
               const index = counter - 1;
               return (
-                <li className="menu-item-row" key={`${group.label ?? category.id}-${dish.name}`}>
-                  <button type="button" className="menu-item-button" onClick={() => onOpen(index)} aria-haspopup="dialog" aria-label={`Lihat detail ${dish.name}`}>
+                <li className={`menu-item-row${dish.hidden ? " is-hidden" : ""}`} key={dish.id ?? `${group.label ?? category.id}-${dish.name}`}>
+                  <button type="button" className="menu-item-button" onClick={() => (edit ? edit.onEdit(dish) : onOpen(index))} aria-haspopup="dialog" aria-label={edit ? `Edit ${dish.name}` : `Lihat detail ${dish.name}`}>
                     <span className="menu-item-index">{pad(counter)}</span>
                     <span className="menu-item-copy">
                       <span className="menu-item-line"><strong>{dish.name}</strong><i className="menu-item-leader" aria-hidden="true" /><span className="menu-item-price">{dish.price === "SEASONAL" ? "Seasonal" : <><small>Rp</small>{dish.price}</>}</span></span>
                       {dish.detail && <small>{dish.detail}</small>}
+                      {edit && (dish.hidden || dish.image) && <span className="menu-item-flags">{dish.hidden && <b>DISEMBUNYIKAN</b>}{dish.image && <em>FOTO</em>}</span>}
                     </span>
+                    {edit && <span className="menu-item-edit" aria-hidden="true"><PencilIcon /></span>}
                   </button>
+                  {edit && (
+                    <span className="menu-item-move">
+                      <button type="button" onClick={() => edit.onMove(dish, -1)} disabled={edit.busy || position === 0} aria-label={`Naikkan ${dish.name}`}>↑</button>
+                      <button type="button" onClick={() => edit.onMove(dish, 1)} disabled={edit.busy || position === group.items.length - 1} aria-label={`Turunkan ${dish.name}`}>↓</button>
+                    </span>
+                  )}
                 </li>
               );
             })}
           </ol>
+          {edit && (group.label || !hasGroups) && <button type="button" className="menu-add-button" onClick={() => edit.onAdd(group.label)}>+ TAMBAH MENU{group.label ? ` DI ${group.label}` : ""}</button>}
         </section>
       ))}
+      {edit && hasGroups && <button type="button" className="menu-add-button is-new-group" onClick={() => edit.onAdd()}>+ TAMBAH MENU DI GRUP BARU</button>}
     </div>
   );
 }
@@ -556,10 +577,94 @@ function MenuSection() {
   const panelRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [activeId, setActiveId] = useState<CategoryId>("comfort");
-  const active = categories.find((category) => category.id === activeId) ?? categories[0];
+  // The built-in menu until public.menu_items has loaded ("db"). Admin Umum + Owner then get the pencil to edit it in
+  // place (MenuEditor); hidden rows are only listed for them in edit mode.
+  const [menu, setMenu] = useState<Record<CategoryId, Dish[]>>(builtInMenu);
+  const [source, setSource] = useState<"built-in" | "db">("built-in");
+  const [canEdit, setCanEdit] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editTarget, setEditTarget] = useState<MenuEditTarget | null>(null);
+  const [editBusy, setEditBusy] = useState(false);
+  const [editNote, setEditNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const editable = editing && source === "db";
+  const tabs = categories.map((category) => ({ ...category, dishes: editable ? menu[category.id] : menu[category.id].filter((dish) => !dish.hidden) }));
+  const active = tabs.find((category) => category.id === activeId) ?? tabs[0];
+  const shownCount = (category: Category) => category.dishes.filter((dish) => !dish.hidden).length;
   // Dish popup: index into the active category's dishes in on-screen order (groups first, as numbered in the list)
   const [dishIndex, setDishIndex] = useState<number | null>(null);
   const orderedDishes = groupDishes(active.dishes).flatMap((group) => group.items.map((dish) => ({ dish, group: group.label })));
+
+  // Load the live menu (and whether this visitor may edit it) once the section is getting close.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    let cancelled = false;
+    const load = async () => {
+      const supabase = getSupabaseClient();
+      const [{ data: auth }, loaded] = await Promise.all([supabase.auth.getSession(), fetchMenu(supabase)]);
+      if (cancelled) return;
+      if (loaded) { setMenu(loaded); setSource("db"); }
+      const userId = auth.session?.user.id;
+      if (!userId) return;
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+      if (!cancelled) setCanEdit(isAdminUp(profile?.role));
+    };
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      load().catch(() => undefined); // offline / table missing: keep the built-in menu
+    }, { rootMargin: "1500px 0px" });
+    observer.observe(section);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, []);
+
+  function openEditor(dish?: Dish, group?: string) {
+    setEditNote(null);
+    const nextSortOrder = Math.max(0, ...menu[active.id].map((item) => item.sortOrder ?? 0)) + 10;
+    setEditTarget({ section: active.id, sectionTitle: active.title, dish, category: group, nextSortOrder });
+  }
+
+  function applySaved(row: MenuItemRow) {
+    setMenu((current) => {
+      const next = { ...current };
+      for (const id of Object.keys(next) as CategoryId[]) next[id] = next[id].filter((dish) => dish.id !== row.id);
+      next[row.section] = [...next[row.section], rowToDish(row)].sort(byMenuOrder);
+      return next;
+    });
+    setEditTarget(null);
+    setEditNote({ tone: "ok", text: `"${row.name}" tersimpan${row.is_active ? "" : " (disembunyikan dari pengunjung)"}.` });
+  }
+
+  function applyDeleted(id: number) {
+    setMenu((current) => Object.fromEntries(Object.entries(current).map(([key, dishes]) => [key, dishes.filter((dish) => dish.id !== id)])) as Record<CategoryId, Dish[]>);
+    setEditTarget(null);
+    setEditNote({ tone: "ok", text: "Menu dihapus." });
+  }
+
+  // ↑ / ↓ inside a group: swap sort_order with the neighbour (shown right away, reloaded from the database if saving fails)
+  async function move(dish: Dish, direction: -1 | 1) {
+    const group = menu[active.id].filter((item) => (item.category ?? "") === (dish.category ?? ""));
+    const other = group[group.findIndex((item) => item.id === dish.id) + direction];
+    if (!other || dish.id === undefined || other.id === undefined) return;
+    const mine = other.sortOrder === dish.sortOrder ? (dish.sortOrder ?? 0) + direction : other.sortOrder ?? 0;
+    const theirs = dish.sortOrder ?? 0;
+    setMenu((current) => ({ ...current, [active.id]: current[active.id].map((item) => (item.id === dish.id ? { ...item, sortOrder: mine } : item.id === other.id ? { ...item, sortOrder: theirs } : item)).sort(byMenuOrder) }));
+    setEditBusy(true);
+    const supabase = getSupabaseClient();
+    const results = await Promise.all([
+      supabase.from("menu_items").update({ sort_order: mine }).eq("id", dish.id).select("id"),
+      supabase.from("menu_items").update({ sort_order: theirs }).eq("id", other.id).select("id"),
+    ]);
+    if (results.some((result) => result.error || !result.data?.length)) {
+      const fresh = await fetchMenu(supabase).catch(() => null);
+      if (fresh) setMenu(fresh);
+      setEditNote({ tone: "error", text: "Urutan gagal disimpan. Coba lagi." });
+    }
+    setEditBusy(false);
+  }
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -593,7 +698,8 @@ function MenuSection() {
       ScrollTrigger.refresh();
     }, section);
     return () => context.revert();
-  }, [activeId]);
+    // `source`: the live menu replaces the built-in rows (new nodes), so they get the same entrance
+  }, [activeId, source]);
 
   function select(id: CategoryId) {
     if (id === activeId) return;
@@ -625,8 +731,18 @@ function MenuSection() {
         <div><span className="eyebrow"><i /> #YOURDAILYCOMFORTFOOD</span><h2 id="menu-title">Makan Apa<br /><em>Hari Ini ?</em></h2></div>
         <p>Good Coffee, Comfort food &amp; Cemilan yang asik untuk menemani keseharianmu.</p>
       </div>
+      {canEdit && (
+        <div className={`menu-admin-bar${editing ? " is-on" : ""}${editNote?.tone === "error" ? " is-error" : ""}`}>
+          <button type="button" className="menu-edit-toggle" aria-pressed={editing} onClick={() => { setEditing((value) => !value); setEditNote(null); setDishIndex(null); }}><PencilIcon />{editing ? "SELESAI EDIT" : "EDIT MENU"}</button>
+          <p aria-live="polite">
+            {!editing ? "Mode admin: menu bisa diubah langsung dari sini."
+              : source !== "db" ? "Menu masih versi bawaan: jalankan supabase/menu.sql di Supabase dulu, lalu refresh, supaya bisa diedit."
+              : editNote?.text ?? "Klik menu untuk ubah nama, harga & foto · + untuk menambah · ↑↓ untuk urutan. Perubahan langsung tampil untuk semua pengunjung."}
+          </p>
+        </div>
+      )}
       <div className="menu-category-tabs" role="tablist" aria-label="Kategori menu">
-        {categories.map((category, index) => {
+        {tabs.map((category, index) => {
           const selected = category.id === activeId;
           return (
             <button
@@ -644,17 +760,26 @@ function MenuSection() {
             >
               <span className="menu-tab-number">{category.number}</span>
               <span className="menu-tab-copy"><strong>{category.title}</strong><small>{category.subtitle}</small></span>
-              <span className="menu-tab-count">{pad(category.dishes.length)}</span>
+              <span className="menu-tab-count">{pad(shownCount(category))}</span>
             </button>
           );
         })}
       </div>
       <div ref={panelRef} className="menu-list-grid" id="menu-panel" role="tabpanel" aria-labelledby={`menu-tab-${active.id}`} tabIndex={0}>
-        <MenuPanel key={active.id} category={active} onOpen={setDishIndex} />
+        <MenuPanel key={active.id} category={active} onOpen={setDishIndex} edit={editable ? { onEdit: (dish) => openEditor(dish), onAdd: (group) => openEditor(undefined, group), onMove: move, busy: editBusy } : undefined} />
       </div>
-      <div className="menu-footnote"><span>{pad(active.dishes.length)} PILIHAN UNTUK DINIKMATI</span><span>HARGA DAPAT BERUBAH SEWAKTU-WAKTU</span></div>
-      {dishIndex !== null && orderedDishes[dishIndex] && (
+      <div className="menu-footnote"><span>{pad(shownCount(active))} PILIHAN UNTUK DINIKMATI</span><span>HARGA DAPAT BERUBAH SEWAKTU-WAKTU</span></div>
+      {dishIndex !== null && !editable && orderedDishes[dishIndex] && (
         <DishModal category={active} items={orderedDishes} index={dishIndex} onStep={setDishIndex} onClose={() => setDishIndex(null)} />
+      )}
+      {editTarget && (
+        <MenuEditor
+          target={editTarget}
+          groups={Array.from(new Set(menu[editTarget.section].flatMap((dish) => (dish.category ? [dish.category] : []))))}
+          onClose={() => setEditTarget(null)}
+          onSaved={applySaved}
+          onDeleted={applyDeleted}
+        />
       )}
     </section>
   );

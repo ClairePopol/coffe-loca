@@ -1,5 +1,56 @@
-/** `image`: optional photo (path in /public) shown in the dish popup on the home page. */
-export type Dish = { name: string; detail?: string; price: string; category?: string; image?: string };
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+/** The homepage menu ("Buku Menu"). Source of truth: table public.menu_items (supabase/menu.sql), edited by Admin Umum +
+ *  Owner with the pencil in the menu section. The arrays below are only the prerendered copy / fallback shown until the
+ *  table has loaded (or when it is missing); they were also the table's starter rows. */
+
+/** `image`: optional photo (path in /public or a storage URL) shown in the dish popup. `id` / `sortOrder` / `hidden` only
+ *  exist for rows loaded from menu_items (hidden = is_active false, shown to admins in edit mode only). */
+export type Dish = { name: string; detail?: string; price: string; category?: string; image?: string; id?: number; sortOrder?: number; hidden?: boolean };
+
+export type MenuSectionId = "comfort" | "snack" | "drinks";
+export type MenuItemRow = { id: number; section: MenuSectionId; category: string | null; name: string; detail: string | null; price: string; image_url: string | null; sort_order: number; is_active: boolean };
+/** Display columns only: anonymous visitors may not read the rest (created_at, updated_at). */
+export const MENU_COLUMNS = "id, section, category, name, detail, price, image_url, sort_order, is_active";
+export const MENU_PHOTO_BUCKET = "menu-images";
+
+export const rowToDish = (row: MenuItemRow): Dish => ({
+  id: row.id, sortOrder: row.sort_order, hidden: !row.is_active, name: row.name, price: row.price,
+  ...(row.detail ? { detail: row.detail } : {}), ...(row.category ? { category: row.category } : {}), ...(row.image_url ? { image: row.image_url } : {}),
+});
+
+/** All rows the current visitor may read (admins also get hidden ones), per homepage tab in display order.
+ *  Null when the table is missing / empty or the request fails, so the caller keeps the built-in menu. */
+export async function fetchMenu(supabase: SupabaseClient): Promise<Record<MenuSectionId, Dish[]> | null> {
+  const { data, error } = await supabase.from("menu_items").select(MENU_COLUMNS).order("sort_order", { ascending: true }).order("id", { ascending: true });
+  if (error || !data?.length) return null;
+  const menu: Record<MenuSectionId, Dish[]> = { comfort: [], snack: [], drinks: [] };
+  for (const row of data as MenuItemRow[]) menu[row.section]?.push(rowToDish(row));
+  return menu;
+}
+
+/** "35000" / "Rp 35.000" → "35.000"; anything else ("35.000 / 55.000", "SEASONAL") is kept as typed. */
+export function normalizePrice(value: string) {
+  const text = value.trim().replace(/^rp\.?\s*/i, "");
+  if (/^seasonal$/i.test(text)) return "SEASONAL";
+  return /^\d+$/.test(text) ? Number(text).toLocaleString("id-ID") : text;
+}
+
+/** Uploads an already-cropped photo (WebP from PhotoCropper) to the public "menu-images" bucket; returns its URL. */
+export async function uploadMenuPhoto(supabase: SupabaseClient, blob: Blob): Promise<string> {
+  const path = `${crypto.randomUUID()}.webp`;
+  const { error } = await supabase.storage.from(MENU_PHOTO_BUCKET).upload(path, blob, { contentType: "image/webp", cacheControl: "31536000" });
+  if (error) throw error;
+  return supabase.storage.from(MENU_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/** Best-effort removal of a replaced / deleted photo, only when it lives in our bucket (built-in /menu/*.webp stay). */
+export async function removeMenuPhoto(supabase: SupabaseClient, url: string | null | undefined) {
+  const marker = `/object/public/${MENU_PHOTO_BUCKET}/`;
+  const at = url ? url.indexOf(marker) : -1;
+  if (!url || at < 0) return;
+  await supabase.storage.from(MENU_PHOTO_BUCKET).remove([decodeURIComponent(url.slice(at + marker.length))]).catch(() => undefined);
+}
 
 export const comfortFood: Dish[] = [
   { name: "Nasi Goreng Pete Teri Udang", price: "35.000" },
