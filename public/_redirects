@@ -1,0 +1,3 @@
+# Cloudflare Workers static assets redirects (Vercel uses vercel.json)
+# events now live in the EVENT tab of /store
+/events /store?tab=event 301

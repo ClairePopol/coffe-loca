@@ -1,4 +1,5 @@
 {
+  "redirects": [{ "source": "/events", "destination": "/store?tab=event", "permanent": true }],
   "headers": [
     {
       "source": "/image-sequence/(.*)",

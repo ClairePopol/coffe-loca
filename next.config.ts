@@ -1,11 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Plain static files in out/ (served by Cloudflare Workers static assets; see wrangler.jsonc).
+  // Everything runs in the browser against Supabase, so no Next.js server is needed.
+  output: "export",
   images: { unoptimized: true },
-  // events now live in the EVENT tab of /store
-  async redirects() {
-    return [{ source: "/events", destination: "/store?tab=event", permanent: true }];
-  },
+  // Redirects and headers live in public/_redirects and public/_headers (Cloudflare) and vercel.json (Vercel).
 };
 
 export default nextConfig;

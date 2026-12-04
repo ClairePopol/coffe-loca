@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "coffe-loca",
+  "compatibility_date": "2026-12-01",
+  // Static site only: `npm run build` writes plain files to out/ and Cloudflare serves them.
+  // No Worker script runs, so requests are free and unlimited on the Free plan.
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}

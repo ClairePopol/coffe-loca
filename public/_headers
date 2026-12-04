@@ -1,0 +1,18 @@
+# Cloudflare Workers static assets headers (Vercel uses vercel.json)
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Next.js build output has content hashes in its file names, so it never changes
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/image-sequence/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/white-coffee-bean.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/logo.jpeg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
