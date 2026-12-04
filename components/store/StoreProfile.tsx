@@ -8,6 +8,7 @@ import { formatPhone, isPhoneAuthEmail, userPhone } from "@/lib/phone";
 import { roleLabel } from "@/lib/roles";
 import StoreHero from "@/components/store/StoreHero";
 import PixelSprite from "@/components/store/PixelSprite";
+import TrophyCabinet, { type PointTotals } from "@/components/store/TrophyCabinet";
 import { ORDER_COLUMNS, formatIDR, statusLabel, storeError, type Order } from "@/lib/store";
 
 type Wish = { id: number; note: string; created_at: string };
@@ -20,6 +21,7 @@ export default function StoreProfile() {
   const [account, setAccount] = useState<Account>({ role: "member", approved: true });
   const [orders, setOrders] = useState<Order[]>([]);
   const [wishes, setWishes] = useState<Wish[]>([]);
+  const [totals, setTotals] = useState<PointTotals | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
@@ -92,7 +94,7 @@ export default function StoreProfile() {
       title={<>Halo,<br /><em>{name.split(" ")[0]}.</em></>}
       hud={<>
         <span className="px-hud-item"><small>LIFE</small><b className="px-hearts"><PixelSprite name="heart" /><PixelSprite name="heart" /><PixelSprite name="heart" /></b></span>
-        <span className="px-hud-item"><small>QUEST AKTIF</small><b>{String(openOrders).padStart(2, "0")}</b></span>
+        <span className="px-hud-item"><small>POINT</small><b><PixelSprite name="star" />{totals ? String(totals.balance).padStart(3, "0") : "---"}</b></span>
         <span className="px-hud-item"><small>TOTAL PESANAN</small><b>{String(orders.length).padStart(3, "0")}</b></span>
         <span className="px-hud-item"><small>TITIPAN</small><b>{String(wishes.length).padStart(2, "0")}</b></span>
       </>}
@@ -110,6 +112,8 @@ export default function StoreProfile() {
 
       {pending && <p className="notice notice-error" role="status">Akunmu belum diverifikasi owner, jadi belum bisa memesan. Katalog tetap bisa kamu lihat.</p>}
       {error && <p className="notice notice-error" role="alert">{error}</p>}
+
+      {user && <TrophyCabinet memberId={user.id} onTotals={setTotals} />}
 
       <div className="sprofile-head"><h2><small>QUEST LOG</small>Pesanan saya</h2><span>{orders.length === 0 ? "BELUM ADA" : `${openOrders} AKTIF · ${orders.length} TOTAL`}</span></div>
       {orders.length === 0 ? <p className="store-empty">Belum ada pesanan. <a href="/store">Lihat katalog →</a></p> : (

@@ -26,6 +26,12 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
   const [editingCat, setEditingCat] = useState<{ id: number; name: string } | null>(null);
   // in-app registrations per event; null = event-registrations.sql not run yet (then nothing is shown)
   const [registrants, setRegistrants] = useState<Map<number, Registrant[]> | null>(null);
+  // LOCA MART (supabase/store-points.sql), keyed `${event_id}:${member_id}`: the medal/trophy given for that event, and
+  // the points given with that event (points are typed freely and independent of the award).
+  const [awards, setAwards] = useState<Map<string, "medal" | "trophy"> | null>(null);
+  const [eventPoints, setEventPoints] = useState<Map<string, number>>(new Map());
+  const [pointInput, setPointInput] = useState<Record<string, string>>({});
+  const [pointBusy, setPointBusy] = useState<string | null>(null);
   const [openRegs, setOpenRegs] = useState<number | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
@@ -46,6 +52,14 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
         for (const row of (r.data ?? []) as Registrant[]) byEvent.set(row.event_id, [...(byEvent.get(row.event_id) ?? []), row]);
         setRegistrants(byEvent);
       }
+      const [aw, pts] = await Promise.all([
+        supabase.from("store_awards").select("member_id, event_id, kind").not("event_id", "is", null),
+        supabase.from("store_point_logs").select("member_id, event_id, points").not("event_id", "is", null),
+      ]);
+      setAwards(aw.error ? null : new Map((aw.data ?? []).map((row) => [`${row.event_id}:${row.member_id}`, row.kind as "medal" | "trophy"])));
+      const sums = new Map<string, number>();
+      for (const row of pts.data ?? []) sums.set(`${row.event_id}:${row.member_id}`, (sums.get(`${row.event_id}:${row.member_id}`) ?? 0) + row.points);
+      setEventPoints(sums);
     } catch (error) {
       setStatus({ tone: "error", text: errorMessage(error, "Acara gagal dimuat.") });
     } finally {
@@ -55,6 +69,32 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => { onCount?.(events.length); }, [events.length, onCount]);
+
+  /** MEDALI (joined) / PIALA (1st place) / ✕ (take back) for one registrant of one event. Collection only, no points. */
+  async function setAward(eventId: number, memberId: string, kind: "medal" | "trophy" | null) {
+    const key = `${eventId}:${memberId}`;
+    setPointBusy(key); setStatus(null);
+    const { error } = await getSupabaseClient().rpc("set_event_award", { p_event_id: eventId, p_member_id: memberId, p_kind: kind });
+    if (error) setStatus({ tone: "error", text: errorMessage(error, "Medali / piala gagal disimpan.") });
+    else setAwards((current) => { const next = new Map(current ?? []); if (kind) next.set(key, kind); else next.delete(key); return next; });
+    setPointBusy(null);
+  }
+
+  /** Free amount of LOCA MART points (+ or −) for one registrant, noted with the event's title. */
+  async function givePoints(eventId: number, eventTitle: string, memberId: string, name: string) {
+    const key = `${eventId}:${memberId}`;
+    const amount = Math.trunc(Number(pointInput[key]));
+    if (!Number.isFinite(amount) || amount === 0) { setStatus({ tone: "error", text: "Isi jumlah point (bukan 0). Pakai minus untuk mengurangi." }); return; }
+    setPointBusy(key); setStatus(null);
+    const { error } = await getSupabaseClient().rpc("give_store_points", { p_member_id: memberId, p_points: amount, p_note: `Event: ${eventTitle}`, p_event_id: eventId });
+    if (error) setStatus({ tone: "error", text: errorMessage(error, "Point gagal diberikan.") });
+    else {
+      setEventPoints((current) => new Map(current).set(key, (current.get(key) ?? 0) + amount));
+      setPointInput((current) => ({ ...current, [key]: "" }));
+      setStatus({ tone: "ok", text: `${amount > 0 ? "+" : ""}${amount} point untuk ${name}.` });
+    }
+    setPointBusy(null);
+  }
 
   async function run(action: () => PromiseLike<{ error: unknown }>, okText: string, fallback: string) {
     setBusy(true);
@@ -196,7 +236,29 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
                       : (
                         <ol className="admin-registrants">
                           {registrants.get(item.id)!.map((r) => (
-                            <li key={r.member_id}><strong>{r.full_name}</strong><span>{r.contact ? (/^\d+$/.test(r.contact) ? formatPhone(r.contact) : r.contact) : "—"}</span><small>{new Date(r.registered_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })}</small></li>
+                            <li key={r.member_id}>
+                              <strong>{r.full_name}</strong><span>{r.contact ? (/^\d+$/.test(r.contact) ? formatPhone(r.contact) : r.contact) : "—"}</span><small>{new Date(r.registered_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })}</small>
+                              {awards && (() => {
+                                const key = `${item.id}:${r.member_id}`;
+                                const got = awards.get(key);
+                                const busyRow = pointBusy === key;
+                                const given = eventPoints.get(key) ?? 0;
+                                return (
+                                  <span className="admin-points">
+                                    <span className="admin-points-awards" role="group" aria-label={`Medali / piala ${r.full_name}`}>
+                                      <button type="button" className={got === "medal" ? "is-on" : ""} disabled={busyRow} aria-pressed={got === "medal"} onClick={() => setAward(item.id, r.member_id, "medal")}>MEDALI</button>
+                                      <button type="button" className={got === "trophy" ? "is-on is-win" : ""} disabled={busyRow} aria-pressed={got === "trophy"} onClick={() => setAward(item.id, r.member_id, "trophy")}>PIALA JUARA 1</button>
+                                      {got && <button type="button" className="admin-points-clear" disabled={busyRow} onClick={() => setAward(item.id, r.member_id, null)} aria-label={`Batalkan medali / piala ${r.full_name}`}>✕</button>}
+                                    </span>
+                                    <form className="admin-points-give" onSubmit={(e) => { e.preventDefault(); givePoints(item.id, item.title, r.member_id, r.full_name); }}>
+                                      <input type="number" step={1} inputMode="numeric" placeholder="point" aria-label={`Jumlah point untuk ${r.full_name}`} value={pointInput[key] ?? ""} onChange={(e) => setPointInput((current) => ({ ...current, [key]: e.target.value }))} />
+                                      <button type="submit" disabled={busyRow}>BERI</button>
+                                      {given !== 0 && <small>{given > 0 ? "+" : ""}{given} pt</small>}
+                                    </form>
+                                  </span>
+                                );
+                              })()}
+                            </li>
                           ))}
                         </ol>
                       )
