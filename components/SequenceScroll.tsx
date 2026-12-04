@@ -33,16 +33,15 @@ function HeroLocMap({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** "Tulis review" call to action shown right above the hero map: Google rating + a direct link to the review form. */
+/** "Tulis review" call to action shown right above the hero map: five stars + an invitation (no rating or review count),
+ *  linking straight to Google's review form. */
 function HeroReviewCta({ compact = false }: { compact?: boolean }) {
-  const score = Number(SITE.rating.replace(",", "."));
   return (
-    <a className={`hero-review${compact ? " hero-review-compact" : ""}`} href={SITE.reviewUrl} target="_blank" rel="noreferrer" aria-label={`Tulis review Coffee LOCA di Google — rating ${SITE.rating} dari ${SITE.reviews} ulasan`}>
+    <a className={`hero-review${compact ? " hero-review-compact" : ""}`} href={SITE.reviewUrl} target="_blank" rel="noreferrer" aria-label="Tulis review Coffee LOCA di Google">
       {!compact && <span className="hero-review-kicker">UDAH MAMPIR? REVIEW DI GOOGLE</span>}
       <span className="hero-review-row">
         <span className="hero-review-score">
-          <b>{SITE.rating}</b>
-          <span><i className="hero-review-stars" style={{ ["--pct" as string]: `${(score / 5) * 100}%` }} aria-hidden="true">★★★★★</i><small>{SITE.reviews} ulasan{compact ? " Google" : ""}</small></span>
+          <span><i className="hero-review-stars" aria-hidden="true">★★★★★</i><small>{compact ? "Udah mampir? Kasih review di Google, yuk!" : "Ceritain pengalaman ngopi kamu di Loca, yuk!"}</small></span>
         </span>
         <span className="hero-review-btn">TULIS REVIEW <i className="arrow-icon" aria-hidden="true" /></span>
       </span>

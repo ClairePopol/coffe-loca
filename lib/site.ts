@@ -11,6 +11,4 @@ export const SITE = {
   instagram: "https://instagram.com",
   tiktok: "https://tiktok.com",
   hours: { open: "07.30", close: "22.30", openMinutes: 7 * 60 + 30, closeMinutes: 22 * 60 + 30 },
-  rating: "4,4",
-  reviews: "918",
 } as const;
