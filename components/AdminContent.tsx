@@ -229,12 +229,12 @@ export default function AdminContent({ members, userId }: { members: MemberLite[
                   <li key={voucher.id} className={voucher.is_active ? "" : "is-off"}>
                     <div className="admin-content-row">
                       <div className="admin-content-info">
-                        <strong>{voucher.title}{voucher.promo_id !== null && <em>DARI PROMO</em>}{!voucher.is_active && <em>NONAKTIF</em>}</strong>
+                        <strong>{voucher.title}{voucher.promo_id !== null && <em>DARI PROMO</em>}{voucher.kind && <em>{voucher.kind === "birthday" ? `OTOMATIS · ULANG TAHUN ${voucher.period ?? ""}`.trim() : "OTOMATIS · WELCOME"}</em>}{!voucher.is_active && <em>NONAKTIF</em>}</strong>
                         {voucher.detail && <small>{voucher.detail}</small>}
-                        <span>{voucher.expires_at ? `Berlaku sampai ${formatDateId(voucher.expires_at)}` : "Tanpa batas waktu"} · {mine.length} penerima · {usesDone}/{usesAll} pemakaian terpakai</span>
+                        <span>{voucher.kind ? "Masa berlaku per member" : voucher.expires_at ? `Berlaku sampai ${formatDateId(voucher.expires_at)}` : "Tanpa batas waktu"} · {mine.length} penerima · {usesDone}/{usesAll} pemakaian terpakai</span>
                       </div>
                       <div className="admin-content-actions">
-                        <button type="button" className="admin-use-id" disabled={busy || !voucher.is_active || voucher.promo_id !== null} title={voucher.promo_id !== null ? "Voucher ini dibuat otomatis saat member mengklaim promo" : undefined} onClick={() => openGive(voucher.id)} aria-expanded={giveFor === voucher.id}>BERI</button>
+                        <button type="button" className="admin-use-id" disabled={busy || !voucher.is_active || voucher.promo_id !== null || Boolean(voucher.kind)} title={voucher.promo_id !== null ? "Voucher ini dibuat otomatis saat member mengklaim promo" : voucher.kind ? "Voucher ini diberikan otomatis (atur di Voucher otomatis)" : undefined} onClick={() => openGive(voucher.id)} aria-expanded={giveFor === voucher.id}>BERI</button>
                         <button type="button" className="admin-use-id" disabled={busy} onClick={() => toggleActive("vouchers", voucher.id, !voucher.is_active)}>{voucher.is_active ? "NONAKTIFKAN" : "AKTIFKAN"}</button>
                         <button type="button" className="admin-use-id admin-use-danger" disabled={busy} onClick={() => remove("vouchers", voucher.id, voucher.title)}>HAPUS</button>
                       </div>
@@ -374,7 +374,7 @@ export default function AdminContent({ members, userId }: { members: MemberLite[
                   <li key={grant.id}>
                     <div>
                       <strong>{member ? memberName(member) : "Member"}</strong>
-                      <p>{self ? "meng-claim" : "diberi"} <b>{voucher?.title ?? "Voucher"}</b></p>
+                      <p>{self ? "meng-claim" : voucher?.kind ? "dapat otomatis" : "diberi"} <b>{voucher?.title ?? "Voucher"}</b></p>
                       {done > 0 && <p className="admin-claim-used">✓ Menggunakan voucher{grant.uses_total > 1 ? ` (${done}x dari ${grant.uses_total})` : ""}</p>}
                       <small>{new Date(grant.granted_at).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}{grant.used_at ? ` · terakhir dipakai ${new Date(grant.used_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}</small>
                     </div>

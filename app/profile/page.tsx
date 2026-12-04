@@ -11,9 +11,11 @@ import { MemberCardBack, MemberCardFront, STAMP_GOAL } from "@/components/Member
 import { isStaff as isStaffRole, roleLabel } from "@/lib/roles";
 import { formatPhone, isPhoneAuthEmail, userPhone } from "@/lib/phone";
 import { OWNER_WHATSAPP_URL } from "@/lib/owner";
-import { VOUCHER_QR_PREFIX, errorMessage, formatDateId, monthBounds, todayWib, type CafeEvent, type Promo, type Reward, type Voucher } from "@/lib/content";
+import { VOUCHER_QR_PREFIX, errorMessage, formatDateId, monthBounds, todayWib, type BirthdayVoucher, type CafeEvent, type Promo, type Reward, type Voucher } from "@/lib/content";
 
 type Profile = { stamps: number; role: string; approved: boolean };
+/** How members earn stamps (shown under the member card). */
+const STAMP_RULE = "Setiap pembelanjaan 50k sebelum pajak dapat 1 stamp";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -28,6 +30,8 @@ export default function ProfilePage() {
   const [claimedPromoIds, setClaimedPromoIds] = useState<Set<number>>(new Set());
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [claimNote, setClaimNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  // This year's birthday voucher (supabase/auto-vouchers.sql), granted on the first visit in the birth month
+  const [birthday, setBirthday] = useState<BirthdayVoucher | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
   // voucher shown to the cashier as a QR; `redeemed` flips when staff scans it and the use is recorded
   const [shownVoucher, setShownVoucher] = useState<{ id: number; title: string; usesLeft: number; usesTotal: number } | null>(null);
@@ -107,6 +111,13 @@ export default function ProfilePage() {
         const { data } = await supabase.from("profiles").select("stamps, role, approved").eq("id", authData.user.id).maybeSingle();
         if (active && data) setProfile({ stamps: data.stamps ?? 0, role: data.role ?? "member", approved: data.approved !== false });
 
+        // Birthday voucher first (granted server-side, once a year, in the birth month) so it is already in the gift
+        // bubble below. Outside the birth month, or before supabase/auto-vouchers.sql ran, nothing happens.
+        if (data && (data.approved !== false || data.role !== "member")) {
+          const { data: gift, error: giftError } = await supabase.rpc("claim_birthday_voucher");
+          if (active && !giftError && gift) setBirthday(gift as BirthdayVoucher);
+        }
+
         // Side panels: a failure here must never break the member card, so errors are ignored inside loadPanels.
         await loadPanels(authData.user.id);
       } catch (error) {
@@ -178,6 +189,8 @@ export default function ProfilePage() {
   const showAside = !loading && Boolean(user) && !pending;
   const openPromos = promos.filter((promo) => !claimedPromoIds.has(promo.id)).length;
   const giftCount = vouchers.length + openPromos;
+  // still usable = still in the active voucher list (that list drops used / expired ones)
+  const birthdayVoucherOpen = birthday !== null && vouchers.some((item) => item.id === birthday.member_voucher_id);
 
   // Single-sided flip: turn the card edge-on, swap the face, turn it back.
   // (Two-sided backface-visibility flips are unreliable in mobile Safari.)
@@ -255,6 +268,17 @@ export default function ProfilePage() {
                 <div><span className="profile-kicker">{`${roleLabel(profile.role).toUpperCase()} COFFE LOCA`}</span><h2>{displayName}</h2>{contact && <p>{contact}</p>}</div>
               </div>
 
+              {birthday && (
+                <div className="profile-birthday" role="status">
+                  <span className="profile-birthday-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M5 20v-6.5a1.5 1.5 0 0 1 1.5-1.5h11a1.5 1.5 0 0 1 1.5 1.5V20M5 15.5c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0M12 12V8.5M12 6.2c-.9-.7-.9-1.8 0-3 .9 1.2.9 2.3 0 3z" /></svg></span>
+                  <div>
+                    <strong>Selamat ulang tahun, {displayName.split(/\s+/)[0]}!</strong>
+                    <small>{birthdayVoucherOpen ? `${birthday.title} sudah ada di hadiahmu${birthday.expires_at ? `, berlaku s/d ${formatDateId(birthday.expires_at)}` : ""}.` : "Semoga harimu menyenangkan. Terima kasih sudah jadi bagian dari Coffee Loca."}</small>
+                  </div>
+                  {birthdayVoucherOpen && <button type="button" onClick={() => { setGiftSeen(true); setGiftOpen(true); }}>LIHAT</button>}
+                </div>
+              )}
+
               <div ref={cardRef} className="member-card-scene" style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }} onPointerMove={handlePointerMove} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
                 <div className={`member-card side-${side}${phase !== "idle" ? ` is-${phase}` : ""}`} onClick={flip} onAnimationEnd={onFlipAnimationEnd} aria-live="polite">
                   {side === "front" ? (
@@ -276,7 +300,8 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <p className="mc-progress">{remaining === 0 ? `Yey, you made it! 🎉 Kartu penuh — tukar hadiahmu atau lanjut menabung · total ${totalStamps} stamp` : fullCards > 0 ? `${remaining} stamp lagi untuk kartu penuh ke-${fullCards + 1} · total ${totalStamps} stamp` : `${remaining} stamp lagi untuk kopi gratis · 1 kopi = 1 stamp`}</p>
+              <p className="mc-rule"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.3 2.3 4.7-4.9" /></svg>{STAMP_RULE}</p>
+              <p className="mc-progress">{remaining === 0 ? `Yey, you made it! 🎉 Kartu penuh — tukar hadiahmu atau lanjut menabung · total ${totalStamps} stamp` : fullCards > 0 ? `${remaining} stamp lagi untuk kartu penuh ke-${fullCards + 1} · total ${totalStamps} stamp` : `${remaining} stamp lagi untuk kopi gratis`}</p>
 
               <div className="member-card-controls">
                 <button className="btn-ghost mc-flip" type="button" onClick={flip} aria-pressed={flipped}>
@@ -379,8 +404,8 @@ export default function ProfilePage() {
                     ) : (
                       <ul className="aside-list gift-list">
                         {vouchers.map(({ id, voucher, usesLeft, usesTotal, expires }) => (
-                          <li key={id} className="aside-voucher gift-ticket">
-                            <div><strong>{voucher.title}</strong>{voucher.detail && <small>{voucher.detail}</small>}</div>
+                          <li key={id} className={`aside-voucher gift-ticket${id === birthday?.member_voucher_id ? " is-birthday" : ""}`}>
+                            <div><strong>{voucher.title}</strong>{id === birthday?.member_voucher_id && <b className="aside-badge">ULANG TAHUN</b>}{voucher.detail && <small>{voucher.detail}</small>}</div>
                             <span>{usesTotal > 1 && <b>Sisa {usesLeft}/{usesTotal}x</b>}{expires ? `s/d ${formatDateId(expires)}` : "Tanpa batas"}</span>
                             <button type="button" className="aside-claim aside-show" onClick={() => { setVoucherRedeemed(false); setShownVoucher({ id, title: voucher.title, usesLeft, usesTotal }); }}>TUNJUKKAN KE KASIR</button>
                           </li>

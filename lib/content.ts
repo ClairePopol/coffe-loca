@@ -2,7 +2,13 @@
 
 export type Promo = { id: number; title: string; detail: string | null; badge: string | null; valid_until: string | null; claim_uses: number; is_active: boolean; created_at: string };
 export type CafeEvent = { id: number; title: string; detail: string | null; event_date: string; time_text: string | null; is_active: boolean; created_at: string; category_id?: number | null; fee?: number | null; registration_url?: string | null };
-export type Voucher = { id: number; title: string; detail: string | null; expires_at: string | null; promo_id: number | null; is_active: boolean; created_at: string };
+/** kind / discount_percent / period: set on the automatic welcome & birthday vouchers (supabase/auto-vouchers.sql), null on staff-made ones. */
+export type Voucher = { id: number; title: string; detail: string | null; expires_at: string | null; promo_id: number | null; is_active: boolean; created_at: string; kind?: AutoVoucherKind | null; discount_percent?: number | null; period?: number | null };
+export type AutoVoucherKind = "welcome" | "birthday";
+/** The one-row settings of the automatic vouchers, edited by Admin Umum / Owner (Coffee → Konten). */
+export type VoucherSettings = { welcome_enabled: boolean; welcome_percent: number; welcome_valid_days: number; birthday_enabled: boolean; birthday_percent: number; updated_at: string };
+/** What claim_birthday_voucher() returns: this year's birthday voucher of the signed-in member (null outside the birth month). */
+export type BirthdayVoucher = { member_voucher_id: number; title: string; percent: number; expires_at: string | null; uses_left: number; status: "active" | "used" };
 export type VoucherGrant = { id: number; voucher_id: number; member_id: string; granted_by: string | null; status: "active" | "used"; uses_total: number; uses_left: number; expires_at: string | null; granted_at: string; used_at: string | null };
 
 export type Reward = { id: number; title: string; detail: string | null; stamps_cost: number; is_active: boolean; created_at: string; image_url: string | null };
@@ -28,6 +34,9 @@ export const errorMessage = (error: unknown, fallback: string) => {
   const message = error instanceof Error ? error.message : typeof error === "object" && error && "message" in error ? String((error as { message: unknown }).message) : "";
   if (/event_categories|category_id|registration_url|events_registration_url_check/.test(message) && /does not exist|not find|schema cache|violates check constraint/i.test(message)) {
     return /violates check constraint/i.test(message) ? "Link pendaftaran harus diawali http:// atau https://." : "Fitur acara butuh update database. Jalankan supabase/events-page.sql di Supabase SQL Editor, lalu refresh.";
+  }
+  if (/voucher_settings|auto_voucher|claim_birthday_voucher|discount_percent/.test(message) && /does not exist|not find|schema cache/i.test(message)) {
+    return "Voucher otomatis butuh update database. Jalankan supabase/auto-vouchers.sql di Supabase SQL Editor, lalu refresh.";
   }
   if (/promos|events|vouchers|member_vouchers|grant_voucher|use_member_voucher|claim_promo|claim_uses|uses_left|rewards|redeem_reward|scan_member|scan_voucher|reward_title/.test(message) && /does not exist|not find|schema cache/i.test(message)) {
     return "Fitur ini butuh update database. Jalankan supabase/content.sql, promo-claim.sql, lalu rewards.sql di Supabase SQL Editor, lalu refresh.";

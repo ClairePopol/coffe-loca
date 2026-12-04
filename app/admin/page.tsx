@@ -8,6 +8,7 @@ import QrScanner from "@/components/QrScanner";
 import { useConfirm } from "@/components/ConfirmDialog";
 import MultiDatePicker, { dayKey } from "@/components/MultiDatePicker";
 import AdminContent from "@/components/AdminContent";
+import AdminAutoVouchers from "@/components/AdminAutoVouchers";
 import AdminRewards from "@/components/AdminRewards";
 import AdminStore from "@/components/AdminStore";
 import VoucherScan from "@/components/VoucherScan";
@@ -548,7 +549,10 @@ export default function AdminPage() {
           </div>
           )}
 
-          {adminUp && user && coffeeTab === "konten" && <AdminContent members={verifiedMembers} userId={user.id} />}
+          {adminUp && user && coffeeTab === "konten" && (<>
+            <AdminAutoVouchers />
+            <AdminContent members={verifiedMembers} userId={user.id} />
+          </>)}
           </>)}
         </div>
       </section>

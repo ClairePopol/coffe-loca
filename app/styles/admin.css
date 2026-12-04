@@ -486,3 +486,34 @@
   .admin-page .admin-scan-icon { width:40px; height:40px; }
 }
 .admin-page .admin-events-panel .admin-categories { margin-top:24px; padding-top:22px; border-top:1px solid var(--line); }
+
+/* Coffee → Voucher & promo → "Voucher otomatis" (components/AdminAutoVouchers): welcome + birthday settings */
+.admin-auto-form { display:flex; flex-direction:column; gap:14px; }
+.admin-auto-item { display:flex; flex-direction:column; gap:12px; margin:0; padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--sand); transition:opacity .25s; }
+.admin-auto-item.is-off .admin-content-two,.admin-auto-item.is-off .admin-auto-single,.admin-auto-item.is-off .admin-auto-preview { opacity:.45; }
+.admin-auto-head { display:flex; align-items:center; gap:12px; }
+.admin-auto-head>div { min-width:0; flex:1; }
+.admin-auto-head strong { display:block; color:var(--ink); font-size:15px; font-weight:800; letter-spacing:-.01em; }
+.admin-auto-head small { display:block; margin-top:2px; color:var(--muted-2); font-size:12.5px; line-height:1.45; }
+.admin-auto-icon { display:grid; width:40px; height:40px; flex:none; place-items:center; border-radius:12px; color:var(--red); background:var(--red-soft); }
+.admin-auto-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.admin-auto-item .field input { background:#fff; }
+.admin-auto-single { max-width:calc(50% - 6px); }
+.admin-auto-preview { margin:0; color:var(--muted-2); font-size:12.5px; line-height:1.5; }
+.admin-auto-preview b { color:var(--red-deep); }
+.admin-auto-updated { color:var(--muted); font-size:12px; text-align:center; }
+.admin-switch { display:inline-flex; flex:none; align-items:center; gap:8px; padding:0; border:0; color:var(--muted-2); background:none; font-family:inherit; cursor:pointer; }
+.admin-switch span { position:relative; width:42px; height:24px; border-radius:99px; background:rgba(20,20,20,.22); transition:background .25s; }
+.admin-switch span::after { position:absolute; top:3px; left:3px; width:18px; height:18px; content:""; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .25s var(--ease-out); }
+.admin-switch b { min-width:38px; font-size:10.5px; font-weight:800; letter-spacing:.12em; text-align:left; }
+.admin-switch.is-on { color:var(--green); }
+.admin-switch.is-on span { background:var(--green); }
+.admin-switch.is-on span::after { transform:translateX(18px); }
+.admin-switch:focus-visible { outline:2px solid var(--red); outline-offset:3px; border-radius:6px; }
+@media (max-width:560px) {
+  /* text takes the row next to the icon; the switch drops below it */
+  .admin-auto-head { flex-wrap:wrap; row-gap:10px; }
+  .admin-auto-head>div { flex-basis:calc(100% - 52px); }
+  .admin-auto-head .admin-switch { margin-left:52px; }
+  .admin-auto-single { max-width:none; }
+}
