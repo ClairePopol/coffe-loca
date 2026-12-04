@@ -607,7 +607,7 @@ function MenuSection() {
     <section ref={sectionRef} className="menu-section section-pad" id="menu" aria-labelledby="menu-title">
       <div className="section-kicker section-kicker-dark menu-kicker"><span>BUKU MENU COFFE LOCA</span><span>MAKAN ENAK, JEDA LEBIH LAMA</span></div>
       <div className="menu-heading">
-        <div><span className="eyebrow"><i /> #YOURDAILYCOMFORTFOOD</span><h2 id="menu-title">Makan Apa<br /><em>Hari Ini &gt;</em></h2></div>
+        <div><span className="eyebrow"><i /> #YOURDAILYCOMFORTFOOD</span><h2 id="menu-title">Makan Apa<br /><em>Hari Ini ?</em></h2></div>
         <p>Good Coffee, Comfort food &amp; Cemilan yang asik untuk menemani keseharianmu.</p>
       </div>
       <div className="menu-category-tabs" role="tablist" aria-label="Kategori menu">

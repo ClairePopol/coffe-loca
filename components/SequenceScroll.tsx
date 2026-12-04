@@ -12,12 +12,12 @@ const FRAME_COUNT = 161;
 export const HERO_HOLDS: [number, number][] = [[0, 0.12], [0.28, 0.39], [0.55, 0.66], [0.86, 0.97]];
 const BACKGROUND = "#090502";
 
-/** Two sets of the same 161 hero frames, AI-upscaled 2x (Real-ESRGAN) from the 1280x714 source in /image-sequence:
+/** Two sets of the same 161 hero frames, AI-upscaled 4x (Real-ESRGAN) from the 1280x714 source in /image-sequence
+ *  and scaled back down (scripts/build-hero-frames.sh):
  *  - wide: 1920x1071, for landscape screens;
  *  - tall: 886x1428 = only the centre of each frame, for portrait phones. "cover" drawing shows nothing but that centre
  *    on a tall screen anyway, so phones get twice the sharpness without downloading the parts they never see. */
-// Until the upscaled sets exist both point at the current 1280x714 frames; then: "/image-sequence/wide/", "/image-sequence/tall/".
-const FRAME_SETS = { wide: "/image-sequence/ezgif-frame-", tall: "/image-sequence/ezgif-frame-" } as const;
+const FRAME_SETS = { wide: "/image-sequence/wide/", tall: "/image-sequence/tall/" } as const;
 type FrameSet = keyof typeof FRAME_SETS;
 const TALL_ASPECT = 886 / 1428;
 
