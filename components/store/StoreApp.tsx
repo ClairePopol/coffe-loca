@@ -207,8 +207,8 @@ export default function StoreApp() {
   return (
     <>
     <StoreScrollHero
-      title={<>Bawa pulang<br /><em>serunya Loca.</em></>}
-      intro={<p className="pxs-intro">Boardgame, kartu Pokémon, dan aksesori. Pilih barangnya, kirim pesanan lewat WhatsApp, lalu ambil di kedai atau kami atur pengirimannya.</p>}
+      title={<>LOCAMART<br /><em>Official retailer and weekly event</em></>}
+      intro={<p className="pxs-intro">Pokemon & Riftbound weekly official event. BUY SELL TRADE. 📍MEDAN.</p>}
       player={buyer ? buyer.name.split(" ")[0].toUpperCase() : "GUEST"}
       items={products.length}
       bag={count}
