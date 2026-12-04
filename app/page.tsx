@@ -10,6 +10,7 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
 import { coffeeAndDrinks, comfortFood, snacks, type Dish } from "@/lib/menu";
 import { SITE } from "@/lib/site";
+import { formatDateId, monthBounds, todayWib, type CafeEvent, type Promo, type Reward } from "@/lib/content";
 import { lenisRef } from "@/lib/lenis";
 import { useScrollLock } from "@/lib/useScrollLock";
 import SequenceScroll, { HERO_HOLDS } from "@/components/SequenceScroll";
@@ -48,7 +49,6 @@ function MenuIcon({ open }: { open: boolean }) {
 function Navigation() {
   const [open, setOpen] = useState(false);
   const [lightSurface, setLightSurface] = useState(false);
-  const [redSurface, setRedSurface] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const close = () => setOpen(false);
   useScrollLock(open);
@@ -114,8 +114,6 @@ function Navigation() {
           return bounds.top <= probeY && bounds.bottom > probeY;
         });
       setLightSurface(isUnderHeader('[data-nav-theme="light"]'));
-      // red sections (#this-month): the logo's red "LOCA" would vanish, so it turns all white
-      setRedSurface(isUnderHeader('[data-nav-theme="red"]'));
     };
     updateSurface();
     window.addEventListener("scroll", updateSurface, { passive: true });
@@ -131,7 +129,7 @@ function Navigation() {
 
   return (
     <>
-      <header className={`site-header${lightSurface || open ? " header-on-light" : ""}${redSurface && !open ? " header-on-red" : ""}`}>
+      <header className={`site-header${lightSurface || open ? " header-on-light" : ""}`}>
         <Wordmark href="/" inverse label="Coffe Loca, kembali ke menu pilihan" onClick={openChooser} />
         <div className="header-actions">
           {user ? <a className="header-profile-link" href="/profile" aria-label={`Buka profil ${accountName}`} title={accountName}>{user.user_metadata?.avatar_url ? <img src={user.user_metadata.avatar_url} alt="" /> : <span>{accountInitials}</span>}</a> : <a className="header-account-link" href="/login">LOGIN <span className="arrow-icon" aria-hidden="true" /></a>}
@@ -645,6 +643,139 @@ function MenuSection() {
   );
 }
 
+type MonthPromo = Pick<Promo, "id" | "title" | "detail" | "badge" | "valid_until" | "claim_uses">;
+type MonthReward = Pick<Reward, "id" | "title" | "detail" | "stamps_cost" | "image_url">;
+type MonthEvent = Pick<CafeEvent, "id" | "title" | "detail" | "event_date" | "time_text">;
+type MonthData = { promos: MonthPromo[]; rewards: MonthReward[]; events: MonthEvent[] };
+/** Items shown per board; the rest are behind the board's link (member card / store EVENT tab). */
+const MONTH_BOARD_LIMIT = 3;
+
+function MonthBoard({ number, title, items, empty, more, children }: { number: string; title: string; items: unknown[] | null; empty: string; more: { href: string; label: string }; children: React.ReactNode }) {
+  const hidden = items ? items.length - MONTH_BOARD_LIMIT : 0;
+  return (
+    <li className="month-board">
+      <span className="month-board-num">{number}</span><i className="ritual-dot" aria-hidden="true" />
+      <h3>{title}</h3>
+      {items === null ? (
+        <div className="month-board-loading" aria-hidden="true"><i /><i /></div>
+      ) : items.length === 0 ? (
+        <p className="month-board-empty">{empty}</p>
+      ) : (
+        <ul className="month-board-list">{children}</ul>
+      )}
+      <a className="month-board-more" href={more.href}>{more.label}{hidden > 0 ? ` (+${hidden})` : ""} <i className="arrow-icon" aria-hidden="true" /></a>
+    </li>
+  );
+}
+
+/** "What Is Happening This Month" (#this-month, target of the hero's THIS MONTH EVENT button). The three boards show the
+ *  same data as the member card page (/profile): this month's promos, the reward showcase and this month's events,
+ *  managed by staff in the admin panel. Anonymous visitors may read the active rows (supabase/home-this-month.sql,
+ *  events-page.sql); the queries only start once the section is near the viewport so they never compete with the hero. */
+function MonthSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [data, setData] = useState<MonthData | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    let cancelled = false;
+    const load = async () => {
+      const supabase = getSupabaseClient();
+      const today = todayWib();
+      const [session, promoRes, rewardRes, eventRes] = await Promise.all([
+        supabase.auth.getSession(),
+        supabase.from("promos").select("id, title, detail, badge, valid_until, claim_uses").eq("is_active", true).or(`valid_until.is.null,valid_until.gte.${today}`).order("created_at", { ascending: false }),
+        supabase.from("rewards").select("id, title, detail, stamps_cost, image_url").eq("is_active", true).order("stamps_cost", { ascending: true }).order("id", { ascending: true }),
+        supabase.from("events").select("id, title, detail, event_date, time_text").eq("is_active", true).gte("event_date", today).lte("event_date", monthBounds(today).end).order("event_date", { ascending: true }),
+      ]);
+      if (cancelled) return;
+      setSignedIn(Boolean(session.data.session));
+      // a failed query (offline, table not migrated) just shows that board's empty text
+      setData({ promos: promoRes.data ?? [], rewards: rewardRes.data ?? [], events: eventRes.data ?? [] });
+    };
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      load().catch(() => { if (!cancelled) setData({ promos: [], rewards: [], events: [] }); });
+    }, { rootMargin: "800px 0px" });
+    observer.observe(section);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, []);
+
+  const memberHref = signedIn ? "/profile" : "/login";
+  const promos = data?.promos ?? null;
+  const rewards = data?.rewards ?? null;
+  const events = data?.events ?? null;
+  const socials = [
+    { label: "INSTAGRAM", href: SITE.instagram },
+    { label: "TIKTOK", href: SITE.tiktok },
+    { label: "WHATSAPP", href: `https://wa.me/${SITE.whatsapp}` },
+    { label: "GRABFOOD", href: SITE.grabFoodUrl },
+  ];
+
+  return (
+    <section ref={sectionRef} className="month-section section-pad" id="this-month" data-nav-theme="light" aria-labelledby="month-title">
+      <header className="month-top">
+        <h2 id="month-title">What Is Happening This Month</h2>
+        <img src="/loca-logo-dark.webp" alt="Coffee Loca" width={640} height={119} loading="lazy" decoding="async" />
+      </header>
+
+      <div className="month-member">
+        <a className="month-cards" href={memberHref} tabIndex={-1} aria-hidden="true">
+          <img className="month-card month-card-back" src="/member-card/logo.webp" alt="" width={1000} height={556} loading="lazy" decoding="async" />
+          <img className="month-card month-card-front" src="/member-card/stamps.webp" alt="" width={1000} height={556} loading="lazy" decoding="async" />
+        </a>
+        <div className="month-member-copy">
+          <p>Dapatkan kartu member virtualmu dan dapatkan banyak promo menarik, juga update-update event di toko</p>
+          <a className="month-click" href={memberHref}>{signedIn ? "LIHAT KARTU MEMBER" : "CLICK HERE"} <i className="arrow-icon" aria-hidden="true" /></a>
+        </div>
+      </div>
+
+      <ol className="month-boards">
+        <MonthBoard number="01" title="This Month Promo" items={promos} empty="Promo bulan ini segera hadir." more={{ href: memberHref, label: "KLAIM DI KARTU MEMBER" }}>
+          {promos?.slice(0, MONTH_BOARD_LIMIT).map((promo) => (
+            <li key={promo.id} className="month-promo">
+              <strong>{promo.title}</strong>
+              {promo.badge && <b className="month-badge">{promo.badge}</b>}
+              {promo.detail && <small>{promo.detail}</small>}
+              <em>{promo.valid_until ? `s/d ${formatDateId(promo.valid_until)} · ` : ""}bisa dipakai {promo.claim_uses}x</em>
+            </li>
+          ))}
+        </MonthBoard>
+        <MonthBoard number="02" title="Etalase Redeem Hadiah" items={rewards} empty="Etalase hadiah segera diisi." more={{ href: memberHref, label: "TUKAR STAMP-MU" }}>
+          {rewards?.slice(0, MONTH_BOARD_LIMIT).map((reward) => (
+            <li key={reward.id} className="month-reward">
+              {reward.image_url ? <img src={reward.image_url} alt="" width={64} height={64} loading="lazy" decoding="async" /> : <span className="month-reward-ph" aria-hidden="true" />}
+              <div><strong>{reward.title}</strong>{reward.detail && <small>{reward.detail}</small>}</div>
+              <b className="month-cost"><span>{reward.stamps_cost}</span>STAMP</b>
+            </li>
+          ))}
+        </MonthBoard>
+        <MonthBoard number="03" title="This Month Event" items={events} empty="Belum ada acara bulan ini. Pantau terus, ya!" more={{ href: "/store?tab=event", label: "LIHAT SEMUA EVENT" }}>
+          {events?.slice(0, MONTH_BOARD_LIMIT).map((event) => {
+            const date = new Date(`${event.event_date}T00:00:00`);
+            return (
+              <li key={event.id} className="month-event">
+                <time dateTime={event.event_date}><b>{date.getDate()}</b>{date.toLocaleDateString("id-ID", { month: "short" }).toUpperCase()}</time>
+                <div><strong>{event.title}</strong>{event.time_text && <em>{event.time_text}</em>}{event.detail && <small>{event.detail}</small>}</div>
+              </li>
+            );
+          })}
+        </MonthBoard>
+      </ol>
+
+      <nav className="month-socials" aria-label="Coffee Loca di media sosial dan GrabFood">
+        {socials.map((social) => <a key={social.label} href={social.href} target="_blank" rel="noreferrer">{social.label}</a>)}
+      </nav>
+    </section>
+  );
+}
+
 function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -665,11 +796,11 @@ function SiteFooter() {
         </div>
         <div className="footer-col">
           <span className="footer-label">SAPA KAMI</span>
-          <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp {SITE.whatsappDisplay} <i className="arrow-icon" aria-hidden="true" /></a>
+          <a href={`https://wa.me/${SITE.footerWhatsapp}`} target="_blank" rel="noreferrer">WhatsApp <i className="arrow-icon" aria-hidden="true" /></a>
           <a href={SITE.instagram} target="_blank" rel="noreferrer">Instagram <i className="arrow-icon" aria-hidden="true" /></a>
           <a href={SITE.tiktok} target="_blank" rel="noreferrer">TikTok <i className="arrow-icon" aria-hidden="true" /></a>
           <a href="/store">LOCAMART <i className="arrow-icon" aria-hidden="true" /></a>
-          <a className="footer-grab" href={SITE.grabFoodUrl} target="_blank" rel="noreferrer">Pesan di GrabFood <i className="arrow-icon" aria-hidden="true" /></a>
+          <a href={SITE.grabFoodUrl} target="_blank" rel="noreferrer">GrabFood <i className="arrow-icon" aria-hidden="true" /></a>
         </div>
       </div>
       <div className="footer-word" aria-hidden="true">Take it easy.</div>
@@ -737,13 +868,7 @@ export default function Home() {
           </section>
 
           {/* Target of the hero's "THIS MONTH EVENT" button. Content comes later; for now a short "soon" note. */}
-          <section className="month-section section-pad" id="this-month" data-nav-theme="red" aria-labelledby="month-title">
-            <div className="section-kicker"><span>02 / EVENT BULAN INI</span><span>TCG · BOARDGAME · MAHJONG</span></div>
-            <div className="month-layout">
-              <h2 id="month-title">What Happen<br /><em>This Month</em></h2>
-              <p className="month-soon">Agenda dan event bulan ini segera diumumkan di sini. Pantau terus, ya!</p>
-            </div>
-          </section>
+          <MonthSection />
 
           <MenuSection />
 

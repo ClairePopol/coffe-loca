@@ -276,21 +276,83 @@
 .dish-visual,.dish-info { animation:dishSwap .32s ease both; }
 @keyframes dishSwap { from { opacity:0; } to { opacity:1; } }
 
-/* "What Happen This Month" (#this-month): red card stacked between the story and the menu, target of the hero's
-   THIS MONTH EVENT button. The menu card overlaps its bottom (margin-top:-72px), hence the large bottom padding. */
-.month-section { position:relative; z-index:1; isolation:isolate; min-height:72vh; margin-top:-56px; padding-top:116px; padding-bottom:170px; overflow:clip; border-radius:clamp(28px,4.2vw,62px) clamp(28px,4.2vw,62px) 0 0; color:#fff; background:var(--red); box-shadow:0 -20px 80px rgba(20,20,20,.18); }
-.month-section .section-kicker { border-color:rgba(255,255,255,.3); color:rgba(255,255,255,.78); }
-.month-section .section-kicker>span:first-child { color:#fff; }
-.month-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:end; gap:40px; margin-top:clamp(48px,7vw,96px); }
-.month-section h2 { margin:0; font-size:clamp(46px,7.4vw,120px); font-weight:800; letter-spacing:-.045em; line-height:.9; text-transform:uppercase; }
-.month-section h2 em { color:var(--ink); font-style:normal; }
-.month-soon { max-width:380px; margin:0; color:rgba(255,255,255,.88); font-size:15px; font-weight:500; line-height:1.7; }
+/* "What Is Happening This Month" (#this-month, MonthSection in app/page.tsx): white card stacked between the story and
+   the menu, target of the hero's THIS MONTH EVENT button. The menu card overlaps its bottom (margin-top:-72px), hence
+   the large bottom padding. Boards share the look of the story's ritual cards (/ 01 + pulsing dot). */
+.month-section { position:relative; z-index:1; isolation:isolate; margin-top:-56px; padding-top:clamp(84px,9vw,116px); padding-bottom:170px; overflow:clip; border-radius:clamp(28px,4.2vw,62px) clamp(28px,4.2vw,62px) 0 0; color:var(--ink); background:var(--paper); box-shadow:0 -20px 80px rgba(20,20,20,.14); }
+.month-section>* { max-width:1280px; margin-right:auto; margin-left:auto; }
+.month-top { display:flex; align-items:center; justify-content:space-between; gap:24px; padding-bottom:16px; border-bottom:1.5px solid var(--line); }
+.month-top h2 { margin:0; color:var(--red); font-size:clamp(15px,1.5vw,21px); font-weight:800; letter-spacing:.02em; line-height:1.2; text-transform:uppercase; }
+.month-top img { flex:none; width:clamp(116px,13vw,170px); height:auto; }
+
+.month-member { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:center; gap:clamp(32px,6vw,90px); margin-top:clamp(44px,6vw,84px); }
+.month-cards { position:relative; display:block; aspect-ratio:1.55; }
+.month-card { position:absolute; width:74%; height:auto; border-radius:clamp(10px,1.2vw,18px); box-shadow:0 22px 44px rgba(120,10,14,.22),0 4px 10px rgba(20,20,20,.08); transition:transform .6s var(--ease-out); }
+.month-card-back { top:5%; left:0; transform:rotate(-9deg); }
+.month-card-front { right:0; bottom:5%; transform:rotate(-5deg); }
+.month-cards:hover .month-card-back { transform:rotate(-12deg) translate(-10px,-6px); }
+.month-cards:hover .month-card-front { transform:rotate(-2deg) translate(8px,4px); }
+.month-member-copy p { max-width:430px; margin:0; color:var(--ink); font-size:clamp(15px,1.35vw,19px); font-weight:800; letter-spacing:.01em; line-height:1.35; text-transform:uppercase; }
+.month-click { display:inline-flex; align-items:center; gap:14px; min-width:150px; margin-top:28px; padding-bottom:8px; border-bottom:1.5px solid var(--ink); color:var(--red); font-size:clamp(14px,1.2vw,17px); font-weight:800; letter-spacing:.04em; transition:gap .3s var(--ease-out),border-color .25s; }
+.month-click .arrow-icon { width:12px; height:12px; }
+.month-click:hover { gap:22px; border-color:var(--red); }
+
+.month-boards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:clamp(56px,7vw,96px); padding:0; list-style:none; }
+.month-board { position:relative; display:flex; min-height:300px; flex-direction:column; padding:24px 26px 22px; border-radius:var(--radius-lg); background:#fff; box-shadow:var(--shadow-card); transition:transform .45s var(--ease-out),box-shadow .45s; }
+.month-board:hover { transform:translateY(-6px); box-shadow:var(--shadow-card-hover); }
+.month-board-num { color:var(--red); font-size:12px; font-weight:800; letter-spacing:.14em; }
+.month-board-num::before { content:"/ "; }
+.month-board:nth-child(2) .ritual-dot { animation-delay:.45s; }
+.month-board:nth-child(3) .ritual-dot { animation-delay:.9s; }
+.month-board h3 { margin:28px 0 16px; color:var(--ink); font-size:clamp(22px,1.9vw,27px); font-weight:800; letter-spacing:-.03em; line-height:1.05; }
+.month-board-list { display:grid; gap:10px; margin:0 0 20px; padding:0; list-style:none; }
+.month-board-empty { margin:0 0 20px; color:var(--muted-2); font-size:14px; line-height:1.55; }
+.month-board-loading { display:grid; gap:10px; margin-bottom:20px; }
+.month-board-loading i { height:58px; border-radius:12px; background:linear-gradient(90deg,var(--sand) 25%,var(--sand-2) 50%,var(--sand) 75%) 0 0/200% 100%; animation:monthShimmer 1.4s linear infinite; }
+.month-board-more { display:inline-flex; align-items:center; gap:10px; align-self:flex-start; margin-top:auto; padding-bottom:6px; border-bottom:1.5px solid var(--ink); color:var(--ink); font-size:11px; font-weight:800; letter-spacing:.12em; transition:color .25s,border-color .25s,gap .3s var(--ease-out); }
+.month-board-more .arrow-icon { width:10px; height:10px; color:var(--red); }
+.month-board-more:hover { gap:14px; border-color:var(--red); color:var(--red); }
+.month-board-list small { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+
+/* 01 promo: a dashed red ticket, like the member page's gift tickets */
+.month-promo { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; padding:14px 16px; border:1.5px dashed rgba(212,35,42,.4); border-radius:12px; background:var(--red-soft); }
+.month-promo strong { color:var(--red-deep); font-size:16px; font-weight:800; letter-spacing:-.01em; line-height:1.2; }
+.month-badge { padding:3px 8px; border-radius:999px; color:#fff; background:var(--red); font-size:10px; font-weight:800; letter-spacing:.08em; }
+.month-promo small { flex-basis:100%; color:var(--muted-2); font-size:13px; line-height:1.5; }
+.month-promo em { flex-basis:100%; color:var(--red); font-size:11px; font-style:normal; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+
+/* 02 reward showcase: photo, name, stamp price */
+.month-reward { display:grid; grid-template-columns:56px minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px; border-radius:12px; background:var(--sand); }
+.month-reward img,.month-reward-ph { width:56px; height:56px; border-radius:10px; object-fit:cover; background:#fff; }
+.month-reward-ph { background:var(--red) url("/white-coffee-bean.png") center/46% no-repeat; }
+.month-reward strong,.month-event strong { display:block; color:var(--ink); font-size:15px; font-weight:800; letter-spacing:-.01em; line-height:1.2; }
+.month-reward small,.month-event small { margin-top:3px; color:var(--muted-2); font-size:12.5px; line-height:1.45; }
+.month-cost { display:flex; min-width:52px; flex-direction:column; align-items:center; padding:6px 8px; border-radius:10px; color:#fff; background:var(--red); font-size:9px; font-weight:800; letter-spacing:.12em; }
+.month-cost span { font-size:20px; letter-spacing:-.02em; line-height:1.05; }
+
+/* 03 events: date block + title/time */
+.month-event { display:grid; grid-template-columns:56px minmax(0,1fr); align-items:center; gap:14px; padding:10px; border-radius:12px; background:var(--sand); }
+.month-event time { display:flex; height:56px; flex-direction:column; align-items:center; justify-content:center; border-radius:10px; color:#fff; background:var(--ink); font-size:10px; font-weight:800; letter-spacing:.12em; }
+.month-event time b { font-size:22px; letter-spacing:-.02em; line-height:1; }
+.month-event em { display:block; margin-top:3px; color:var(--red); font-size:11px; font-style:normal; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+
+.month-socials { display:flex; flex-wrap:wrap; justify-content:space-around; gap:14px 28px; margin-top:clamp(52px,6vw,84px); }
+.month-socials a { color:var(--red); font-size:clamp(22px,2.6vw,36px); font-weight:800; letter-spacing:.01em; line-height:1.1; transition:color .25s,transform .3s var(--ease-out); }
+.month-socials a:hover { color:var(--ink); transform:translateY(-3px); }
+
+@keyframes monthShimmer { to { background-position:-200% 0; } }
+@media (prefers-reduced-motion:reduce) { .month-board-loading i { animation:none; } }
+@media (max-width:980px) {
+  .month-boards { grid-template-columns:1fr; gap:12px; }
+  .month-board { min-height:0; }
+  .month-board h3 { margin-top:16px; }
+}
 @media (max-width:800px) {
-  .month-section { min-height:0; padding-top:96px; padding-bottom:150px; }
-  .month-layout { grid-template-columns:1fr; gap:22px; }
+  .month-section { padding-bottom:150px; }
+  .month-member { grid-template-columns:1fr; gap:34px; }
+  .month-cards { width:min(100%,520px); margin:0 auto; }
+  .month-click { margin-top:22px; }
+  .month-board { padding:20px 20px 20px; }
+  .month-socials { display:grid; grid-template-columns:1fr 1fr; gap:18px 12px; text-align:center; }
 }
 
-/* GrabFood order button in the footer (SAPA KAMI column), Grab green */
-.footer-col .footer-grab { margin-top:6px; padding:10px 16px 10px 18px; border-radius:999px; color:#fff; background:#00b14f; font-size:14px; font-weight:700; letter-spacing:.01em; box-shadow:0 10px 24px rgba(0,177,79,.25); transition:background .25s,transform .25s; }
-.footer-col .footer-grab:hover { color:#fff; background:#009a44; transform:translateY(-1px); }
-.footer-col .footer-grab .arrow-icon { opacity:1; }
