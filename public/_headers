@@ -32,3 +32,13 @@
 
 /logo.jpeg
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Photos in the site folders. Same file name may get a new picture later, so: a day fresh, then revalidated in the background.
+/menu/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/hangout/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/member-card/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/beans/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

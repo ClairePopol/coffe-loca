@@ -10,7 +10,8 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
 import { coffeeAndDrinks, comfortFood, fetchMenu, rowToDish, snacks, type Dish, type MenuCategoryRow, type MenuItemRow, type MenuSectionId } from "@/lib/menu";
 import { isAdminUp } from "@/lib/roles";
-import MenuEditor, { MenuCategoryEditor, type MenuEditTarget, type MenuTab } from "@/components/MenuEditor";
+import type { MenuEditTarget, MenuTab } from "@/components/MenuEditor";
+import dynamic from "next/dynamic";
 import { SITE } from "@/lib/site";
 import { formatDateId, monthBounds, todayWib, type CafeEvent, type Promo, type Reward } from "@/lib/content";
 import { lenisRef } from "@/lib/lenis";
@@ -20,8 +21,13 @@ import Wordmark from "@/components/Wordmark";
 import LocaMascot from "@/components/LocaMascot";
 import NeonSign from "@/components/NeonSign";
 import { MemberCardBack, MemberCardFront } from "@/components/MemberCardFaces";
-import { QRCodeSVG } from "qrcode.react";
 import { periodForHour, type DayPeriod } from "@/lib/dayPeriod";
+
+// Admin-only editors (with the photo cropper) load on demand, so regular visitors don't download them.
+const MenuEditor = dynamic(() => import("@/components/MenuEditor"), { ssr: false });
+// The sample member card's QR only renders in the browser (it needs the page origin); load the generator with it.
+const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG), { ssr: false });
+const MenuCategoryEditor = dynamic(() => import("@/components/MenuEditor").then((m) => m.MenuCategoryEditor), { ssr: false });
 
 const menuItems = [
   { title: "Awal cerita", href: "#cerita", number: "01", note: "KENALI CERITA KAMI" },
