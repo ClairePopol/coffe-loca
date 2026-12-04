@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
+import PlayerSearch from "@/components/store/PlayerSearch";
 import Wordmark from "@/components/Wordmark";
 
 // Same pattern as the Coffee header in app/page.tsx (profile link + hamburger + fullscreen red menu),
@@ -13,6 +14,7 @@ const menuItems = [
   { title: "Ready Stock", href: "/store#belanja", number: "01", note: "PSA SLAB | SEALED | PRODUCT | AKSESORIS" },
   { title: "Preorder", href: "/store#preorder", number: "02", note: "OPEN & CLOSE PREORDER" },
   { title: "Event", href: "/store#event", number: "03", note: "TURNAMEN & KEGIATAN LOCA" },
+  { title: "Leaderboard", href: "/store/leaderboard", number: "04", note: "PIALA & MEDALI TERBANYAK" },
 ];
 
 export type Brand = { second: string; tagline: string; href: string; label: string; menuTop: string; next: string; logo?: string };
@@ -56,6 +58,7 @@ export default function StoreHeader({ brand = STORE_BRAND }: { brand?: Brand }) 
         {brand.logo
           ? <a className="wordmark store-logo" href="/" aria-label="Loca Mart, kembali ke menu pilihan"><img src={brand.logo} alt="LOCA MART · Pokémon TCG store" width={1200} height={386} /></a>
           : <Wordmark first="LOCA" second={brand.second} tagline={brand.tagline} label={brand.label} href={brand.href} />}
+        <PlayerSearch />
         <div className="header-actions">
           {user
             ? <a className="header-profile-link" href="/store/profile" aria-label={`Buka profil ${name}`} title={name}>{user.user_metadata?.avatar_url ? <img src={user.user_metadata.avatar_url} alt="" /> : <span>{initials}</span>}</a>

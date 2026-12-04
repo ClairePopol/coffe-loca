@@ -79,8 +79,8 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
         {rows.map((row, index) => (
           <div key={index} className="trophy-shelf">
             {row.length === 0 && index === 0 && <p className="trophy-empty">Rak masih kosong. <a href="/store#event">Ikut event →</a></p>}
-            {row.map((award) => (
-              <button key={award.id} type="button" className={`trophy-item is-p${award.place}`} onClick={() => setPicked(award)} aria-label={`${PODIUM[award.place].label}, ${awardEvent(award)}`}>
+            {row.map((award, i) => (
+              <button key={award.id} type="button" className={`trophy-item is-p${award.place}`} style={{ ["--n" as string]: index * 6 + i }} onClick={() => setPicked(award)} aria-label={`${PODIUM[award.place].label}, ${awardEvent(award)}`}>
                 <PixelSprite name={PODIUM[award.place].sprite} />
               </button>
             ))}
@@ -188,7 +188,7 @@ function EventHistory() {
     <div className="point-history">
       <h3><small>{HISTORY_SIZE} TERAKHIR</small>Riwayat event</h3>
       {rows.length === 0 ? <p className="trophy-empty">Belum ada riwayat. <a href="/store#event">Ikut event →</a></p> : (
-        <ul>
+        <ul className={rows.length > 3 ? "is-scroll" : ""} data-lenis-prevent data-scroll-lock-allow tabIndex={rows.length > 3 ? 0 : undefined} aria-label="Riwayat event">
           {rows.map((row, index) => (
             <li key={`${row.kind}-${row.created_at}-${index}`} className={row.kind === "award" ? `is-award is-p${row.place}` : (row.points ?? 0) < 0 ? "is-minus" : ""}>
               {row.kind === "award" && row.place
