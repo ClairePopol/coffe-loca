@@ -799,11 +799,6 @@ function MonthSection() {
         <div className="month-member-copy">
           <span className="month-eyebrow">KARTU MEMBER VIRTUAL</span>
           <p>Dapatkan kartu member virtualmu dan dapatkan banyak promo menarik, juga update-update event di toko</p>
-          <ul className="month-perks">
-            <li><b>1 kopi</b>= 1 stamp</li>
-            <li><b>10 stamp</b>= kopi gratis</li>
-            <li><b>Promo &amp; event</b>tiap bulan</li>
-          </ul>
           <a className="month-click" href={memberHref}>{signedIn ? "LIHAT KARTU MEMBER" : "CLICK HERE"} <i className="arrow-icon" aria-hidden="true" /></a>
         </div>
       </div>
