@@ -263,6 +263,8 @@
   .dish-modal { align-items:end; padding:0; }
   .dish-card { width:100%; max-height:92svh; grid-template-columns:minmax(0,1fr); overflow-y:auto; border-radius:22px 22px 0 0; animation-name:dishUp; }
   .dish-visual { min-height:0; aspect-ratio:16 / 10; }
+  /* real photos are portrait shots (public/menu): 4:3 keeps the whole plate / glass in frame */
+  .dish-card.has-photo .dish-visual { aspect-ratio:4 / 3; }
   .dish-card:not(.has-photo) .dish-visual { aspect-ratio:auto; height:150px; }
   .dish-placeholder { padding:20px; }
   .dish-placeholder b { font-size:86px; }

@@ -4,7 +4,7 @@ export type Dish = { name: string; detail?: string; price: string; category?: st
 export const comfortFood: Dish[] = [
   { name: "Nasi Goreng Pete Teri Udang", price: "35.000" },
   { name: "Nasi Goreng Kampung Ayam Goreng", price: "35.000" },
-  { name: "Nasi Goreng Putih Seafood", price: "42.000" },
+  { name: "Nasi Goreng Putih Seafood", price: "42.000", image: "/menu/nasi-goreng-putih-seafood.webp" },
   { name: "Nasi Goreng Gila", detail: "Sosis, bakso, ayam", price: "35.000" },
   { name: "Nasi Ayam Ricarica / Cabe Hijau / Kecap", price: "35.000" },
   { name: "Nasi Geprek Komplit", detail: "Crispy chicken, sambel, tahu, tempe, bakso, sayur crispy", price: "30.000" },
@@ -19,11 +19,11 @@ export const comfortFood: Dish[] = [
   { name: "Kwetiau / Bihun Telur", price: "25.000" },
   { name: "Kwetiau / Bihun Seafood / Ayam", price: "38.000" },
   { name: "Indomie Bangladesh", price: "22.000" },
-  { name: "Indomie Bangladesh dengan Onsen Egg", price: "28.000" },
+  { name: "Indomie Bangladesh dengan Onsen Egg", price: "28.000", image: "/menu/indomie-bangladesh-onsen.webp" },
   { name: "Loca Cheese Pasta", detail: "Triple cheese & katsu", price: "65.000" },
   { name: "Aglio Olio Seafood", price: "55.000" },
   { name: "Fish & Chips", price: "55.000" },
-  { name: "Chicken Steak Grilled / Deep Fried", detail: "With fries and sauce", price: "50.000" },
+  { name: "Chicken Steak Grilled / Deep Fried", detail: "With fries and sauce", price: "50.000", image: "/menu/chicken-steak.webp" },
   { name: "Cordon Bleu", detail: "Ayam isi keju, breaded, dengan fries & sauce", price: "65.000" },
 ];
 
@@ -77,7 +77,7 @@ export const coffeeAndDrinks: Dish[] = [
   { category: "FRESH JUICE", name: "Avocado / Soursop / Dragonfruit", price: "28.000" },
   { category: "FRESH JUICE", name: "Lemonade", price: "25.000" },
   { category: "FRESH JUICE", name: "Mix 2 Fruit", price: "32.000" },
-  { category: "COFFEE", name: "Black", detail: "Americano, espresso", price: "25.000" },
+  { category: "COFFEE", name: "Black", detail: "Americano, espresso", price: "25.000", image: "/menu/black-coffee.webp" },
   { category: "COFFEE", name: "White", detail: "Latte, cappuccino, piccolo, mocha", price: "27.000" },
   { category: "COFFEE", name: "Manual Brew & Cold Brew", detail: "Seasonal · ask our staff", price: "SEASONAL" },
   { category: "COFFEE LOCA", name: "Coffee Bonbon (Sanger)", detail: "Espresso + condensed milk", price: "25.000" },
