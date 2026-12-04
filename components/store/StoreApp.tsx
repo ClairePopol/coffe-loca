@@ -5,8 +5,10 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { motion } from "motion/react";
 import StoreScrollHero from "@/components/store/StoreScrollHero";
 import { lenisRef } from "@/lib/lenis";
-import EventsBoard, { upcomingCount, useEventsData } from "@/components/events/EventsBoard";
+import EventsBoard, { upcomingCount, useEventsData, type EventRegistration } from "@/components/events/EventsBoard";
 import PixelSprite, { PLACEHOLDER_SPRITES } from "@/components/store/PixelSprite";
+import { useConfirm } from "@/components/ConfirmDialog";
+import { dateParts, eventsError, feeLabel, fetchMyRegistrations, upcomingRegistrations, type EventItem, type Registrations } from "@/lib/events";
 import {
   DEFAULT_CATEGORIES, PRODUCT_COLUMNS, type CartLine, type Category, type Product, type StoreCategory,
   categoryLabel, fetchCategories, formatIDR, hasStoreWhatsapp, orderMessage, readCart, stockState, storeError, whatsappUrl, writeCart,
@@ -17,6 +19,8 @@ type Mode = "belanja" | "event";
 type Placed = { id: number; message: string; url: string };
 type Notice = { tone: "ok" | "error"; text: string } | null;
 type Buyer = { id: string; name: string; approved: boolean; staff: boolean } | null;
+/** Login that comes back to the EVENT tab (AuthScreen maps next=/events to /store#event). */
+const EVENT_LOGIN = "/store/login?next=/events";
 
 /** Public catalogue (anyone can browse) + cart. Ordering needs a signed-in, approved member; place_order() re-checks price and stock on the server. */
 export default function StoreApp() {
@@ -40,6 +44,12 @@ export default function StoreApp() {
   // main menu of /store: BELANJA (catalogue) or EVENT (schedule, formerly /events). Also set by ?tab=event / #event.
   const [mode, setMode] = useState<Mode>("belanja");
   const eventsData = useEventsData();
+  // in-app event registration (supabase/event-registrations.sql): own registrations, MY EVENT popup, DAFTAR/BATAL busy state
+  const [authReady, setAuthReady] = useState(false);
+  const [regs, setRegs] = useState<Registrations>({ ready: false, enabled: false, list: [] });
+  const [regBusy, setRegBusy] = useState<number | null>(null);
+  const [myEventsOpen, setMyEventsOpen] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     const fromUrl = (): Mode | null => {
@@ -94,9 +104,16 @@ export default function StoreApp() {
           staff: !!row && row.role !== "member",
         });
       } catch { /* browsing stays possible without a session */ }
+      finally { if (active) setAuthReady(true); }
     })();
     return () => { active = false; };
   }, []);
+
+  const loadRegs = useCallback(async (signedIn: boolean) => {
+    try { setRegs(await fetchMyRegistrations(getSupabaseClient(), signedIn)); }
+    catch { setRegs({ ready: true, enabled: false, list: [] }); }
+  }, []);
+  useEffect(() => { if (authReady) loadRegs(Boolean(buyer)); }, [authReady, buyer, loadRegs]);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   // drop cart lines whose product vanished / sold out, and cap quantities at current stock
@@ -179,6 +196,45 @@ export default function StoreApp() {
     catch { setNotice({ tone: "error", text: "Tidak bisa menyalin otomatis. Tekan lama pada teks pesan untuk menyalin." }); }
   }
 
+  async function registerEvent(event: Pick<EventItem, "id" | "title">) {
+    setNotice(null);
+    if (!buyer) { window.location.href = EVENT_LOGIN; return; }
+    if (!buyer.approved && !buyer.staff) { setNotice({ tone: "error", text: "Akunmu belum diverifikasi owner, jadi belum bisa daftar event." }); return; }
+    setRegBusy(event.id);
+    const { error } = await getSupabaseClient().rpc("register_event", { p_event_id: event.id });
+    if (error) setNotice({ tone: "error", text: eventsError(error, "Gagal mendaftar event.") });
+    else setNotice({ tone: "ok", text: `Kamu terdaftar di “${event.title}”. Cek kapan saja di MY EVENT.` });
+    await loadRegs(true);
+    setRegBusy(null);
+  }
+
+  async function cancelEvent(event: Pick<EventItem, "id" | "title">) {
+    const ok = await confirm({ title: `Batal ikut “${event.title}”?`, message: "Kamu bisa daftar lagi selama event-nya belum lewat.", confirmLabel: "YA, BATAL", cancelLabel: "TETAP IKUT", tone: "danger" });
+    if (!ok) return;
+    setNotice(null);
+    setRegBusy(event.id);
+    const { error } = await getSupabaseClient().rpc("cancel_event_registration", { p_event_id: event.id });
+    if (error) setNotice({ tone: "error", text: eventsError(error, "Gagal membatalkan pendaftaran.") });
+    else setNotice({ tone: "ok", text: `Pendaftaran “${event.title}” dibatalkan.` });
+    await loadRegs(true);
+    setRegBusy(null);
+  }
+
+  const myUpcoming = useMemo(() => upcomingRegistrations(regs.list), [regs.list]);
+  const registration: EventRegistration = {
+    enabled: regs.enabled,
+    ids: new Set(regs.list.map((r) => r.event_id)),
+    busyId: regBusy,
+    onRegister: registerEvent,
+    onCancel: cancelEvent,
+  };
+  function openEventsTab() {
+    setMyEventsOpen(false);
+    setCartOpen(false);
+    chooseMode("event");
+    jumpToMenu(false);
+  }
+
   /** Scrolls to the BELANJA / EVENT menu (right after the hero). */
   function jumpToMenu(instant: boolean) {
     requestAnimationFrame(() => {
@@ -210,10 +266,13 @@ export default function StoreApp() {
       title={<>LOCAMART<br /><em>Official retailer and weekly event</em></>}
       intro={<p className="pxs-intro">Pokemon & Riftbound weekly official event. BUY SELL TRADE. 📍MEDAN.</p>}
       player={buyer ? buyer.name.split(" ")[0].toUpperCase() : "GUEST"}
-      items={products.length}
+      myEvents={myUpcoming.length}
+      onMyEvents={() => { setNotice(null); setMyEventsOpen(true); }}
       bag={count}
+      onBag={() => { setNotice(null); setCartOpen(true); }}
       onPick={pickFromHero}
     />
+    {confirmDialog}
 
     <section className="store-content store-shop" id="katalog" aria-label="Loca Mart">
       <h2 className="px-section-title"><PixelSprite name="star" /> PILIH MENU <PixelSprite name="star" /></h2>
@@ -231,7 +290,7 @@ export default function StoreApp() {
       </div>
 
       <div id="panel-menu" role="tabpanel" aria-labelledby={mode === "event" ? "tab-event" : "tab-belanja"} className="pxm-panel">
-      {mode === "event" ? <EventsBoard data={eventsData} /> : (<>
+      {mode === "event" ? <>{!myEventsOpen && !cartOpen && !detail && noticeEl}<EventsBoard data={eventsData} registration={registration} /></> : (<>
       <h3 className="px-subtitle">PILIH KATEGORI</h3>
       <div className="store-cats store-tabs" role="tablist" aria-label="Kategori">
         <button type="button" role="tab" aria-selected={category === "all"} className={category === "all" ? "is-active" : ""} onClick={() => setCategory("all")}>
@@ -253,7 +312,7 @@ export default function StoreApp() {
         </label>
       </div>
 
-      {!detail && !cartOpen && !placed && noticeEl}
+      {!detail && !cartOpen && !placed && !myEventsOpen && noticeEl}
 
       {loading ? <p className="store-empty">Memuat katalog…</p>
         : loadError ? <p className="notice notice-error" role="alert">{loadError}</p>
@@ -318,6 +377,55 @@ export default function StoreApp() {
         </div>
       )}
 
+      {myEventsOpen && (
+        <div className="store-overlay" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="myevents-title" onClick={(e) => { if (e.target === e.currentTarget && regBusy === null) setMyEventsOpen(false); }}>
+          <div className="store-sheet store-myevents">
+            <button type="button" className="store-close" onClick={() => setMyEventsOpen(false)} aria-label="Tutup">×</button>
+            <span className="eyebrow"><i /> MY EVENT</span>
+            <h2 id="myevents-title">{!buyer ? "Masuk dulu, player." : !regs.enabled || myUpcoming.length === 0 ? "Belum ada event." : `${myUpcoming.length} event menunggumu.`}</h2>
+            {noticeEl}
+            {!buyer ? (
+              <>
+                <p className="store-desc">Login untuk daftar turnamen &amp; kegiatan Loca, lalu semua event yang kamu ikuti terkumpul di sini.</p>
+                <a className="btn-red" href={EVENT_LOGIN}>MASUK / DAFTAR AKUN</a>
+                <button type="button" className="btn-outline" onClick={openEventsTab}>LIHAT JADWAL EVENT</button>
+              </>
+            ) : !regs.enabled ? (
+              <>
+                <p className="store-desc">Daftar event lewat aplikasi segera hadir. Sementara itu, daftar lewat tombol DAFTAR di tab Event.</p>
+                <button type="button" className="btn-red" onClick={openEventsTab}>LIHAT JADWAL EVENT</button>
+              </>
+            ) : myUpcoming.length === 0 ? (
+              <>
+                <p className="store-desc">Kamu belum daftar event apa pun. Pilih turnamen atau kegiatan di tab Event, lalu tekan DAFTAR.</p>
+                <button type="button" className="btn-red" onClick={openEventsTab}>CARI EVENT</button>
+              </>
+            ) : (
+              <>
+                <ul className="myevents-list">
+                  {myUpcoming.map(({ event }) => {
+                    if (!event) return null;
+                    const parts = dateParts(event.event_date);
+                    const fee = feeLabel(event.fee);
+                    return (
+                      <li key={event.id}>
+                        <span className="myevents-date"><small>{parts.month}</small><b>{parts.day}</b></span>
+                        <span className="myevents-info">
+                          <strong>{event.title}</strong>
+                          <small>{parts.weekday}{event.time_text ? ` · ${event.time_text}` : ""}{fee ? ` · ${fee}` : ""}</small>
+                        </span>
+                        <button type="button" className="myevents-cancel" disabled={regBusy === event.id} onClick={() => cancelEvent(event)}>{regBusy === event.id ? "…" : "BATAL"}</button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <button type="button" className="btn-outline" onClick={openEventsTab}>LIHAT SEMUA EVENT</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {(cartOpen || placed) && (
         <div className="store-overlay" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Tas belanja" onClick={(e) => { if (e.target === e.currentTarget && !placing) { setCartOpen(false); } }}>
           <div className="store-sheet store-cart">
@@ -338,6 +446,12 @@ export default function StoreApp() {
                 <span className="eyebrow"><i /> TAS BELANJA</span>
                 <h2>{lines.length === 0 ? "Tas masih kosong." : "Periksa pesananmu."}</h2>
                 {notice?.tone === "error" && noticeEl}
+                {lines.length === 0 && (
+                  <>
+                    <p className="store-desc">Pilih barang di katalog, tekan + TAMBAH, dan semuanya terkumpul di tas ini.</p>
+                    <button type="button" className="btn-red" onClick={() => { setCartOpen(false); chooseMode("belanja"); jumpToMenu(false); }}>MULAI BELANJA</button>
+                  </>
+                )}
                 {lines.length > 0 && (
                   <ul className="store-lines">
                     {lines.map(({ product: p, qty }) => (

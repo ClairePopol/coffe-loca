@@ -14,7 +14,7 @@ export default function StoreProfilePage() {
     <main className="page-shell store-page store-pixel">
       <StoreHeader />
       <StoreProfile />
-      <PageFooter items={["COFFE LOCA · MEDAN", "LOCA STORE", "© 2026"]} />
+      <PageFooter items={["LOCA MART · MEDAN", "BUY · SELL · TRADE", "© 2026"]} />
     </main>
   );
 }

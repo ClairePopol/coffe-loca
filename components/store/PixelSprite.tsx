@@ -89,6 +89,10 @@ const SPRITES = {
     rows: ["c....", "cc...", "ccc..", "cccc.", "ccc..", "cc...", "c...."],
     palette: { c: "currentColor" },
   },
+  check: {
+    rows: ["......c", ".....cc", "c...cc.", "cc.cc..", ".ccc...", "..c...."],
+    palette: { c: "currentColor" },
+  },
 } satisfies Record<string, Sprite>;
 
 export type SpriteName = keyof typeof SPRITES;

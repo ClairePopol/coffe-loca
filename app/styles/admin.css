@@ -517,3 +517,12 @@
   .admin-auto-head .admin-switch { margin-left:52px; }
   .admin-auto-single { max-width:none; }
 }
+
+/* Admin → Store → Acara: members who registered in the app (event-registrations.sql) */
+.admin-registrants { display:grid; gap:6px; margin:10px 0 0; padding:10px 12px 10px 32px; border-radius:10px; background:var(--sand); font-size:13px; }
+.admin-registrants li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:12px; }
+.admin-registrants strong { overflow:hidden; color:var(--ink); font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+.admin-registrants span { color:var(--muted-2); }
+.admin-registrants small { color:var(--muted); font-size:12px; }
+.admin-registrants-empty { margin:10px 0 0; color:var(--muted-2); font-size:13px; }
+@media (max-width:600px) { .admin-registrants li { grid-template-columns:1fr; gap:0; } }

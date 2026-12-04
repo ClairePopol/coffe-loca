@@ -781,3 +781,51 @@
 .events-heading-row .events-kit { --kit:120px; margin:0 6px -8px 0; }
 .events-art-row { display:flex; justify-content:center; margin:0 0 30px; }
 @media (max-width:760px) { .events-heading-row .events-kit { --kit:96px; } }
+
+/* Hero HUD: MY EVENT + TAS are buttons (open the MY EVENT / bag popups) */
+.px-hud-button,.pxs-stat-button { border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.px-hud-button { transition:transform .12s steps(2),background .12s steps(2); }
+.px-hud-button:hover { background:rgba(58,44,120,.92); transform:translate(-2px,-2px); }
+.px-hud-button:active { transform:translate(2px,2px); }
+.pxs-stat-button { position:relative; margin:-6px -8px; padding:6px 8px; background:transparent; transition:background .12s steps(2); }
+.pxs-stat-button:hover { background:rgba(90,209,255,.16); }
+.pxs-stat-button:active { background:rgba(255,207,63,.22); }
+.px-hud-button small::after,.pxs-stat-button small::after { margin-left:6px; content:"▸"; color:var(--px-yellow); animation:pxBlink 1.1s steps(1) infinite; }
+.px-hud-button:focus-visible,.pxs-stat-button:focus-visible { outline:3px solid var(--px-yellow); outline-offset:2px; }
+
+/* Bag bar vs footer: the bar lives inside .store-shop (z-index 2, a stacking context), so the footer (also z 2, later in
+   the page) used to paint over it at the bottom. The footer goes one level down, and while the bar shows it gets room
+   underneath so the bar never sits on its text. */
+.store-pixel .page-footer { z-index:1; }
+.store-pixel:has(.store-cartbar) .page-footer { padding-bottom:112px; }
+.store-pixel .page-footer span:first-child { color:var(--px-yellow); }
+
+/* EVENT tab: in-app registration */
+.event-registered { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; color:var(--px-line); background:var(--px-green); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:11px; }
+.event-registered .px-sprite { width:14px; height:14px; }
+.store-pixel .event-cancel { min-height:36px; padding:0 16px; font-size:11px; }
+.event-official { display:inline-flex; align-items:center; gap:6px; color:#4a4166; font-family:var(--px-font); font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+.event-official .arrow-icon { width:10px; height:10px; }
+.event-official:hover { color:var(--px-red); }
+
+/* MY EVENT popup */
+.myevents-list { display:grid; gap:12px; margin:4px 0 0; padding:0; list-style:none; }
+.myevents-list li { display:grid; grid-template-columns:58px minmax(0,1fr) auto; align-items:center; gap:14px; padding:10px 12px; background:var(--px-panel-2); box-shadow:inset 0 0 0 2px var(--px-line); }
+.myevents-date { display:flex; flex-direction:column; align-items:center; justify-content:center; height:58px; color:#fff; background:var(--px-red); box-shadow:var(--px-bevel),var(--px-frame-2); }
+.myevents-date small { font-family:var(--px-label); font-size:10px; }
+.myevents-date b { font-family:var(--px-font); font-size:24px; line-height:1; }
+.myevents-info { display:flex; min-width:0; flex-direction:column; gap:4px; }
+.myevents-info strong { overflow-wrap:anywhere; color:var(--px-line); font-family:var(--px-font); font-size:17px; font-weight:700; line-height:1.15; }
+.myevents-info small { color:#4a4166; font-family:var(--px-font); font-size:14px; }
+.myevents-cancel { height:34px; padding:0 12px; border:0; color:#fff; background:var(--px-purple); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:10px; cursor:pointer; }
+.myevents-cancel:hover:not(:disabled) { background:var(--px-red); }
+.myevents-cancel:disabled { opacity:.6; cursor:wait; }
+
+@media (max-width:760px) {
+  .store-pixel:has(.store-cartbar) .page-footer { padding-bottom:96px; }
+  .pxs-stat-button { margin:-4px -6px; padding:4px 6px; }
+  .px-hud-button small::after,.pxs-stat-button small::after { margin-left:3px; }
+  .myevents-list li { grid-template-columns:50px minmax(0,1fr); gap:10px; }
+  .myevents-date { height:50px; }
+  .myevents-cancel { grid-column:2; justify-self:start; }
+}

@@ -17,7 +17,7 @@ export default function StorePage() {
       <StoreSmoothScroll />
       <StoreHeader />
       <StoreApp />
-      <PageFooter items={["COFFE LOCA · MEDAN", "PESAN LEWAT WHATSAPP", "© 2026"]} />
+      <PageFooter items={["LOCA MART · MEDAN", "PESAN LEWAT WHATSAPP", "© 2026"]} />
     </main>
   );
 }

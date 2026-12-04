@@ -30,8 +30,12 @@ type Props = {
   title: ReactNode;
   intro: ReactNode;
   player: string;
-  items: number;
+  /** upcoming events the member registered for (HUD "MY EVENT"); tapping it calls onMyEvents (popup in StoreApp) */
+  myEvents: number;
+  onMyEvents: () => void;
   bag: number;
+  /** HUD "TAS" → the cart popup */
+  onBag: () => void;
   /** level / stage-clear buttons: "event" opens the EVENT tab, anything else is a catalogue category ("pokemon" = first pokemon_* one, "all") */
   onPick: (key: string) => void;
 };
@@ -41,7 +45,7 @@ type Props = {
  *  TCG cards / booster packs / coins (HUD coin counter), level signs + text boxes pass by (1-4 = events), then STAGE CLEAR →
  *  BELANJA or EVENT.
  *  Visitors who prefer reduced motion get the static title screen. */
-export default function StoreScrollHero({ title, intro, player, items, bag, onPick }: Props) {
+export default function StoreScrollHero({ title, intro, player, myEvents, onMyEvents, bag, onBag, onPick }: Props) {
   const stageRef = useRef<HTMLElement>(null);
   const [reduced, setReduced] = useState(false);
   const [coins, setCoins] = useState(0);
@@ -91,12 +95,14 @@ export default function StoreScrollHero({ title, intro, player, items, bag, onPi
     else document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" });
   }
 
+  const eventsLabel = `My event: ${myEvents} event terdaftar. Buka daftar`;
+  const bagLabel = `Tas: ${bag} barang. Buka tas`;
   const hud = (
     <>
       <span className="px-hud-item"><small>PLAYER</small><b>{player}</b></span>
       <span className="px-hud-item"><small>COIN</small><b><PixelSprite name="coin" />{String(coins).padStart(3, "0")}</b></span>
-      <span className="px-hud-item"><small>ITEM</small><b>{String(items).padStart(3, "0")}</b></span>
-      <span className="px-hud-item"><small>TAS</small><b><PixelSprite name="bag" />{String(bag).padStart(2, "0")}</b></span>
+      <button type="button" className="px-hud-item px-hud-button" onClick={onMyEvents} aria-label={eventsLabel}><small>MY EVENT</small><b><PixelSprite name="trophy" />{String(myEvents).padStart(2, "0")}</b></button>
+      <button type="button" className="px-hud-item px-hud-button" onClick={onBag} aria-label={bagLabel}><small>TAS</small><b><PixelSprite name="bag" />{String(bag).padStart(2, "0")}</b></button>
     </>
   );
 
@@ -116,13 +122,13 @@ export default function StoreScrollHero({ title, intro, player, items, bag, onPi
         <motion.span className="pxs-clouds" style={{ backgroundPositionX: cloudsX }} aria-hidden="true" />
         <motion.span className="pxs-hills" style={{ backgroundPositionX: hillsX }} aria-hidden="true" />
 
-        {/* one HUD strip across the top, like a classic platformer: PLAYER · COIN · WORLD · ITEM · TAS */}
+        {/* one HUD strip across the top, like a classic platformer: PLAYER · COIN · WORLD · MY EVENT · TAS (the last two open popups) */}
         <div className="pxs-top">
           <span className="pxs-stat pxs-stat-player"><small>PLAYER</small><b>{player}</b></span>
           <span className="pxs-stat"><small>COIN</small><b><PixelSprite name="coin" />×{String(coins).padStart(3, "0")}</b></span>
           <span className="pxs-stat pxs-world" aria-hidden="true"><small>WORLD 1-1</small><span><motion.i style={{ width: worldBar }} /></span></span>
-          <span className="pxs-stat"><small>ITEM</small><b>{String(items).padStart(3, "0")}</b></span>
-          <span className="pxs-stat"><small>TAS</small><b><PixelSprite name="bag" />{String(bag).padStart(2, "0")}</b></span>
+          <button type="button" className="pxs-stat pxs-stat-button" onClick={onMyEvents} aria-label={eventsLabel}><small>MY EVENT</small><b><PixelSprite name="trophy" />{String(myEvents).padStart(2, "0")}</b></button>
+          <button type="button" className="pxs-stat pxs-stat-button" onClick={onBag} aria-label={bagLabel}><small>TAS</small><b><PixelSprite name="bag" />{String(bag).padStart(2, "0")}</b></button>
         </div>
 
         <motion.div className="pxs-title" style={{ opacity: titleOpacity, y: titleY, visibility: titleVisibility }}>

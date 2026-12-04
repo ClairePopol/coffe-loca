@@ -5,8 +5,11 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { errorMessage, formatDateId, type CafeEvent } from "@/lib/content";
 import { CATEGORY_COLUMNS, feeLabel, safeHttpUrl, type EventCategory } from "@/lib/events";
+import { formatPhone } from "@/lib/phone";
 
 type Status = { tone: "ok" | "error"; text: string } | null;
+/** Row of event_registrants() (supabase/event-registrations.sql); contact = phone, else sign-up email. */
+type Registrant = { event_id: number; member_id: string; full_name: string; contact: string | null; registered_at: string };
 
 /**
  * Admin Store → "Acara": events shown in the EVENT tab of /store (and this month's on member profiles), plus their categories.
@@ -20,6 +23,9 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
   const [categories, setCategories] = useState<EventCategory[]>([]);
   const [catsMissing, setCatsMissing] = useState(false);
   const [editingCat, setEditingCat] = useState<{ id: number; name: string } | null>(null);
+  // in-app registrations per event; null = event-registrations.sql not run yet (then nothing is shown)
+  const [registrants, setRegistrants] = useState<Map<number, Registrant[]> | null>(null);
+  const [openRegs, setOpenRegs] = useState<number | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
   const load = useCallback(async () => {
@@ -32,6 +38,13 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
       setCatsMissing(Boolean(c.error));
       setCategories(c.error ? [] : ((c.data ?? []) as EventCategory[]));
       setEvents((e.data ?? []) as CafeEvent[]);
+      const r = await supabase.rpc("event_registrants");
+      if (r.error) setRegistrants(null);
+      else {
+        const byEvent = new Map<number, Registrant[]>();
+        for (const row of (r.data ?? []) as Registrant[]) byEvent.set(row.event_id, [...(byEvent.get(row.event_id) ?? []), row]);
+        setRegistrants(byEvent);
+      }
     } catch (error) {
       setStatus({ tone: "error", text: errorMessage(error, "Acara gagal dimuat.") });
     } finally {
@@ -162,10 +175,24 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
                       )}
                     </div>
                     <div className="admin-content-actions">
+                      {registrants && (
+                        <button type="button" className="admin-use-id" aria-expanded={openRegs === item.id} onClick={() => setOpenRegs(openRegs === item.id ? null : item.id)}>PENDAFTAR ({registrants.get(item.id)?.length ?? 0})</button>
+                      )}
                       <button type="button" className="admin-use-id" disabled={busy} onClick={() => toggleEvent(item)}>{item.is_active ? "NONAKTIFKAN" : "AKTIFKAN"}</button>
                       <button type="button" className="admin-use-id admin-use-danger" disabled={busy} onClick={() => removeEvent(item)}>HAPUS</button>
                     </div>
                   </div>
+                  {registrants && openRegs === item.id && (
+                    (registrants.get(item.id)?.length ?? 0) === 0
+                      ? <p className="admin-registrants-empty">Belum ada yang daftar lewat aplikasi.</p>
+                      : (
+                        <ol className="admin-registrants">
+                          {registrants.get(item.id)!.map((r) => (
+                            <li key={r.member_id}><strong>{r.full_name}</strong><span>{r.contact ? (/^\d+$/.test(r.contact) ? formatPhone(r.contact) : r.contact) : "—"}</span><small>{new Date(r.registered_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })}</small></li>
+                          ))}
+                        </ol>
+                      )
+                  )}
                 </li>
               ))}
             </ul>
