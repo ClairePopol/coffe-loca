@@ -15,7 +15,7 @@ const FRAME_PATH = "/image-sequence/ezgif-frame-";
 const BACKGROUND = "#090502";
 
 function imageUrl(index: number) {
-  return `${FRAME_PATH}${String(index + 1).padStart(3, "0")}.jpg`;
+  return `${FRAME_PATH}${String(index + 1).padStart(3, "0")}.webp`;
 }
 
 /** The Google map from "Mampir ke Loca", also shown in the first hero screen (right card on desktop, under the hours box on phones).

@@ -131,3 +131,7 @@
 }
 .auth-store { padding-top:76px; } /* room for the fixed Loca Mart header */
 @media (max-width:760px) { .auth-store { padding-top:66px; } }
+
+/* Cloudflare Turnstile bot check above the submit button; reserves its height so the button does not jump */
+.auth-captcha { min-height:65px; width:100%; display:flex; justify-content:center; }
+.auth-captcha iframe { max-width:100%; }

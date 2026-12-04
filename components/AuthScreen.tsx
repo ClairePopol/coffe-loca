@@ -1,13 +1,14 @@
 "use client";
 
 import { OWNER_WHATSAPP_URL } from "@/lib/owner";
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient } from "@/lib/supabase";
 import { normalizePhone, phoneToAuthEmail } from "@/lib/phone";
 import { PageFooter, PageHeader } from "@/components/PageShell";
 import StoreHeader from "@/components/store/StoreHeader";
 import PixelSprite from "@/components/store/PixelSprite";
+import Turnstile, { TURNSTILE_SITE_KEY, type TurnstileHandle } from "@/components/Turnstile";
 
 type AuthMode = "login" | "register";
 
@@ -18,6 +19,7 @@ function friendlyAuthError(error: unknown, isRegister: boolean) {
   if (/already registered|already exists/i.test(message)) return "Nomor HP ini sudah terdaftar. Silakan login.";
   if (/email not confirmed/i.test(message)) return "Akun belum aktif. Admin perlu mematikan 'Confirm email' di Supabase.";
   if (/password should be at least|weak password/i.test(message)) return "Password minimal 6 karakter.";
+  if (/captcha/i.test(message)) return "Verifikasi keamanan gagal atau kedaluwarsa. Tunggu tanda centang di atas tombol, lalu coba lagi.";
   if (/rate limit|too many/i.test(message)) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
   if (/fetch|network/i.test(message)) return "Koneksi bermasalah. Periksa internet lalu coba lagi.";
   return message || (isRegister ? "Akun gagal dibuat. Coba lagi." : "Gagal masuk. Coba lagi.");
@@ -33,6 +35,10 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
   const [errorMessage, setErrorMessage] = useState("");
   // Registered (or tried to log in) but not yet approved by the owner: no session is kept, only this popup is shown.
   const [waiting, setWaiting] = useState<"register" | "login" | null>(null);
+  // Cloudflare Turnstile (bot check). Supabase rejects sign-up/sign-in without a valid, unused token.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaBroken, setCaptchaBroken] = useState(false);
+  const turnstile = useRef<TurnstileHandle>(null);
   const router = useRouter();
   const isRegister = mode === "register";
 
@@ -80,12 +86,18 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
       }
     }
 
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setErrorMessage(captchaBroken ? "Verifikasi keamanan tidak bisa dimuat. Periksa koneksi, matikan pemblokir iklan untuk situs ini, lalu muat ulang halaman." : "Tunggu sebentar, verifikasi keamanan belum selesai (tanda centang di atas tombol).");
+      return;
+    }
+    const captcha = captchaToken ?? undefined;
+
     setLoading(true);
     try {
       const supabase = getSupabaseClient();
       const email = usesEmail ? identifier : phoneToAuthEmail(phone!);
       if (isRegister) {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, phone, ...(birthDate ? { birth_date: birthDate } : {}) } } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { captchaToken: captcha, data: { full_name: name, phone, ...(birthDate ? { birth_date: birthDate } : {}) } } });
         if (error) throw error;
         // Supabase returns a user without identities when the address is already registered.
         if (data.user && data.user.identities?.length === 0) throw new Error("User already registered");
@@ -94,7 +106,7 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
           return;
         }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: captcha } });
         if (error) throw error;
       }
       if (isRegister) { await holdForApproval("register"); return; }
@@ -109,6 +121,8 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
       setErrorMessage(friendlyAuthError(error, isRegister));
     } finally {
       setLoading(false);
+      // a Turnstile token is single-use: get a fresh one for the next attempt
+      if (TURNSTILE_SITE_KEY) turnstile.current?.reset();
     }
   }
 
@@ -170,6 +184,7 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
               {isRegister && <label className="field"><span>TANGGAL LAHIR <em className="field-optional">OPSIONAL</em></span><input name="birth_date" type="date" max={new Date().toISOString().slice(0, 10)} autoComplete="bday" /><small className="field-hint">🎂 Isi tanggal lahirmu, ada voucher spesial untuk merayakan ulang tahun kamu.</small></label>}
               {isRegister && <label className="field"><span>KONFIRMASI PASSWORD</span><input name="password-confirmation" type={showPassword ? "text" : "password"} placeholder="Ulangi password" autoComplete="new-password" minLength={6} required /></label>}
               {!isRegister && <div className="auth-form-meta"><span className="auth-forgot">Lupa password? <b>Minta bantuan kasir Coffe Loca.</b></span></div>}
+              <Turnstile ref={turnstile} theme="light" className="auth-captcha" onToken={(token) => { setCaptchaToken(token); if (token) setCaptchaBroken(false); }} onError={() => setCaptchaBroken(true)} />
               <button className="btn-primary" type="submit" disabled={loading}><span>{loading ? "MENGHUBUNGKAN..." : isRegister ? (store ? "BUAT PLAYER" : "BUAT AKUN") : store ? "▶ START" : "MASUK KE LOCA"}</span><span className="arrow-icon" aria-hidden="true" /></button>
               {errorMessage && <p className="notice notice-error" role="alert">{errorMessage}</p>}
             </form>
