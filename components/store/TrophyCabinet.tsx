@@ -7,7 +7,7 @@ import { useScrollLock } from "@/lib/useScrollLock";
 
 /** LOCA MART profile block (supabase/store-points.sql + store-history.sql): the point balance (top centre, what gets
  *  redeemed), the trophy cabinet and the event history.
- *  - Podium awards: juara 1 = gold trophy, juara 2 = gold medal, juara 3 = silver trophy. They stay in the cabinet for
+ *  - Podium awards: juara 1 = gold trophy, juara 2 = gold medal, juara 3 = silver medal. They stay in the cabinet for
  *    good; tap one for its event and date. The shelves show the latest SHELF_SIZE; the rest is in a scrollable list that
  *    loads PAGE_SIZE at a time, so hundreds or thousands of awards stay light. Totals are counted in the database.
  *  - Event history (points + awards) shows the newest HISTORY_SIZE entries; each disappears after the retention period
@@ -23,7 +23,7 @@ const AWARD_COLUMNS = "id, place, created_at, events(title, event_date)";
 export const PODIUM: Record<1 | 2 | 3, { sprite: SpriteName; label: string }> = {
   1: { sprite: "trophy", label: "Piala emas · Juara 1" },
   2: { sprite: "medal", label: "Medali emas · Juara 2" },
-  3: { sprite: "trophySilver", label: "Piala perak · Juara 3" },
+  3: { sprite: "medalSilver", label: "Medali perak · Juara 3" },
 };
 const dateId = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
 const awardDate = (award: Award) => award.events?.event_date ?? award.created_at;
@@ -72,8 +72,9 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
           ))}
         </span>
       </div>
-      <p className="trophy-rule"><PixelSprite name="trophy" /> Juara 1 · <PixelSprite name="medal" /> Juara 2 · <PixelSprite name="trophySilver" /> Juara 3 — ketuk untuk detail</p>
+      <p className="trophy-rule"><PixelSprite name="trophy" /> Juara 1 · <PixelSprite name="medal" /> Juara 2 · <PixelSprite name="medalSilver" /> Juara 3 — ketuk untuk detail</p>
       <div className="trophy-shelves">
+        <span className="trophy-crest" aria-hidden="true"><PixelSprite name="star" /> HALL OF FAME <PixelSprite name="star" /></span>
         {rows.map((row, index) => (
           <div key={index} className="trophy-shelf">
             {row.length === 0 && index === 0 && <p className="trophy-empty">Rak masih kosong. <a href="/store#event">Ikut event →</a></p>}

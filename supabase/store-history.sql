@@ -1,5 +1,5 @@
 -- LOCA MART podium + event history (run after store-points.sql; re-runnable).
---   • store_awards.place: 1 = gold trophy (juara 1), 2 = gold medal (juara 2), 3 = silver trophy (juara 3). Awards stay in
+--   • store_awards.place: 1 = gold trophy (juara 1), 2 = gold medal (juara 2), 3 = silver medal (juara 3). Awards stay in
 --     the trophy cabinet for good.
 --   • Event history (points + awards) is kept store_settings.history_days days (default 90, Admin Store ke atas can change
 --     it). Old point rows are folded into store_point_balances.carried before they are deleted, so the balance never

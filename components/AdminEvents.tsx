@@ -70,7 +70,7 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
   useEffect(() => { load(); }, [load]);
   useEffect(() => { onCount?.(events.length); }, [events.length, onCount]);
 
-  /** JUARA 1 (gold trophy) / 2 (gold medal) / 3 (silver trophy) / ✕ for one registrant of one event. Collection only, no points. */
+  /** JUARA 1 (gold trophy) / 2 (gold medal) / 3 (silver medal) / ✕ for one registrant of one event. Collection only, no points. */
   async function setAward(eventId: number, memberId: string, place: 1 | 2 | 3 | null) {
     const key = `${eventId}:${memberId}`;
     setPointBusy(key); setStatus(null);
@@ -247,7 +247,7 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
                                   <span className="admin-points">
                                     <span className="admin-points-awards" role="group" aria-label={`Juara ${r.full_name}`}>
                                       {([1, 2, 3] as const).map((place) => (
-                                        <button key={place} type="button" className={got === place ? `is-on is-p${place}` : ""} disabled={busyRow} aria-pressed={got === place} title={place === 1 ? "Piala emas" : place === 2 ? "Medali emas" : "Piala perak"} onClick={() => setAward(item.id, r.member_id, place)}>JUARA {place}</button>
+                                        <button key={place} type="button" className={got === place ? `is-on is-p${place}` : ""} disabled={busyRow} aria-pressed={got === place} title={place === 1 ? "Piala emas" : place === 2 ? "Medali emas" : "Medali perak"} onClick={() => setAward(item.id, r.member_id, place)}>JUARA {place}</button>
                                       ))}
                                       {got && <button type="button" className="admin-points-clear" disabled={busyRow} onClick={() => setAward(item.id, r.member_id, null)} aria-label={`Batalkan juara ${r.full_name}`}>✕</button>}
                                     </span>
