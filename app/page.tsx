@@ -8,9 +8,9 @@ import { Fragment, KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useSt
 import { createPortal } from "react-dom";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase";
-import { coffeeAndDrinks, comfortFood, fetchMenu, rowToDish, snacks, type Dish, type MenuItemRow, type MenuSectionId } from "@/lib/menu";
+import { coffeeAndDrinks, comfortFood, fetchMenu, rowToDish, snacks, type Dish, type MenuCategoryRow, type MenuItemRow, type MenuSectionId } from "@/lib/menu";
 import { isAdminUp } from "@/lib/roles";
-import MenuEditor, { type MenuEditTarget } from "@/components/MenuEditor";
+import MenuEditor, { MenuCategoryEditor, type MenuEditTarget, type MenuTab } from "@/components/MenuEditor";
 import { SITE } from "@/lib/site";
 import { formatDateId, monthBounds, todayWib, type CafeEvent, type Promo, type Reward } from "@/lib/content";
 import { lenisRef } from "@/lib/lenis";
@@ -30,15 +30,19 @@ const menuItems = [
 ];
 
 type CategoryId = MenuSectionId;
-type Category = { id: CategoryId; number: string; title: string; subtitle: string; dishes: Dish[] };
+type Category = { id: CategoryId; number: string; title: string; subtitle: string; dishes: Dish[]; hidden?: boolean };
 
-/** Homepage menu tabs. `dishes` here is the built-in copy (lib/menu.ts); MenuSection swaps in the menu_items rows. */
+/** Built-in homepage menu tabs (prerender / fallback). `dishes` is the built-in copy (lib/menu.ts); MenuSection swaps in
+ *  the tabs from menu_categories and the dishes from menu_items once they have loaded. */
 const categories: Category[] = [
   { id: "comfort", number: "01", title: "Comfort Food", subtitle: "YANG SELALU BIKIN NYAMAN", dishes: comfortFood },
   { id: "snack", number: "02", title: "Snack", subtitle: "TEMAN NGOBROL & JEDA", dishes: snacks },
   { id: "drinks", number: "03", title: "Coffee & Drinks", subtitle: "KOPI, JUICE & SIGNATURE LOCA", dishes: coffeeAndDrinks },
 ];
 const builtInMenu = Object.fromEntries(categories.map((category) => [category.id, category.dishes])) as Record<CategoryId, Dish[]>;
+const builtInTabs: MenuTab[] = categories.map(({ id, title, subtitle }) => ({ slug: id, title, subtitle }));
+const rowToTab = (row: MenuCategoryRow): MenuTab => ({ slug: row.slug, title: row.title, subtitle: row.subtitle ?? "", dbId: row.id, sortOrder: row.sort_order, hidden: !row.is_active });
+const byTabOrder = (a: MenuTab, b: MenuTab) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || (a.dbId ?? 0) - (b.dbId ?? 0);
 const byMenuOrder = (a: Dish, b: Dish) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || (a.id ?? 0) - (b.id ?? 0);
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -442,7 +446,11 @@ function TextReveal({ children }: { children: string }) {
 }
 
 /** Menu edit callbacks (Admin Umum + Owner, edit mode on): a row opens the editor instead of the dish popup. */
-type MenuEditActions = { onEdit: (dish: Dish) => void; onAdd: (group?: string) => void; onMove: (dish: Dish, direction: -1 | 1) => void; busy: boolean };
+type MenuEditActions = {
+  onEdit: (dish: Dish) => void; onAdd: (group?: string) => void; onMove: (dish: Dish, direction: -1 | 1) => void; busy: boolean;
+  /** this tab itself (only when the tabs come from menu_categories): rename / hide / delete, move left / right */
+  tab?: { onEdit: () => void; onMove: (direction: -1 | 1) => void; first: boolean; last: boolean };
+};
 
 const PencilIcon = () => <svg className="menu-pencil-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z" /><path d="m14.5 7.5 3 3" /></svg>;
 
@@ -458,6 +466,16 @@ function MenuPanel({ category, onOpen, edit }: { category: Category; onOpen: (in
         <div><span className="menu-list-subtitle">{category.subtitle}</span><h3>{category.title}</h3></div>
         <span className="menu-list-count">{pad(category.dishes.filter((dish) => !dish.hidden).length)} ITEMS</span>
       </header>
+      {edit?.tab && (
+        <div className="menu-tab-tools">
+          <button type="button" onClick={edit.tab.onEdit}><PencilIcon />EDIT KATEGORI</button>
+          {category.hidden && <b>KATEGORI DISEMBUNYIKAN</b>}
+          <span>
+            <button type="button" onClick={() => edit.tab!.onMove(-1)} disabled={edit.busy || edit.tab.first} aria-label={`Geser ${category.title} ke kiri`}>← GESER</button>
+            <button type="button" onClick={() => edit.tab!.onMove(1)} disabled={edit.busy || edit.tab.last} aria-label={`Geser ${category.title} ke kanan`}>GESER →</button>
+          </span>
+        </div>
+      )}
       {groups.map((group) => (
         <section className="menu-group" key={group.label ?? "all"} aria-label={group.label ?? category.title}>
           {group.label && <h4 className="menu-group-label"><span>{group.label}</span><small>{pad(group.items.length)}</small></h4>}
@@ -581,14 +599,22 @@ function MenuSection() {
   // place (MenuEditor); hidden rows are only listed for them in edit mode.
   const [menu, setMenu] = useState<Record<CategoryId, Dish[]>>(builtInMenu);
   const [source, setSource] = useState<"built-in" | "db">("built-in");
+  // Tabs: the built-in three until menu_categories has loaded ("db"); admins may then add / rename / hide / reorder them.
+  const [tabDefs, setTabDefs] = useState<MenuTab[]>(builtInTabs);
+  const [tabSource, setTabSource] = useState<"built-in" | "db">("built-in");
   const [canEdit, setCanEdit] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editTarget, setEditTarget] = useState<MenuEditTarget | null>(null);
+  const [categoryTarget, setCategoryTarget] = useState<{ tab?: MenuTab } | null>(null);
   const [editBusy, setEditBusy] = useState(false);
   const [editNote, setEditNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const editable = editing && source === "db";
-  const tabs = categories.map((category) => ({ ...category, dishes: editable ? menu[category.id] : menu[category.id].filter((dish) => !dish.hidden) }));
-  const active = tabs.find((category) => category.id === activeId) ?? tabs[0];
+  // hidden tabs and dishes are only listed for admins in edit mode; numbers 01, 02… follow the shown order
+  const tabs: Category[] = tabDefs.filter((tab) => editable || !tab.hidden).map((tab, index) => {
+    const dishes = menu[tab.slug] ?? [];
+    return { id: tab.slug, number: pad(index + 1), title: tab.title, subtitle: tab.subtitle ?? "", hidden: tab.hidden, dishes: editable ? dishes : dishes.filter((dish) => !dish.hidden) };
+  });
+  const active = tabs.find((category) => category.id === activeId) ?? tabs[0] ?? { id: "", number: "01", title: "Menu", subtitle: "", dishes: [] };
   const shownCount = (category: Category) => category.dishes.filter((dish) => !dish.hidden).length;
   // Dish popup: index into the active category's dishes in on-screen order (groups first, as numbered in the list)
   const [dishIndex, setDishIndex] = useState<number | null>(null);
@@ -626,7 +652,10 @@ function MenuSection() {
     let cancelled = false;
     const load = async () => {
       const loaded = await fetchMenu(getSupabaseClient());
-      if (!cancelled && loaded) { setMenu(loaded); setSource("db"); }
+      if (cancelled || !loaded) return;
+      setMenu(loaded.menu);
+      setSource("db");
+      if (loaded.categories) { setTabDefs(loaded.categories.map(rowToTab)); setTabSource("db"); }
     };
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -642,19 +671,60 @@ function MenuSection() {
 
   function openEditor(dish?: Dish, group?: string) {
     setEditNote(null);
-    const nextSortOrder = Math.max(0, ...menu[active.id].map((item) => item.sortOrder ?? 0)) + 10;
+    const nextSortOrder = Math.max(0, ...(menu[active.id] ?? []).map((item) => item.sortOrder ?? 0)) + 10;
     setEditTarget({ section: active.id, sectionTitle: active.title, dish, category: group, nextSortOrder });
   }
 
   function applySaved(row: MenuItemRow) {
     setMenu((current) => {
       const next = { ...current };
-      for (const id of Object.keys(next) as CategoryId[]) next[id] = next[id].filter((dish) => dish.id !== row.id);
-      next[row.section] = [...next[row.section], rowToDish(row)].sort(byMenuOrder);
+      for (const id of Object.keys(next)) next[id] = next[id].filter((dish) => dish.id !== row.id);
+      next[row.section] = [...(next[row.section] ?? []), rowToDish(row)].sort(byMenuOrder);
       return next;
     });
     setEditTarget(null);
-    setEditNote({ tone: "ok", text: `"${row.name}" tersimpan${row.is_active ? "" : " (disembunyikan dari pengunjung)"}.` });
+    const movedTo = row.section !== active.id ? tabDefs.find((tab) => tab.slug === row.section)?.title : undefined;
+    setEditNote({ tone: "ok", text: `"${row.name}" tersimpan${movedTo ? ` di kategori ${movedTo}` : ""}${row.is_active ? "" : " (disembunyikan dari pengunjung)"}.` });
+  }
+
+  function applyCategorySaved(row: MenuCategoryRow) {
+    const created = !categoryTarget?.tab;
+    setTabDefs((current) => [...current.filter((tab) => tab.dbId !== row.id), rowToTab(row)].sort(byTabOrder));
+    setMenu((current) => (current[row.slug] ? current : { ...current, [row.slug]: [] }));
+    setCategoryTarget(null);
+    if (created) { setEditing(true); setDishIndex(null); setActiveId(row.slug); }
+    setEditNote({ tone: "ok", text: created ? `Kategori "${row.title}" dibuat. Isi menunya dengan + TAMBAH MENU.` : `Kategori "${row.title}" tersimpan${row.is_active ? "" : " (disembunyikan dari pengunjung)"}.` });
+  }
+
+  function applyCategoryDeleted(slug: string) {
+    setTabDefs((current) => current.filter((tab) => tab.slug !== slug));
+    setCategoryTarget(null);
+    if (activeId === slug) setActiveId(tabDefs.find((tab) => tab.slug !== slug)?.slug ?? "comfort");
+    setEditNote({ tone: "ok", text: "Kategori dihapus." });
+  }
+
+  // ← / → on a tab: swap sort_order with its neighbour (shown right away, reloaded from the database if saving fails)
+  async function moveCategory(direction: -1 | 1) {
+    const ordered = [...tabDefs].sort(byTabOrder);
+    const at = ordered.findIndex((tab) => tab.slug === active.id);
+    const mine = ordered[at];
+    const other = ordered[at + direction];
+    if (!mine || !other || mine.dbId === undefined || other.dbId === undefined) return;
+    const mineOrder = other.sortOrder === mine.sortOrder ? (mine.sortOrder ?? 0) + direction : other.sortOrder ?? 0;
+    const otherOrder = mine.sortOrder ?? 0;
+    setTabDefs((current) => current.map((tab) => (tab.dbId === mine.dbId ? { ...tab, sortOrder: mineOrder } : tab.dbId === other.dbId ? { ...tab, sortOrder: otherOrder } : tab)).sort(byTabOrder));
+    setEditBusy(true);
+    const supabase = getSupabaseClient();
+    const results = await Promise.all([
+      supabase.from("menu_categories").update({ sort_order: mineOrder }).eq("id", mine.dbId).select("id"),
+      supabase.from("menu_categories").update({ sort_order: otherOrder }).eq("id", other.dbId).select("id"),
+    ]);
+    if (results.some((result) => result.error || !result.data?.length)) {
+      const fresh = await fetchMenu(supabase).catch(() => null);
+      if (fresh?.categories) setTabDefs(fresh.categories.map(rowToTab));
+      setEditNote({ tone: "error", text: "Urutan kategori gagal disimpan. Coba lagi." });
+    }
+    setEditBusy(false);
   }
 
   function applyDeleted(id: number) {
@@ -679,7 +749,7 @@ function MenuSection() {
     ]);
     if (results.some((result) => result.error || !result.data?.length)) {
       const fresh = await fetchMenu(supabase).catch(() => null);
-      if (fresh) setMenu(fresh);
+      if (fresh) setMenu(fresh.menu);
       setEditNote({ tone: "error", text: "Urutan gagal disimpan. Coba lagi." });
     }
     setEditBusy(false);
@@ -734,12 +804,12 @@ function MenuSection() {
   function onTabKey(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
     const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
     let next = index;
-    if (event.key in keys) next = (index + keys[event.key] + categories.length) % categories.length;
+    if (event.key in keys) next = (index + keys[event.key] + tabs.length) % tabs.length;
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = categories.length - 1;
+    else if (event.key === "End") next = tabs.length - 1;
     else return;
     event.preventDefault();
-    select(categories[next].id);
+    select(tabs[next].id);
     tabRefs.current[next]?.focus();
   }
 
@@ -752,11 +822,17 @@ function MenuSection() {
       </div>
       {canEdit && (
         <div className={`menu-admin-bar${editing ? " is-on" : ""}${editNote?.tone === "error" ? " is-error" : ""}`}>
-          <button type="button" className="menu-edit-toggle" aria-pressed={editing} onClick={() => { setEditing((value) => !value); setEditNote(null); setDishIndex(null); }}><PencilIcon />{editing ? "SELESAI EDIT" : "EDIT MENU"}</button>
+          <div className="menu-admin-actions">
+            <button type="button" className="menu-edit-toggle" aria-pressed={editing} onClick={() => { setEditing((value) => !value); setEditNote(null); setDishIndex(null); }}><PencilIcon />{editing ? "SELESAI EDIT" : "EDIT MENU"}</button>
+            <button type="button" className="menu-admin-add" disabled={source !== "db"} onClick={() => { setEditing(true); setDishIndex(null); openEditor(); }}>+ ADD MENU</button>
+            <button type="button" className="menu-admin-add" disabled={tabSource !== "db"} onClick={() => { setEditing(true); setDishIndex(null); setEditNote(null); setCategoryTarget({}); }}>+ ADD KATEGORI</button>
+          </div>
           <p aria-live="polite">
-            {!editing ? "Mode admin: menu bisa diubah langsung dari sini."
-              : source !== "db" ? "Menu masih versi bawaan: jalankan supabase/menu.sql di Supabase dulu, lalu refresh, supaya bisa diedit."
-              : editNote?.text ?? "Klik menu untuk ubah nama, harga & foto · + untuk menambah · ↑↓ untuk urutan. Perubahan langsung tampil untuk semua pengunjung."}
+            {source !== "db" ? "Menu masih versi bawaan: jalankan supabase/menu.sql di Supabase dulu, lalu refresh, supaya bisa diedit."
+              : !editing ? "Mode admin: ubah menu & kategori lewat EDIT MENU, atau langsung tambah menu / kategori baru."
+              : editNote?.text ?? (tabSource !== "db"
+                ? "Klik menu untuk ubah nama, harga & foto. Untuk menambah / mengubah kategori, jalankan supabase/menu-categories.sql dulu."
+                : "Klik menu untuk ubah nama, harga & foto · + untuk menambah · ↑↓ urutan menu · EDIT KATEGORI / GESER untuk tab. Perubahan langsung tampil untuk semua pengunjung.")}
           </p>
         </div>
       )}
@@ -767,7 +843,7 @@ function MenuSection() {
             <button
               key={category.id}
               ref={(node) => { tabRefs.current[index] = node; }}
-              className={selected ? "is-active" : ""}
+              className={`${selected ? "is-active" : ""}${category.hidden ? " is-hidden" : ""}`}
               id={`menu-tab-${category.id}`}
               role="tab"
               type="button"
@@ -778,14 +854,22 @@ function MenuSection() {
               onKeyDown={(event) => onTabKey(event, index)}
             >
               <span className="menu-tab-number">{category.number}</span>
-              <span className="menu-tab-copy"><strong>{category.title}</strong><small>{category.subtitle}</small></span>
+              <span className="menu-tab-copy"><strong>{category.title}</strong><small>{category.hidden ? "DISEMBUNYIKAN" : category.subtitle}</small></span>
               <span className="menu-tab-count">{pad(shownCount(category))}</span>
             </button>
           );
         })}
       </div>
       <div ref={panelRef} className="menu-list-grid" id="menu-panel" role="tabpanel" aria-labelledby={`menu-tab-${active.id}`} tabIndex={0}>
-        <MenuPanel key={active.id} category={active} onOpen={setDishIndex} edit={editable ? { onEdit: (dish) => openEditor(dish), onAdd: (group) => openEditor(undefined, group), onMove: move, busy: editBusy } : undefined} />
+        <MenuPanel
+          key={active.id}
+          category={active}
+          onOpen={setDishIndex}
+          edit={editable ? {
+            onEdit: (dish) => openEditor(dish), onAdd: (group) => openEditor(undefined, group), onMove: move, busy: editBusy,
+            tab: tabSource === "db" ? { onEdit: () => { setEditNote(null); setCategoryTarget({ tab: tabDefs.find((tab) => tab.slug === active.id) }); }, onMove: moveCategory, first: tabs[0]?.id === active.id, last: tabs[tabs.length - 1]?.id === active.id } : undefined,
+          } : undefined}
+        />
       </div>
       <div className="menu-footnote"><span>{pad(shownCount(active))} PILIHAN UNTUK DINIKMATI</span><span>HARGA DAPAT BERUBAH SEWAKTU-WAKTU</span></div>
       {dishIndex !== null && !editable && orderedDishes[dishIndex] && (
@@ -794,10 +878,22 @@ function MenuSection() {
       {editTarget && (
         <MenuEditor
           target={editTarget}
-          groups={Array.from(new Set(menu[editTarget.section].flatMap((dish) => (dish.category ? [dish.category] : []))))}
+          groups={Array.from(new Set((menu[editTarget.section] ?? []).flatMap((dish) => (dish.category ? [dish.category] : []))))}
+          tabs={tabDefs}
           onClose={() => setEditTarget(null)}
           onSaved={applySaved}
           onDeleted={applyDeleted}
+        />
+      )}
+      {categoryTarget && (
+        <MenuCategoryEditor
+          tab={categoryTarget.tab}
+          dishCount={categoryTarget.tab ? (menu[categoryTarget.tab.slug]?.length ?? 0) : 0}
+          takenSlugs={tabDefs.map((tab) => tab.slug)}
+          nextSortOrder={Math.max(0, ...tabDefs.map((tab) => tab.sortOrder ?? 0)) + 10}
+          onClose={() => setCategoryTarget(null)}
+          onSaved={applyCategorySaved}
+          onDeleted={applyCategoryDeleted}
         />
       )}
     </section>

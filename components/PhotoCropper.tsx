@@ -10,6 +10,8 @@ type Props = {
   /** exported width in px (height follows the aspect) */
   outWidth?: number;
   title?: string;
+  /** small label above the title */
+  kicker?: string;
   onCancel: () => void;
   onDone: (blob: Blob) => void;
 };
@@ -22,7 +24,7 @@ const MAX_ZOOM = 4;
  * Small in-page photo editor: the picture always covers a fixed-aspect frame; drag to pan,
  * pinch / scroll / slider to zoom, button to rotate 90°. Exports a WebP of the framed area.
  */
-export default function PhotoCropper({ file, aspect = 4 / 3, outWidth = 800, title = "Atur foto", onCancel, onDone }: Props) {
+export default function PhotoCropper({ file, aspect = 4 / 3, outWidth = 800, title = "Atur foto", kicker = "FOTO HADIAH", onCancel, onDone }: Props) {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
   const [rot, setRot] = useState(0);
@@ -161,7 +163,7 @@ export default function PhotoCropper({ file, aspect = 4 / 3, outWidth = 800, tit
     <div className="confirm-backdrop" onClick={onCancel} data-lenis-prevent data-scroll-lock-allow>
       <div className="confirm-sheet pc-sheet" role="dialog" aria-modal="true" aria-labelledby="pc-title" onClick={(event) => event.stopPropagation()}>
         <div className="pc-head">
-          <div><span className="auth-kicker">FOTO HADIAH</span><h2 id="pc-title">{title}</h2></div>
+          <div><span className="auth-kicker">{kicker}</span><h2 id="pc-title">{title}</h2></div>
           <button type="button" className="pc-icon" onClick={() => setRot((r) => (r + 90) % 360)} aria-label="Putar 90 derajat" title="Putar 90°" disabled={!img}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
           </button>

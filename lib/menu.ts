@@ -8,25 +8,43 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  *  exist for rows loaded from menu_items (hidden = is_active false, shown to admins in edit mode only). */
 export type Dish = { name: string; detail?: string; price: string; category?: string; image?: string; id?: number; sortOrder?: number; hidden?: boolean };
 
-export type MenuSectionId = "comfort" | "snack" | "drinks";
+/** Slug of a homepage tab (menu_categories.slug): the built-in "comfort" / "snack" / "drinks" or one added by an admin. */
+export type MenuSectionId = string;
 export type MenuItemRow = { id: number; section: MenuSectionId; category: string | null; name: string; detail: string | null; price: string; image_url: string | null; sort_order: number; is_active: boolean };
 /** Display columns only: anonymous visitors may not read the rest (created_at, updated_at). */
 export const MENU_COLUMNS = "id, section, category, name, detail, price, image_url, sort_order, is_active";
 export const MENU_PHOTO_BUCKET = "menu-images";
+
+/** A homepage tab (supabase/menu-categories.sql). Hidden ones (is_active false) are only listed for admins. */
+export type MenuCategoryRow = { id: number; slug: string; title: string; subtitle: string | null; sort_order: number; is_active: boolean };
+export const MENU_CATEGORY_COLUMNS = "id, slug, title, subtitle, sort_order, is_active";
+
+/** "Kue & Dessert!" → "kue-dessert" (menu_categories.slug rule), made unique against `taken` with -2, -3… */
+export function slugify(title: string, taken: Iterable<string>) {
+  const base = title.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32).replace(/-+$/, "") || "kategori";
+  const used = new Set(taken);
+  let slug = base;
+  for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
 
 export const rowToDish = (row: MenuItemRow): Dish => ({
   id: row.id, sortOrder: row.sort_order, hidden: !row.is_active, name: row.name, price: row.price,
   ...(row.detail ? { detail: row.detail } : {}), ...(row.category ? { category: row.category } : {}), ...(row.image_url ? { image: row.image_url } : {}),
 });
 
-/** All rows the current visitor may read (admins also get hidden ones), per homepage tab in display order.
- *  Null when the table is missing / empty or the request fails, so the caller keeps the built-in menu. */
-export async function fetchMenu(supabase: SupabaseClient): Promise<Record<MenuSectionId, Dish[]> | null> {
-  const { data, error } = await supabase.from("menu_items").select(MENU_COLUMNS).order("sort_order", { ascending: true }).order("id", { ascending: true });
-  if (error || !data?.length) return null;
-  const menu: Record<MenuSectionId, Dish[]> = { comfort: [], snack: [], drinks: [] };
-  for (const row of data as MenuItemRow[]) menu[row.section]?.push(rowToDish(row));
-  return menu;
+/** The live menu: every dish the current visitor may read (admins also get hidden ones) per tab slug in display order,
+ *  plus the tabs from menu_categories (null when that table is missing → the caller keeps its built-in tabs).
+ *  Null when menu_items is missing / empty or the request fails, so the caller keeps the built-in menu. */
+export async function fetchMenu(supabase: SupabaseClient): Promise<{ menu: Record<MenuSectionId, Dish[]>; categories: MenuCategoryRow[] | null } | null> {
+  const [items, tabs] = await Promise.all([
+    supabase.from("menu_items").select(MENU_COLUMNS).order("sort_order", { ascending: true }).order("id", { ascending: true }),
+    supabase.from("menu_categories").select(MENU_CATEGORY_COLUMNS).order("sort_order", { ascending: true }).order("id", { ascending: true }),
+  ]);
+  if (items.error || !items.data?.length) return null;
+  const menu: Record<MenuSectionId, Dish[]> = {};
+  for (const row of items.data as MenuItemRow[]) (menu[row.section] ??= []).push(rowToDish(row));
+  return { menu, categories: tabs.error || !tabs.data?.length ? null : (tabs.data as MenuCategoryRow[]) };
 }
 
 /** "35000" / "Rp 35.000" → "35.000"; anything else ("35.000 / 55.000", "SEASONAL") is kept as typed. */

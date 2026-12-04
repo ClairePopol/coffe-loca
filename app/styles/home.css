@@ -289,6 +289,12 @@
 .menu-edit-toggle { display:inline-flex; min-height:40px; flex:none; align-items:center; gap:9px; padding:0 16px; border:0; border-radius:999px; color:var(--ink); background:#fff; font:inherit; font-size:11px; font-weight:800; letter-spacing:.12em; cursor:pointer; transition:background .25s,color .25s,transform .25s var(--ease-out); }
 .menu-edit-toggle:hover { transform:translateY(-1px); }
 .menu-admin-bar.is-on .menu-edit-toggle { color:#fff; background:var(--red); }
+.menu-admin-actions { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:8px; }
+.menu-admin-add { display:inline-flex; min-height:40px; align-items:center; padding:0 15px; border:1.5px solid rgba(255,255,255,.4); border-radius:999px; color:#fff; background:transparent; font:inherit; font-size:11px; font-weight:800; letter-spacing:.12em; cursor:pointer; transition:background .25s,border-color .25s,transform .25s var(--ease-out); }
+.menu-admin-add:hover:not(:disabled) { border-color:#fff; background:rgba(255,255,255,.1); transform:translateY(-1px); }
+.menu-admin-add:disabled { opacity:.4; cursor:default; }
+.menu-category-tabs button.is-hidden { border-style:dashed; opacity:.62; }
+.menu-category-tabs button.is-hidden.is-active { opacity:1; }
 .menu-pencil-icon { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .menu-list-panel.is-editing { box-shadow:0 0 0 3px var(--red),0 26px 70px rgba(0,0,0,.35); }
 .menu-list-panel.is-editing li.menu-item-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
@@ -308,6 +314,14 @@
 .menu-add-button { display:flex; width:100%; align-items:center; justify-content:center; margin:12px 0 4px; padding:12px; border:1.5px dashed var(--line-strong); border-radius:10px; color:var(--red); background:none; font:inherit; font-size:11px; font-weight:800; letter-spacing:.12em; cursor:pointer; transition:background .2s,border-color .2s; }
 .menu-add-button:hover { border-color:var(--red); background:var(--red-soft); }
 .menu-add-button.is-new-group { margin-top:26px; color:var(--ink); }
+/* edit mode: this tab's own tools (EDIT KATEGORI, ← GESER / GESER →) under the panel heading */
+.menu-tab-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:14px 0 2px; }
+.menu-tab-tools>span { display:flex; gap:6px; margin-left:auto; }
+.menu-tab-tools button { display:inline-flex; min-height:34px; align-items:center; gap:7px; padding:0 12px; border:1.5px solid var(--line-strong); border-radius:999px; color:var(--ink); background:#fff; font:inherit; font-size:10.5px; font-weight:800; letter-spacing:.1em; cursor:pointer; transition:border-color .2s,color .2s; }
+.menu-tab-tools button:hover:not(:disabled) { border-color:var(--red); color:var(--red); }
+.menu-tab-tools button:disabled { opacity:.3; cursor:default; }
+.menu-tab-tools>button { border-color:var(--red); color:var(--red); }
+.menu-tab-tools b { padding:4px 9px; border-radius:999px; color:#fff; background:var(--ink); font-size:9.5px; font-weight:800; letter-spacing:.1em; }
 
 .menu-editor-backdrop { position:fixed; z-index:450; inset:0; display:grid; place-items:center; padding:20px; overflow-y:auto; overscroll-behavior:contain; background:rgba(12,8,6,.66); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
 .menu-editor { display:flex; width:min(620px,100%); max-height:calc(100svh - 40px); flex-direction:column; overflow:hidden; border-radius:var(--radius-lg); color:var(--ink); background:#fff; box-shadow:0 40px 100px rgba(0,0,0,.45); animation:dishIn .4s cubic-bezier(.2,.9,.3,1.1) both; }
@@ -323,10 +337,11 @@
 .menu-editor-photo-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .menu-editor-photo-actions button { min-height:38px; padding:0 14px; border:1.5px solid var(--ink); border-radius:999px; color:var(--ink); background:#fff; font:inherit; font-size:11px; font-weight:800; letter-spacing:.1em; cursor:pointer; }
 .menu-editor-photo-actions button.is-danger { border-color:rgba(212,35,42,.4); color:var(--red); }
+.menu-editor-photo-actions button.is-primary { color:#fff; background:var(--ink); }
 .menu-editor-photo-actions small { flex-basis:100%; color:var(--muted-2); font-size:12px; }
 .menu-editor-field { display:grid; gap:6px; align-content:start; }
 .menu-editor-field>span:first-child { color:var(--muted-2); font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-.menu-editor-field input,.menu-editor-field textarea { width:100%; padding:11px 13px; border:1.5px solid var(--line-strong); border-radius:10px; color:var(--ink); background:var(--sand); font:inherit; font-size:15px; resize:vertical; }
+.menu-editor-field input,.menu-editor-field textarea,.menu-editor-field select { width:100%; padding:11px 13px; border:1.5px solid var(--line-strong); border-radius:10px; color:var(--ink); background:var(--sand); font:inherit; font-size:15px; resize:vertical; }
 .menu-editor-field small { color:var(--muted); font-size:11.5px; line-height:1.4; }
 .menu-editor-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .menu-editor-price { position:relative; display:block; }
@@ -336,6 +351,7 @@
 .menu-editor-toggle input { width:20px; height:20px; flex:none; margin:2px 0 0; accent-color:var(--red); }
 .menu-editor-toggle b { display:block; font-size:14px; }
 .menu-editor-toggle small { display:block; margin-top:2px; color:var(--muted-2); font-size:12px; }
+.menu-editor-note { margin:0; padding:10px 12px; border-radius:10px; color:var(--muted-2); background:var(--sand); font-size:12.5px; line-height:1.5; }
 .menu-editor-error { margin:0; padding:10px 12px; border-radius:10px; color:var(--red-deep); background:var(--red-soft); font-size:13px; font-weight:600; line-height:1.5; }
 .menu-editor-foot { display:flex; align-items:center; gap:10px; padding:14px 24px 18px; border-top:1.5px solid var(--line); }
 .menu-editor-foot>span { flex:1; }
@@ -346,6 +362,10 @@
 .menu-editor button:disabled { opacity:.55; cursor:default; }
 @media (max-width:760px) {
   .menu-admin-bar { flex-direction:column; align-items:flex-start; gap:10px; margin-top:-20px; padding:12px; }
+  .menu-admin-actions { width:100%; }
+  .menu-admin-actions .menu-edit-toggle { flex-basis:100%; justify-content:center; }
+  .menu-admin-add { flex:1; justify-content:center; padding:0 10px; }
+  .menu-tab-tools>span { margin-left:0; }
   .menu-list-panel.is-editing .menu-item-button { grid-template-columns:22px minmax(0,1fr) 20px; }
 }
 @media (max-width:600px) {
