@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // Everything runs in the browser against Supabase, so no Next.js server is needed.
   output: "export",
   images: { unoptimized: true },
-  // Redirects and headers live in public/_redirects and public/_headers (Cloudflare) and vercel.json (Vercel).
+  // Redirects and headers live in public/_redirects and public/_headers (read by Cloudflare).
 };
 
 export default nextConfig;

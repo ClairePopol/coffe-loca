@@ -1,4 +1,4 @@
-# Cloudflare Workers static assets headers (Vercel uses vercel.json).
+# Cloudflare Workers static assets headers.
 # Rules that match the same URL are combined, so never let two rules set the same header for one path.
 
 # Content-Security-Policy below: only these origins may be used by the page
