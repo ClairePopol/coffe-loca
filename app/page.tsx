@@ -341,8 +341,8 @@ function SmoothScroll() {
  * Any user input (swipe/touch, wheel, click, key) stops it immediately and hands
  * control back. Only drives the page scroll — the hero itself is untouched.
  */
-const HOLD_SECONDS = 5; // per hero part; 4×5 + 3×MOVE + EXIT = 30s auto-scroll in total
-const MOVE_SECONDS = 2.5; // glide between two hero parts
+const HOLD_SECONDS = 2.5; // per hero part; 4×2.5 + 3×MOVE + EXIT ≈ 16s auto-scroll in total
+const MOVE_SECONDS = 1.5; // glide between two hero parts
 const EXIT_SECONDS = 2.5; // from the last hero part down to the Cerita section
 const AUTO_SCROLL_START_DELAY = 800;
 const FRAMES_MAX_WAIT = 8000;
