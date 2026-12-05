@@ -181,7 +181,6 @@ export default function ProfilePage() {
   const totalStamps = profile.stamps;
   const stamps = totalStamps > 0 && totalStamps % STAMP_GOAL === 0 ? STAMP_GOAL : totalStamps % STAMP_GOAL;
   const fullCards = Math.floor(totalStamps / STAMP_GOAL);
-  const remaining = STAMP_GOAL - stamps;
   const isStaff = isStaffRole(profile.role);
   const memberNumber = memberCode ? `LOCA · ${memberCode.replace(/-/g, "").slice(0, 8).toUpperCase().replace(/(.{4})/, "$1 ")}` : "";
   const memberSince = user?.created_at ? new Date(user.created_at).toLocaleDateString("id-ID", { month: "long", year: "numeric" }) : "";
@@ -301,8 +300,7 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <p className="mc-rule"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.3 2.3 4.7-4.9" /></svg>{STAMP_RULE}</p>
-              {remaining > 0 && <p className="mc-progress">{fullCards > 0 ? `${remaining} stamp lagi untuk kartu penuh ke-${fullCards + 1} · total ${totalStamps} stamp` : `${remaining} stamp lagi untuk kopi gratis`}</p>}
+              <p className="mc-progress">{STAMP_RULE}</p>
 
               <div className="member-card-controls">
                 <button className="btn-ghost mc-flip" type="button" onClick={flip} aria-pressed={flipped}>
