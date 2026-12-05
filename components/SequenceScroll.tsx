@@ -26,6 +26,13 @@ const FRAME_SETS = { wide: HERO_FRAMES.wide, tall: HERO_FRAMES.tall } as const;
  *  of the download (that made the animation stutter). */
 export const heroFrameStatus = { loaded: 0, total: FRAME_COUNT };
 
+/** Background as a real looping video instead of scroll-scrubbed frames: scrubbing slowly through a hold showed only a
+ *  few frames per second (choppy); a playing video is smooth at its full rate. Text parts still follow the scroll.
+ *  IMG_0573.MP4, motion-interpolated to 60 fps (ffmpeg minterpolate), H.264 832x464. Rename the file when it changes
+ *  (cached for a year). Set to null to go back to the image sequence above. */
+const HERO_VIDEO: { src: string; poster: string } | null = { src: "/hero/loca-hero-v3-60fps.mp4", poster: "/hero/loca-hero-v3-poster.webp" };
+if (HERO_VIDEO) heroFrameStatus.loaded = heroFrameStatus.total;
+
 /** Load order, coarse to fine: every 8th frame first (the whole animation is covered early, so a missing frame falls
  *  back to one at most a few frames away), then every 4th, 2nd, and the rest. */
 function frameLoadOrder(count: number) {
@@ -124,6 +131,7 @@ function drawFrame(canvas: HTMLCanvasElement, image: HTMLImageElement, next?: HT
 export default function SequenceScroll() {
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const progressRef = useRef(0);
   const [ready, setReady] = useState(false);
@@ -167,8 +175,25 @@ export default function SequenceScroll() {
     if (image) drawFrame(canvas, image, image === frames[index] && usable(following) ? following : undefined, exact - index);
   }, []);
 
+  // Video background: ready once it can play; plays only while the hero is on screen (saves CPU / battery) and never
+  // with reduced motion (the poster stays).
   useEffect(() => {
-    if (!frameSet) return;
+    const video = videoRef.current;
+    const stage = stageRef.current;
+    if (!HERO_VIDEO || !video || !stage) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const markReady = () => setReady(true);
+    if (video.readyState >= 2) markReady(); else video.addEventListener("loadeddata", markReady, { once: true });
+    const fallback = window.setTimeout(markReady, 3000);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !reduced) video.play().catch(() => undefined); else video.pause();
+    }, { threshold: 0.01 });
+    observer.observe(stage);
+    return () => { observer.disconnect(); window.clearTimeout(fallback); video.removeEventListener("loadeddata", markReady); };
+  }, []);
+
+  useEffect(() => {
+    if (!frameSet || HERO_VIDEO) return;
     let cancelled = false;
     let revealed = false;
     const frames: HTMLImageElement[] = new Array(FRAME_COUNT);
@@ -251,7 +276,9 @@ export default function SequenceScroll() {
     <>
       <section ref={stageRef} id="beranda" className="sequence-stage" aria-label="Coffe Loca, good coffee and good company">
         <div className="sequence-sticky">
-          <canvas ref={canvasRef} className="sequence-canvas" aria-label="Animasi kopi Coffe Loca yang bergerak mengikuti guliran halaman" />
+          {HERO_VIDEO
+            ? <video ref={videoRef} className="sequence-canvas sequence-video" src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} muted loop playsInline preload="auto" aria-label="Animasi kopi Coffe Loca" />
+            : <canvas ref={canvasRef} className="sequence-canvas" aria-label="Animasi kopi Coffe Loca yang bergerak mengikuti guliran halaman" />}
           <div className="sequence-shade" />
           <motion.div className="sequence-exit-wash" style={{ opacity: exitWashOpacity }} aria-hidden="true" />
           <div className="sequence-copy">
