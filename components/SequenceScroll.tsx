@@ -22,6 +22,18 @@ const HERO_FRAMES_V2 = { count: 240, wide: "/image-sequence/v2-wide/", tall: "/i
 const HERO_FRAMES: { count: number; wide: string; tall: string } = HERO_FRAMES_V2;
 const FRAME_COUNT = HERO_FRAMES.count;
 const FRAME_SETS = { wide: HERO_FRAMES.wide, tall: HERO_FRAMES.tall } as const;
+/** How many hero frames have loaded; the home page's auto-play (HeroAutoScroll) waits for them so it never runs ahead
+ *  of the download (that made the animation stutter). */
+export const heroFrameStatus = { loaded: 0, total: FRAME_COUNT };
+
+/** Load order, coarse to fine: every 8th frame first (the whole animation is covered early, so a missing frame falls
+ *  back to one at most a few frames away), then every 4th, 2nd, and the rest. */
+function frameLoadOrder(count: number) {
+  const seen = new Set<number>([0]);
+  const order: number[] = [];
+  for (const step of [8, 4, 2, 1]) for (let i = 0; i < count; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
+  return order;
+}
 type FrameSet = keyof typeof FRAME_SETS;
 const TALL_ASPECT = 886 / 1428;
 
@@ -161,6 +173,7 @@ export default function SequenceScroll() {
     let revealed = false;
     const frames: HTMLImageElement[] = new Array(FRAME_COUNT);
     imagesRef.current = frames;
+    heroFrameStatus.loaded = 0;
     const reveal = () => {
       if (cancelled || revealed) return;
       revealed = true;
@@ -174,6 +187,7 @@ export default function SequenceScroll() {
         frames[index] = image;
         const done = () => {
           if (index === 0) reveal();
+          if (!cancelled) heroFrameStatus.loaded++;
           resolve();
         };
         image.onload = () => { image.decode().catch(() => undefined).finally(done); };
@@ -181,14 +195,17 @@ export default function SequenceScroll() {
         image.src = imageUrl(frameSet, index);
       });
 
-    // Only the first frame blocks the page. The rest stream in quietly, a few at a time, after it is shown.
-    const CONCURRENCY = 4;
-    let next = 1;
+    // Only the first frame blocks the page. The rest stream in quietly, a few at a time, coarse to fine, after it is shown.
+    const CONCURRENCY = 6;
+    const queue = frameLoadOrder(FRAME_COUNT);
+    let next = 0;
     const worker = async () => {
-      while (!cancelled && next < FRAME_COUNT) {
-        await loadFrame(next++);
+      while (!cancelled && next < queue.length) {
+        const index = queue[next++];
+        await loadFrame(index);
+        // redraw when the new frame is (near) the one on screen: it replaces a farther fallback or enables blending
         const shown = Math.floor(progressRef.current * (FRAME_COUNT - 1));
-        if (!cancelled && (shown === next - 1 || shown + 1 === next - 1)) draw(progressRef.current);
+        if (!cancelled && Math.abs(shown - index) <= 8) draw(progressRef.current);
       }
     };
     const fallbackTimer = window.setTimeout(reveal, 3000);

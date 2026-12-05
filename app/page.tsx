@@ -16,7 +16,7 @@ import { SITE } from "@/lib/site";
 import { formatDateId, monthBounds, todayWib, type CafeEvent, type Promo, type Reward } from "@/lib/content";
 import { lenisRef } from "@/lib/lenis";
 import { useScrollLock } from "@/lib/useScrollLock";
-import SequenceScroll, { HERO_HOLDS } from "@/components/SequenceScroll";
+import SequenceScroll, { HERO_HOLDS, heroFrameStatus } from "@/components/SequenceScroll";
 import Wordmark from "@/components/Wordmark";
 import LocaMascot from "@/components/LocaMascot";
 import NeonSign from "@/components/NeonSign";
@@ -345,6 +345,7 @@ const HOLD_SECONDS = 5; // per hero part; 4×5 + 3×MOVE + EXIT = 30s auto-scrol
 const MOVE_SECONDS = 2.5; // glide between two hero parts
 const EXIT_SECONDS = 2.5; // from the last hero part down to the Cerita section
 const AUTO_SCROLL_START_DELAY = 800;
+const FRAMES_MAX_WAIT = 8000;
 
 function HeroAutoScroll() {
   useEffect(() => {
@@ -411,7 +412,14 @@ function HeroAutoScroll() {
     };
 
     // Wait until the entry choice is closed and the preloader is gone, then start after a short pause.
-    const ready = () => !document.body.classList.contains("entry-is-open") && !document.querySelector(".preloader") && lenisRef.current;
+    // …and until the hero frames have loaded (auto-play running ahead of the download made it stutter), at most
+    // FRAMES_MAX_WAIT after the page is otherwise ready.
+    let pageReadyAt = 0;
+    const ready = () => {
+      if (document.body.classList.contains("entry-is-open") || document.querySelector(".preloader") || !lenisRef.current) { pageReadyAt = 0; return false; }
+      pageReadyAt ||= performance.now();
+      return heroFrameStatus.loaded >= heroFrameStatus.total || performance.now() - pageReadyAt > FRAMES_MAX_WAIT;
+    };
     // Listen for user input only from here on, so the tap that closes the entry choice doesn't count.
     pollTimer = window.setInterval(() => {
       if (cancelled || !ready()) return;
