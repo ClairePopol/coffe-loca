@@ -5,19 +5,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SITE } from "@/lib/site";
 import NeonSign from "@/components/NeonSign";
 
-const FRAME_COUNT = 161;
 
 /** Scroll-progress ranges (0–1 through the hero) where each part is fully shown: title, COFFEE, FOOD, CTA.
  *  The auto-play in app/page.tsx (HeroAutoScroll) lingers a few seconds inside each one. */
 export const HERO_HOLDS: [number, number][] = [[0, 0.12], [0.28, 0.39], [0.55, 0.66], [0.86, 0.97]];
 const BACKGROUND = "#090502";
 
-/** Two sets of the same 161 hero frames, AI-upscaled 4x (Real-ESRGAN) from the 1280x714 source in /image-sequence
- *  and scaled back down (scripts/build-hero-frames.sh):
- *  - wide: 1920x1071, for landscape screens;
+/** Hero frames, in two sets of the same frames (built by scripts/build-hero-frames.sh from AI-upscaled PNGs):
+ *  - wide: 1920 px wide, for landscape screens;
  *  - tall: 886x1428 = only the centre of each frame, for portrait phones. "cover" drawing shows nothing but that centre
- *    on a tall screen anyway, so phones get twice the sharpness without downloading the parts they never see. */
-const FRAME_SETS = { wide: "/image-sequence/wide/", tall: "/image-sequence/tall/" } as const;
+ *    on a tall screen anyway, so phones get twice the sharpness without downloading the parts they never see.
+ *  To switch back to the previous animation (161 frames from the old ezgif source), use HERO_FRAMES_V1. */
+const HERO_FRAMES_V1 = { count: 161, wide: "/image-sequence/wide/", tall: "/image-sequence/tall/" } as const;
+/** IMG_0573.MP4 (cup + splash), 16 fps → 240 frames, kept near the 832x464 source size (not upscaled). */
+const HERO_FRAMES_V2 = { count: 240, wide: "/image-sequence/v2-wide/", tall: "/image-sequence/v2-tall/" } as const;
+const HERO_FRAMES: { count: number; wide: string; tall: string } = HERO_FRAMES_V2;
+const FRAME_COUNT = HERO_FRAMES.count;
+const FRAME_SETS = { wide: HERO_FRAMES.wide, tall: HERO_FRAMES.tall } as const;
 type FrameSet = keyof typeof FRAME_SETS;
 const TALL_ASPECT = 886 / 1428;
 
