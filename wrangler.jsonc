@@ -4,10 +4,13 @@
   // Loca's own Cloudflare account (locabussiness@gmail.com), pinned so it can never deploy to another account
   "account_id": "f95d153273f328aa092d3e76a324c1b6",
   "compatibility_date": "2026-12-01",
-  // Static site only: `npm run build` writes plain files to out/ and Cloudflare serves them.
-  // No Worker script runs, so requests are free and unlimited on the Free plan.
+  // Static site: `npm run build` writes plain files to out/ and Cloudflare serves them (free, unlimited on the Free plan).
+  // Only /hero/* goes through a tiny Worker first, to answer Range requests for the hero video (Safari needs 206).
+  "main": "worker/hero-range.js",
   "assets": {
     "directory": "./out",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/hero/*"]
   }
 }
