@@ -81,6 +81,11 @@ const SPRITES = {
     rows: ["...kkkk.....", "..kWWWWk....", ".kWwWWWWk...", "kWwWWWWWWk..", "kWWWWWWWWk..", "kWWWWWWWWk..", "kWWWWWWWWk..", ".kWWWWWWk...", "..kWWWWkkk..", "...kkkkYYk..", ".......kYYk.", "........kYYk", ".........kkk"],
     palette: { k: OUTLINE, W: "#9fe3ff", w: "#ffffff", Y: "#ffcf3f" },
   },
+  // speech bubble (contact strip)
+  chat: {
+    rows: ["kkkkkkkkkkk.", "kWWWWWWWWWWk", "kWkWWkWWkWWk", "kWWWWWWWWWWk", "kWWWWWWWWWWk", ".kkkkWkkkkk.", "....kWk.....", ".....k......"],
+    palette: { k: OUTLINE, W: "#ffffff" },
+  },
   trophy: {
     rows: ["kkkkkkkkkkkk", "kYYYYYYYYYYk", "kYyYYYYYYoYk", "kYyYYYYYYoYk", ".kYYYYYYYok.", "..kYYYYYok..", "...kkYYkk...", "....kYok....", "...kYYYok...", "..kkkkkkkk..", "..kOOOOOOk..", "..kkkkkkkk.."],
     palette: { k: OUTLINE, Y: "#ffcf3f", y: "#fff1a8", o: "#c98a00", O: "#7a3e14" },

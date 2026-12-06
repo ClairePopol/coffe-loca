@@ -304,10 +304,12 @@ export default function StoreApp() {
     {confirmDialog}
 
     <nav className="store-contact" aria-label="Hubungi admin Loca Mart">
-      <b><PixelSprite name="cursor" /> HUBUNGI ADMIN</b>
-      <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer">WHATSAPP</a>
-      <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
-      <a href={SITE.tiktok} target="_blank" rel="noopener noreferrer">TIKTOK</a>
+      <span className="store-contact-text"><PixelSprite name="chat" /><span><b>BUTUH BANTUAN?</b><small>Tanya stok, preorder & event ke admin Loca Mart</small></span></span>
+      <span className="store-contact-links">
+        <a className="is-wa" href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer">WHATSAPP <PixelSprite name="cursor" /></a>
+        <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
+        <a href={SITE.tiktok} target="_blank" rel="noopener noreferrer">TIKTOK</a>
+      </span>
     </nav>
 
     <section className="store-content store-shop" id="katalog" aria-label="Loca Mart">
