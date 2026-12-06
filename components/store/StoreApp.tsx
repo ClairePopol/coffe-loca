@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE } from "@/lib/site";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { motion } from "motion/react";
@@ -301,6 +302,13 @@ export default function StoreApp() {
       onPick={pickFromHero}
     />
     {confirmDialog}
+
+    <nav className="store-contact" aria-label="Hubungi admin Loca Mart">
+      <b><PixelSprite name="cursor" /> HUBUNGI ADMIN</b>
+      <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer">WHATSAPP</a>
+      <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
+      <a href={SITE.tiktok} target="_blank" rel="noopener noreferrer">TIKTOK</a>
+    </nav>
 
     <section className="store-content store-shop" id="katalog" aria-label="Loca Mart">
       <h2 className="px-section-title"><PixelSprite name="star" /> PILIH MENU <PixelSprite name="star" /></h2>

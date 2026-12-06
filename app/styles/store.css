@@ -1028,3 +1028,17 @@
   .player-search-box { width:min(380px,34vw); }
 }
 @media (max-width:760px) { .player-search-btn em { display:none; } }
+
+/* /store: one-line "contact admin" strip between the hero and READY STOCK */
+.store-contact { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 14px; margin:0 auto; padding:16px 6vw; background:var(--px-bg-2); box-shadow:inset 0 4px 0 rgba(0,0,0,.25),inset 0 -4px 0 rgba(0,0,0,.25); }
+.store-contact b { display:inline-flex; align-items:center; gap:8px; color:var(--px-cyan); font-family:var(--px-label); font-size:11px; font-weight:400; letter-spacing:.12em; }
+.store-contact b .px-sprite { width:8px; height:11px; color:var(--px-yellow); }
+.store-contact a { padding:9px 16px; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame-2); font-family:var(--px-label); font-size:11px; letter-spacing:.08em; transition:transform .12s steps(2),background .12s; }
+.store-contact a:first-of-type { background:#1fa855; }
+.store-contact a:hover { background:var(--px-red); transform:translateY(-2px); }
+@media (max-width:760px) {
+  .store-contact { flex-wrap:nowrap; gap:6px; padding:12px 3vw; }
+  .store-contact b { font-size:8px; letter-spacing:.06em; white-space:nowrap; }
+  .store-contact b .px-sprite { display:none; }
+  .store-contact a { padding:8px 8px; font-size:9px; letter-spacing:.04em; white-space:nowrap; }
+}
