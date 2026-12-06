@@ -30,7 +30,7 @@ const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG),
 const MenuCategoryEditor = dynamic(() => import("@/components/MenuEditor").then((m) => m.MenuCategoryEditor), { ssr: false });
 
 const menuItems = [
-  { title: "Awal cerita", href: "#cerita", number: "01", note: "KENALI CERITA KAMI" },
+  { title: "Event bulan ini", href: "#this-month", number: "01", note: "PROMO, HADIAH & EVENT" },
   { title: "Menu kami", href: "#menu", number: "02", note: "PILIH YANG KAMU SUKA" },
   { title: "Event & turnamen", href: "/store#event", number: "03", note: "JADWAL KEGIATAN LOCA" },
 ];
@@ -147,7 +147,7 @@ function Navigation() {
   return (
     <>
       <header className={`site-header${lightSurface || open ? " header-on-light" : ""}`}>
-        <Wordmark href="/" inverse label="Coffe Loca, kembali ke menu pilihan" onClick={openChooser} />
+        <Wordmark href="/" inverse label="Coffee Loca, kembali ke menu pilihan" onClick={openChooser} />
         <div className="header-actions">
           {user ? <a className="header-profile-link" href="/profile" aria-label={`Buka profil ${accountName}`} title={accountName}>{user.user_metadata?.avatar_url ? <img src={user.user_metadata.avatar_url} alt="" /> : <span>{accountInitials}</span>}</a> : <a className="header-account-link" href="/login">LOGIN <span className="arrow-icon" aria-hidden="true" /></a>}
           <button className={`menu-toggle${open ? " is-open" : ""}`} onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="site-menu" aria-label={open ? "Tutup navigasi" : "Buka navigasi"}>
@@ -159,7 +159,7 @@ function Navigation() {
         {open && (
           <motion.div id="site-menu" data-lenis-prevent data-scroll-lock-allow className="menu-overlay" initial={{ clipPath: "inset(0 0 100% 0)" }} animate={{ clipPath: "inset(0 0 0% 0)" }} exit={{ clipPath: "inset(0 0 100% 0)" }} transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}>
             <div className="menu-inner">
-              <div className="menu-top"><span><i /> NAVIGASI / COFFE LOCA</span><span>{pad(menuItems.length)} HALAMAN</span></div>
+              <div className="menu-top"><span><i /> NAVIGASI / COFFEE LOCA</span><span>{pad(menuItems.length)} HALAMAN</span></div>
               <nav className="menu-links" aria-label="Navigasi utama">
                 {menuItems.map((item, index) => (
                   <motion.a key={item.number} href={item.href} onClick={(event) => goTo(event, item.href)} initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 + index * 0.1, duration: 0.62, ease: [0.22, 1, 0.36, 1] }}>
@@ -337,7 +337,7 @@ function SmoothScroll() {
 /**
  * Plays the hero scroll animation on its own once the intro screens are gone: it lingers
  * HOLD_SECONDS on each hero part (title, COFFEE, FOOD, CTA — see HERO_HOLDS), glides to the
- * next one, and ends with the "Kopi enak. Hari yang baik." section fully in view.
+ * next one, and ends with the "What Is Happening This Month" section fully in view.
  * Any user input (swipe/touch, wheel, click, key) stops it immediately and hands
  * control back. Only drives the page scroll — the hero itself is untouched.
  */
@@ -373,7 +373,7 @@ function HeroAutoScroll() {
 
     const begin = () => {
       const lenis = lenisRef.current;
-      const story = document.getElementById("cerita"); // "Kopi enak. Hari yang baik."
+      const story = document.getElementById("this-month"); // the section right after the hero
       if (cancelled || !lenis || !story || lenis.isStopped) return;
       if (window.scrollY > 40) { stop(); return; } // visitor already scrolled — don't take over
       // End with the Cerita section filling the screen (its top at the top of the viewport).
@@ -591,7 +591,7 @@ function DishModal({ category, items, index, onStep, onClose }: { category: Cate
             <strong>{seasonal ? "Seasonal" : <><span>Rp</span>{dish.price}</>}</strong>
             {seasonal && <em>Mengikuti buah musiman, tanya kasir ya.</em>}
           </div>
-          <p className="dish-note">Pesan langsung di kasir Coffe Loca · harga dapat berubah sewaktu-waktu.</p>
+          <p className="dish-note">Pesan langsung di kasir Coffee Loca · harga dapat berubah sewaktu-waktu.</p>
           <nav className="dish-nav" aria-label="Menu lain">
             <button type="button" onClick={() => step(-1)} aria-label="Menu sebelumnya"><i className="arrow-icon" aria-hidden="true" /></button>
             <span>{pad(index + 1)} / {pad(total)}</span>
@@ -829,7 +829,7 @@ function MenuSection() {
 
   return (
     <section ref={sectionRef} className="menu-section section-pad" id="menu" aria-labelledby="menu-title">
-      <div className="section-kicker section-kicker-dark menu-kicker"><span>BUKU MENU COFFE LOCA</span><span>MAKAN ENAK, JEDA LEBIH LAMA</span></div>
+      <div className="section-kicker section-kicker-dark menu-kicker"><span>BUKU MENU COFFEE LOCA</span><span>MAKAN ENAK, JEDA LEBIH LAMA</span></div>
       <div className="menu-heading">
         <div><span className="eyebrow"><i /> #YOURDAILYCOMFORTFOOD</span><h2 id="menu-title">Makan Apa<br /><em>Hari Ini ?</em></h2></div>
         <p>Good Coffee, Comfort food &amp; Cemilan yang asik untuk menemani keseharianmu.</p>
@@ -1023,7 +1023,7 @@ function MonthSection() {
   const socials = [
     { label: "INSTAGRAM", note: "IKUTI KAMI", href: SITE.instagram },
     { label: "TIKTOK", note: "TONTON KESERUANNYA", href: SITE.tiktok },
-    { label: "WHATSAPP", note: "CHAT KAMI", href: `https://wa.me/${SITE.whatsapp}` },
+    { label: "WHATSAPP", note: "CHAT KAMI", href: SITE.whatsappLink },
     { label: "GRABFOOD", note: "PESAN ANTAR", href: SITE.grabFoodUrl },
   ];
 
@@ -1107,8 +1107,8 @@ function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-main">
         <div className="footer-brand">
-          <Wordmark href="/" label="Coffe Loca, kembali ke menu pilihan" onClick={openChooser} />
-          <p>Kopi yang baik, teman yang baik, dan jeda kecil untuk dinikmati pelan-pelan.</p>
+          <Wordmark href="/" label="Coffee Loca, kembali ke menu pilihan" onClick={openChooser} />
+          <p>Your LOCA-tion for Coffee Food Hangout</p>
         </div>
         <nav className="footer-col" aria-label="Navigasi footer">
           <span className="footer-label">JELAJAHI</span>
@@ -1130,44 +1130,12 @@ function SiteFooter() {
         </div>
       </div>
       <div className="footer-word" aria-hidden="true">Take it easy.</div>
-      <div className="footer-bottom"><span>© COFFE LOCA 2026 — GOOD COFFEE, GOOD COMPANY.</span><span>MADE WITH CARE <i>✳</i> MEDAN</span><a href="#beranda" className="back-top">BACK TO TOP <i className="arrow-icon arrow-up" aria-hidden="true" /></a></div>
+      <div className="footer-bottom"><span>© COFFEE LOCA 2026 — GOOD COFFEE, GOOD COMPANY.</span><span>MADE WITH CARE <i>✳</i> MEDAN</span><a href="#beranda" className="back-top">BACK TO TOP <i className="arrow-icon arrow-up" aria-hidden="true" /></a></div>
     </footer>
   );
 }
 
 export default function Home() {
-  const aboutRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const section = aboutRef.current;
-    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const context = gsap.context(() => {
-      const intro = gsap.timeline({
-        scrollTrigger: { trigger: section, start: "top 72%", once: true },
-      });
-      intro
-        .from(".about-section > .section-kicker span", { autoAlpha: 0, y: 12, duration: 0.45, stagger: 0.1, ease: "power2.out" })
-        .from(".about-heading > *", { autoAlpha: 0, y: 24, duration: 0.65, stagger: 0.12, ease: "power3.out" }, "-=0.12")
-        .from(".about-text > .underlined-link", { autoAlpha: 0, y: 12, duration: 0.45, ease: "power2.out" }, "-=0.28");
-      gsap.from(".about-rituals > li", {
-        autoAlpha: 0,
-        y: 16,
-        duration: 0.5,
-        stagger: 0.12,
-        ease: "power2.out",
-        scrollTrigger: { trigger: ".about-rituals", start: "top 88%", once: true },
-      });
-      gsap.to(".about-scribble", {
-        y: -18,
-        rotate: 4,
-        ease: "none",
-        scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1.4 },
-      });
-    }, section);
-    return () => context.revert();
-  }, []);
-
   return (
     <>
       <SmoothScroll />
@@ -1177,22 +1145,6 @@ export default function Home() {
       <main>
         <SequenceScroll />
         <div className="story-world relative z-10 -mt-[100vh]">
-          <section ref={aboutRef} className="about-section section-pad" id="cerita" data-nav-theme="light" aria-labelledby="about-title">
-            <div className="section-kicker"><span>01 / AWAL CERITA</span><span>DIBUAT UNTUK DINIKMATI PELAN-PELAN</span></div>
-            <div className="about-layout">
-              <div className="about-heading"><span className="eyebrow"><i /> HALO, KAMU.</span><h2 id="about-title">Kopi enak.<br /><em>Hari yang baik.</em></h2><div className="about-scribble-wrap"><div className="about-scribble" aria-hidden="true"><svg viewBox="0 0 180 90"><path d="M4 71C42 7 112 3 176 38M35 86C74 41 124 34 170 52" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/><path d="m149 27 28 11-23 17" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg><span>take it easy</span></div></div></div>
-              <div className="about-text">
-                <TextReveal>Kami percaya hal sederhana bisa membuat hari terasa lebih baik. Secangkir kopi yang diracik dengan teliti. Sudut nyaman untuk menarik napas. Dan waktu yang tidak perlu diburu-buru.</TextReveal>
-                <a className="underlined-link" href="#menu">LIHAT YANG KAMI SAJIKAN <span className="arrow-icon" aria-hidden="true" /></a>
-              </div>
-            </div>
-            <ol className="about-rituals" aria-label="Hal sederhana di Coffe Loca">
-              <li><span>01</span><strong>Kopi yang diracik dengan teliti</strong><small>Biji pilihan, takaran yang pas, disajikan hangat.</small><i className="ritual-dot" /></li>
-              <li><span>02</span><strong>Waktu untuk menarik napas</strong><small>Sudut tenang untuk kerja, baca, atau sekadar diam.</small><i className="ritual-dot" /></li>
-              <li><span>03</span><strong>Ruang untuk berbagi cerita</strong><small>Boardgame, obrolan panjang, dan teman yang baik.</small><i className="ritual-dot" /></li>
-            </ol>
-          </section>
-
           {/* Target of the hero's "THIS MONTH EVENT" button */}
           <MonthSection />
 

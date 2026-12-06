@@ -205,7 +205,7 @@ export default function AdminPage() {
       if (Number.isInteger(id) && id > 0) { setVoucherScan({ id, nonce: Date.now() }); return; }
     }
     if (!UUID_PATTERN.test(text)) {
-      setStatus({ tone: "error", text: "QR ini bukan QR member Coffe Loca. Minta member membuka kartu di halaman Profile." });
+      setStatus({ tone: "error", text: "QR ini bukan QR member Coffee Loca. Minta member membuka kartu di halaman Profile." });
       return;
     }
     chooseMember(text, "QR member terbaca. Pilih jumlah stamp.");
@@ -374,7 +374,7 @@ export default function AdminPage() {
           <div className="admin-heading">
             <span className="eyebrow"><i /> PRIVATE / ADMIN ACCESS</span>
             <h1>{section === "store" ? <>Store <em>control.</em></> : <>Coffee <em>control.</em></>}</h1>
-            <p>{section === "store" ? "Kelola pesanan, produk, jenis produk, acara, dan titipan Loca Store." : adminUp ? "Stamp, hadiah, member, voucher, dan promo Coffe Loca." : "Scan kartu stamp dan voucher member di kasir."}</p>
+            <p>{section === "store" ? "Kelola pesanan, produk, jenis produk, acara, dan titipan Loca Store." : adminUp ? "Stamp, hadiah, member, voucher, dan promo Coffee Loca." : "Scan kartu stamp dan voucher member di kasir."}</p>
             <span className="admin-role">{user ? <>MASUK SEBAGAI {(user.user_metadata?.full_name || user.email || "STAFF").toUpperCase()} <b>{roleLabel(role).toUpperCase()}</b></> : "AUTHORIZED STAFF ONLY"}</span>
           </div>
           {user && (canManageCoffee(role) && canManageStore(role)) && (

@@ -16,7 +16,7 @@ import { VOUCHER_QR_PREFIX, errorMessage, formatDateId, monthBounds, todayWib, t
 
 type Profile = { stamps: number; role: string; approved: boolean; avatar_url: string | null };
 /** How members earn stamps (shown under the member card). */
-const STAMP_RULE = "Setiap pembelanjaan 50k sebelum pajak dapat 1 stamp";
+const STAMP_RULE = "Setiap pembelanjaan Rp. 50.000 sebelum pajak mendapatkan 1 stamp";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -256,7 +256,7 @@ export default function ProfilePage() {
             <div className="card profile-state profile-pending">
               <span className="profile-kicker">MENUNGGU VERIFIKASI</span>
               <h2>Akunmu belum diverifikasi.</h2>
-              <p>Halo {displayName}! Supaya akunmu aktif, chat Owner Coffe Loca lewat WhatsApp dan minta akunmu diverifikasi. Setelah disetujui, kartu member dan voucher akan terbuka.</p>
+              <p>Halo {displayName}! Supaya akunmu aktif, chat Owner Coffee Loca lewat WhatsApp dan minta akunmu diverifikasi. Setelah disetujui, kartu member dan voucher akan terbuka.</p>
               <a className="btn-primary" href={OWNER_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><span>KONFIRMASI ADMIN DI WHATSAPP</span><span className="arrow-icon" aria-hidden="true" /></a>
               <p>Sebutkan nama dan nomor HP yang kamu pakai untuk daftar: <b>{displayName}{contact ? ` · ${contact}` : ""}</b></p>
               <button type="button" className="profile-pending-check" onClick={() => window.location.reload()}>Sudah diverifikasi? Cek status</button>
@@ -265,7 +265,7 @@ export default function ProfilePage() {
             <div className="card profile-wallet-panel">
               <div className="profile-identity">
                 <AvatarEditor className="profile-avatar" avatarUrl={profile.avatar_url} initials={initials} onChange={(url) => setProfile((current) => ({ ...current, avatar_url: url }))} />
-                <div><span className="profile-kicker">{`${roleLabel(profile.role).toUpperCase()} COFFE LOCA`}</span><h2>{displayName}</h2>{contact && <p>{contact}</p>}</div>
+                <div><span className="profile-kicker">{`${roleLabel(profile.role).toUpperCase()} COFFEE LOCA`}</span><h2>{displayName}</h2>{contact && <p>{contact}</p>}</div>
               </div>
 
               {birthday && (
@@ -368,7 +368,7 @@ export default function ProfilePage() {
           </aside>
         )}
       </section>
-      <PageFooter items={["COFFE LOCA · MEDAN", "TAKE IT EASY", "© 2026"]} />
+      <PageFooter items={["COFFEE LOCA · MEDAN", "TAKE IT EASY", "© 2026"]} />
       {confirmDialog}
 
       {showAside && (
@@ -460,7 +460,7 @@ export default function ProfilePage() {
             <span id="qr-title">MEMBER CODE / STAMP</span>
             <div className="profile-qr-large"><QRCodeSVG value={memberCode} size={240} bgColor="#ffffff" fgColor="#141414" level="M" /></div>
             <strong>{displayName}</strong>
-            <small>Tunjukkan kode ini ke kasir Coffe Loca untuk mendapatkan stamp.</small>
+            <small>Tunjukkan kode ini ke kasir Coffee Loca untuk mendapatkan stamp.</small>
           </div>
         </div>
       )}

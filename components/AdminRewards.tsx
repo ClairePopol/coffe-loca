@@ -187,7 +187,7 @@ export default function AdminRewards({ userId, member, onRedeemed }: { userId: s
       )}
 
       <form className="admin-reward-form" onSubmit={addReward}>
-        <label className="field"><span>NAMA HADIAH</span><input name="title" maxLength={80} placeholder="mis. Kaos Coffe Loca" required /></label>
+        <label className="field"><span>NAMA HADIAH</span><input name="title" maxLength={80} placeholder="mis. Kaos Coffee Loca" required /></label>
         <label className="field"><span>STAMP DIBUTUHKAN</span><input name="cost" type="number" min={1} max={1000} step={1} inputMode="numeric" placeholder="40" required /></label>
         <label className="field admin-reward-detail"><span>KETERANGAN (OPSIONAL)</span><input name="detail" maxLength={200} placeholder="mis. 4 kartu penuh" /></label>
         <div className="field admin-reward-detail">

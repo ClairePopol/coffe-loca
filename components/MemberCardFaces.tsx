@@ -7,7 +7,7 @@ export const STAMP_GOAL = 10;
  *  homepage's What Is Happening This Month (MonthSection, sample data), so both always show the same design.
  *  Styles: app/styles/profile.css (.member-card-*, .mc-*). Each face fills a `.member-card` box (aspect 1.586,
  *  container-type inline-size: everything inside is sized in cqw). */
-export function MemberCardFront({ name, number, tier, since, qr, label = "Kartu member Coffe Loca" }: { name: string; number: string; tier: string; since: string; qr: ReactNode; label?: string }) {
+export function MemberCardFront({ name, number, tier, since, qr, label = "Kartu member Coffee Loca" }: { name: string; number: string; tier: string; since: string; qr: ReactNode; label?: string }) {
   return (
     <section className="member-card-face member-card-front" aria-label={label}>
       <span className="mc-shine" aria-hidden="true" />

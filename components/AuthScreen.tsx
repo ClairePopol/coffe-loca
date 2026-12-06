@@ -114,8 +114,8 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
       const { data: row } = me.user ? await supabase.from("profiles").select("role, approved").eq("id", me.user.id).maybeSingle() : { data: null };
       if (row && row.role === "member" && row.approved === false) { await holdForApproval("login"); return; }
       // only these pages may ask to be returned to (whitelist, never echo arbitrary URLs)
-      const next = new URLSearchParams(window.location.search).get("next");
-      router.push(next === "/store" || next === "/store/profile" ? next : next === "/events" ? "/store#event" : store ? "/store" : "/profile");
+      // after every login: straight to the profile page (Coffee → /profile, LOCA MART → /store/profile)
+      router.push(store ? "/store/profile" : "/profile");
       router.refresh();
     } catch (error) {
       setErrorMessage(friendlyAuthError(error, isRegister));
@@ -169,8 +169,8 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
           <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${mode}`}>
             <div className="auth-card-heading" key={mode}>
               <span className="auth-kicker">{store ? (isRegister ? "NEW GAME" : "CONTINUE?") : isRegister ? "AYO" : "SELAMAT DATANG KEMBALI"}</span>
-              <h2>{store ? (isRegister ? "Player baru." : "Lanjut main.") : isRegister ? "Mulai dari sini." : "Kita ngopi di Loca."}</h2>
-              <p>{store ? (isRegister ? "Akunnya sama dengan member Coffee Loca, jadi cukup daftar sekali." : "Pakai akun Loca yang sama dengan member Coffee.") : isRegister ? "Buat akun untuk tau lebih lanjut." : "Claim rewards dan hadiahnya."}</p>
+              <h2>{store ? (isRegister ? "Player baru." : "Lanjut main.") : isRegister ? "Mulai dari sini." : "Ngopi lagi di LOCA."}</h2>
+              <p>{store ? (isRegister ? "Akunnya sama dengan member Coffee Loca, jadi cukup daftar sekali." : "Pakai akun Loca yang sama dengan member Coffee.") : isRegister ? "Buat akun untuk tau lebih lanjut." : "Login untuk claim vouchers dan hadia menarik"}</p>
             </div>
 
             <form className="auth-form" onSubmit={handleSubmit}>
@@ -183,7 +183,7 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
               <label className="field"><span>PASSWORD</span><div className="auth-password"><input name="password" type={showPassword ? "text" : "password"} placeholder="Minimal 6 karakter" autoComplete={isRegister ? "new-password" : "current-password"} minLength={6} required /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-pressed={showPassword}>{showPassword ? "SEMBUNYIKAN" : "LIHAT"}</button></div></label>
               {isRegister && <label className="field"><span>TANGGAL LAHIR <em className="field-optional">OPSIONAL</em></span><input name="birth_date" type="date" max={new Date().toISOString().slice(0, 10)} autoComplete="bday" /><small className="field-hint">🎂 Isi tanggal lahirmu, ada voucher spesial untuk merayakan ulang tahun kamu.</small></label>}
               {isRegister && <label className="field"><span>KONFIRMASI PASSWORD</span><input name="password-confirmation" type={showPassword ? "text" : "password"} placeholder="Ulangi password" autoComplete="new-password" minLength={6} required /></label>}
-              {!isRegister && <div className="auth-form-meta"><span className="auth-forgot">Lupa password? <b>Minta bantuan kasir Coffe Loca.</b></span></div>}
+              {!isRegister && <div className="auth-form-meta"><span className="auth-forgot">Lupa password? <b>Minta bantuan kasir Coffee Loca.</b></span></div>}
               <Turnstile ref={turnstile} theme="light" className="auth-captcha" onToken={(token) => { setCaptchaToken(token); if (token) setCaptchaBroken(false); }} onError={() => setCaptchaBroken(true)} />
               <button className="btn-primary" type="submit" disabled={loading}><span>{loading ? "MENGHUBUNGKAN..." : isRegister ? (store ? "BUAT PLAYER" : "BUAT AKUN") : store ? "▶ START" : "MASUK KE LOCA"}</span><span className="arrow-icon" aria-hidden="true" /></button>
               {errorMessage && <p className="notice notice-error" role="alert">{errorMessage}</p>}
@@ -199,13 +199,13 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
             <button className="auth-modal-close" type="button" onClick={closeWaiting} aria-label="Tutup">×</button>
             <span className="auth-kicker">{waiting === "register" ? "AKUN BERHASIL DIDAFTARKAN" : "AKUN BELUM AKTIF"}</span>
             <h2 id="verify-title">Verifikasi akun kamu.</h2>
-            <p>Silahkan verifikasi akun kamu - click link di bawah untuk chat ke admin di whatsapp. Akun kamu akan aktif kurang lebih 15 menit dari verifikasi, jika lebih lama silahkan chat disini.</p>
+            <p>Silahkan verifikasi akun kamu - click link di bawah untuk chat ke admin di whatsapp. Akun kamu akan aktif kurang lebih 15 menit dari verifikasi.</p>
             <a className="btn-primary" href={OWNER_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><span>KONFIRMASI ADMIN DI WHATSAPP</span><span className="arrow-icon" aria-hidden="true" /></a>
             <button type="button" className="auth-link" onClick={closeWaiting}>KEMBALI KE LOGIN</button>
           </div>
         </div>
       )}
-      <PageFooter items={store ? ["LOCA MART · MEDAN", "1 AKUN UNTUK COFFEE & MART", "© 2026"] : ["COFFE LOCA · MEDAN", "EST. WITH CARE", "© 2026"]} />
+      <PageFooter items={store ? ["LOCA MART · MEDAN", "1 AKUN UNTUK COFFEE & MART", "© 2026"] : ["COFFEE LOCA · MEDAN", "EST. WITH CARE", "© 2026"]} />
     </main>
   );
 }

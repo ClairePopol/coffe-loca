@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "COFFE LOCA — Coffee LOCA-tion for coffee, food & hangout",
+  title: "COFFEE LOCA — Coffee LOCA-tion for coffee, food & hangout",
   description:
     "Coffee LOCA-tion for coffee, food & hangout — now get TCG, boardgame & mahjong. Medan.",
   openGraph: {
-    title: "COFFE LOCA — Coffee LOCA-tion for coffee, food & hangout",
-    description: "Kopi yang baik, teman yang baik, dan jeda kecil untuk dinikmati pelan-pelan. Medan.",
-    siteName: "Coffe Loca",
+    title: "COFFEE LOCA — Coffee LOCA-tion for coffee, food & hangout",
+    description: "Your LOCA-tion for Coffee Food Hangout. Medan.",
+    siteName: "Coffee Loca",
     locale: "id_ID",
     type: "website",
   },

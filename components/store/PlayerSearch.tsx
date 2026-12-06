@@ -49,7 +49,7 @@ export default function PlayerSearch() {
     <div className={`player-search${open ? " is-open" : ""}`} ref={boxRef}>
       {!open ? (
         <button type="button" className="player-search-btn" onClick={() => setOpen(true)} aria-label="Cari player">
-          <PixelSprite name="magnifier" /><span>CARI PLAYER</span>
+          <PixelSprite name="magnifier" /><span>Cari nama player…</span><em aria-hidden="true">CARI</em>
         </button>
       ) : (
         <div className="player-search-box" role="combobox" aria-expanded={hits.length > 0} aria-haspopup="listbox" aria-owns="player-search-list">

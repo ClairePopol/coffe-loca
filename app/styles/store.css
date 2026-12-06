@@ -1015,3 +1015,16 @@
   .lb-list li { grid-template-columns:40px minmax(0,1fr); }
   .lb-counts { grid-column:2; }
 }
+
+/* Laptop: the search looks like a real search bar (cream field, hint text, yellow CARI chip); phones keep the icon button */
+.player-search-btn em { display:none; }
+@media (min-width:761px) {
+  .player-search-btn { width:min(380px,34vw); gap:12px; justify-content:flex-start; padding:7px 7px 7px 14px; color:rgba(20,13,36,.55); background:#fff6d8; box-shadow:var(--px-frame),inset 0 -4px 0 rgba(0,0,0,.1); font-family:var(--font); font-size:14px; font-weight:600; letter-spacing:0; text-align:left; }
+  .player-search-btn:hover { color:var(--px-line); background:#fff; transform:translateY(-2px); }
+  .player-search-btn .px-sprite { height:22px; }
+  .player-search-btn span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .player-search-btn em { display:inline-block; padding:7px 12px; color:var(--px-line); background:var(--px-yellow); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:11px; font-style:normal; letter-spacing:.1em; }
+  .player-search-btn:hover em { background:var(--px-red); color:#fff; }
+  .player-search-box { width:min(380px,34vw); }
+}
+@media (max-width:760px) { .player-search-btn em { display:none; } }

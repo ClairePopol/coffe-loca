@@ -274,11 +274,11 @@ export default function SequenceScroll() {
 
   return (
     <>
-      <section ref={stageRef} id="beranda" className="sequence-stage" aria-label="Coffe Loca, good coffee and good company">
+      <section ref={stageRef} id="beranda" className="sequence-stage" aria-label="Coffee Loca, good coffee and good company">
         <div className="sequence-sticky">
           {HERO_VIDEO
-            ? <video ref={videoRef} className="sequence-canvas sequence-video" src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} muted loop playsInline preload="auto" aria-label="Animasi kopi Coffe Loca" />
-            : <canvas ref={canvasRef} className="sequence-canvas" aria-label="Animasi kopi Coffe Loca yang bergerak mengikuti guliran halaman" />}
+            ? <video ref={videoRef} className="sequence-canvas sequence-video" src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} muted loop playsInline preload="auto" aria-label="Animasi kopi Coffee Loca" />
+            : <canvas ref={canvasRef} className="sequence-canvas" aria-label="Animasi kopi Coffee Loca yang bergerak mengikuti guliran halaman" />}
           <div className="sequence-shade" />
           <motion.div className="sequence-exit-wash" style={{ opacity: exitWashOpacity }} aria-hidden="true" />
           <div className="sequence-copy">
@@ -336,7 +336,7 @@ export default function SequenceScroll() {
         </div>
       </section>
       <AnimatePresence>
-        {!ready || preloaderProgress < 100 ? <motion.div className="preloader" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}><div className="preloader-inner"><div className="preloader-wordmark"><img src="/white-coffee-bean.png" alt="" /> <span>COFFE <b>LOCA</b></span></div><div className="preloader-line"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: preloaderProgress / 100 }} transition={{ duration: 0.12 }} /></div><div className="preloader-meta"><span>BREWING A LITTLE MOMENT</span><span>{String(Math.round(preloaderProgress)).padStart(2, "0")}%</span></div></div></motion.div> : null}
+        {!ready || preloaderProgress < 100 ? <motion.div className="preloader" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}><div className="preloader-inner"><div className="preloader-wordmark"><img src="/white-coffee-bean.png" alt="" /> <span>COFFEE <b>LOCA</b></span></div><div className="preloader-line"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: preloaderProgress / 100 }} transition={{ duration: 0.12 }} /></div><div className="preloader-meta"><span>BREWING A LITTLE MOMENT</span><span>{String(Math.round(preloaderProgress)).padStart(2, "0")}%</span></div></div></motion.div> : null}
       </AnimatePresence>
     </>
   );

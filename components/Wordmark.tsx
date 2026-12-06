@@ -12,16 +12,16 @@ type WordmarkProps = {
 export default function Wordmark({
   href = "/",
   inverse = false,
-  first = "COFFE",
+  first = "COFFEE",
   second = "LOCA",
   tagline = "GOOD COFFEE, GOOD COMPANY",
-  label = "Coffe Loca, kembali ke beranda",
+  label = "Coffee Loca, kembali ke beranda",
   className = "",
   onClick,
 }: WordmarkProps) {
   const cls = `wordmark${inverse ? " wordmark-inverse" : ""}${className ? ` ${className}` : ""}`;
   // Default brand: the full COFFEE LOCA logo (light + dark variant, CSS picks one per background)
-  if (first === "COFFE" && second === "LOCA") {
+  if (first === "COFFEE" && second === "LOCA") {
     return (
       <a className={`${cls} wordmark-full`} href={href} aria-label={label} onClick={onClick}>
         <img className="wordmark-full-img wordmark-full-light" src="/loca-logo.webp" alt="" width={640} height={119} />

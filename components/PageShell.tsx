@@ -16,7 +16,7 @@ export function PageHeader({ backHref = "/", backLabel = "KEMBALI KE BERANDA", w
   );
 }
 
-export function PageFooter({ items = ["COFFE LOCA · MEDAN", "GOOD COFFEE, GOOD COMPANY", "© 2026"] }: { items?: ReactNode[] }) {
+export function PageFooter({ items = ["COFFEE LOCA · MEDAN", "GOOD COFFEE, GOOD COMPANY", "© 2026"] }: { items?: ReactNode[] }) {
   return (
     <footer className="page-footer">
       {items.map((item, index) => <span key={index}>{item}</span>)}

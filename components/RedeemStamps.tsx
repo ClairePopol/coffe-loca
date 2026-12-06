@@ -86,7 +86,7 @@ function RedeemDialog({ onClose, onRedeemed }: { onClose: () => void; onRedeemed
 
         {step === "login" && <>
           <h2 id="redeem-title">Masuk dulu, ya</h2>
-          <p className="confirm-message">Masuk ke akun Coffe Loca-mu untuk melihat saldo stamp dan menukarnya dengan hadiah.</p>
+          <p className="confirm-message">Masuk ke akun Coffee Loca-mu untuk melihat saldo stamp dan menukarnya dengan hadiah.</p>
           <div className="confirm-actions"><button type="button" className="confirm-cancel" onClick={onClose}>NANTI SAJA</button><a className="confirm-ok" href="/login">MASUK</a></div>
         </>}
 
@@ -132,7 +132,7 @@ function RedeemDialog({ onClose, onRedeemed }: { onClose: () => void; onRedeemed
 
         {step === "done" && picked && <>
           <h2 id="redeem-title">Berhasil! ☕</h2>
-          <p className="confirm-message"><b>{picked.title}</b> sudah kamu tukar. Tunjukkan layar ini ke kasir Coffe Loca untuk menerimanya. Sisa saldomu <b>{balance}</b> stamp.</p>
+          <p className="confirm-message"><b>{picked.title}</b> sudah kamu tukar. Tunjukkan layar ini ke kasir Coffee Loca untuk menerimanya. Sisa saldomu <b>{balance}</b> stamp.</p>
           <div className="confirm-actions is-single"><button type="button" className="confirm-ok" onClick={onClose}>SELESAI</button></div>
         </>}
 
