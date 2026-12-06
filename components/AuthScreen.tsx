@@ -1,7 +1,7 @@
 "use client";
 
 import { OWNER_WHATSAPP_URL } from "@/lib/owner";
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient } from "@/lib/supabase";
 import { normalizePhone, phoneToAuthEmail } from "@/lib/phone";
@@ -41,6 +41,14 @@ export default function AuthScreen({ theme = "coffee" }: { theme?: "coffee" | "s
   const turnstile = useRef<TurnstileHandle>(null);
   const router = useRouter();
   const isRegister = mode === "register";
+
+  // /login?preview=verifikasi (or =belum-aktif) just shows the verification popup, so its text and button can be checked
+  // without creating an account. Nothing is sent and no session is touched.
+  useEffect(() => {
+    const preview = new URLSearchParams(window.location.search).get("preview");
+    if (preview === "verifikasi") setWaiting("register");
+    else if (preview === "belum-aktif") setWaiting("login");
+  }, []);
 
   // The account only becomes usable once the owner approves it, so drop the session and show the "verify" popup.
   async function holdForApproval(kind: "register" | "login") {
