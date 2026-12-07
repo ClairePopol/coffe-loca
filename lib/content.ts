@@ -3,7 +3,18 @@
 export type Promo = { id: number; title: string; detail: string | null; badge: string | null; valid_until: string | null; claim_uses: number; is_active: boolean; created_at: string };
 export type CafeEvent = { id: number; title: string; detail: string | null; event_date: string; time_text: string | null; is_active: boolean; created_at: string; category_id?: number | null; fee?: number | null; registration_url?: string | null; participation_points?: number; first_place_points?: number };
 /** kind / discount_percent / period: set on the automatic welcome & birthday vouchers (supabase/auto-vouchers.sql), null on staff-made ones. */
-export type Voucher = { id: number; title: string; detail: string | null; expires_at: string | null; promo_id: number | null; is_active: boolean; created_at: string; kind?: AutoVoucherKind | null; discount_percent?: number | null; period?: number | null };
+export type Voucher = { id: number; title: string; detail: string | null; expires_at: string | null; promo_id: number | null; is_active: boolean; created_at: string; kind?: AutoVoucherKind | null; discount_percent?: number | null; period?: number | null; value_type?: VoucherValueType | null; value_amount?: number | null; free_product?: string | null };
+/** Staff-made voucher value (supabase/voucher-value.sql): percent off, a fixed rupiah amount off, or a free product. */
+export type VoucherValueType = "percent" | "amount" | "product";
+export type VoucherValue = { value_type?: VoucherValueType | null; value_amount?: number | null; free_product?: string | null; discount_percent?: number | null };
+/** "DISKON 20%" / "POTONGAN Rp 10.000" / "GRATIS Kopi Susu"; null for an old voucher with no value. */
+export function voucherValueLabel(v: VoucherValue): string | null {
+  if (v.value_type === "percent" && v.value_amount) return `DISKON ${v.value_amount}%`;
+  if (v.value_type === "amount" && v.value_amount) return `POTONGAN Rp ${v.value_amount.toLocaleString("id-ID")}`;
+  if (v.value_type === "product" && v.free_product) return `GRATIS ${v.free_product}`;
+  if (v.discount_percent) return `DISKON ${v.discount_percent}%`;
+  return null;
+}
 export type AutoVoucherKind = "welcome" | "birthday";
 /** The one-row settings of the automatic vouchers, edited by Admin Umum / Owner (Coffee → Konten). */
 export type VoucherSettings = { welcome_enabled: boolean; welcome_percent: number; welcome_valid_days: number; birthday_enabled: boolean; birthday_percent: number; welcome_title: string; welcome_detail: string; birthday_title: string; birthday_detail: string; updated_at: string };

@@ -12,7 +12,7 @@ import { MemberCardBack, MemberCardFront, STAMP_GOAL } from "@/components/Member
 import { isStaff as isStaffRole, roleLabel } from "@/lib/roles";
 import { formatPhone, isPhoneAuthEmail, userPhone } from "@/lib/phone";
 import { OWNER_WHATSAPP_URL } from "@/lib/owner";
-import { VOUCHER_QR_PREFIX, errorMessage, formatDateId, monthBounds, todayWib, type BirthdayVoucher, type CafeEvent, type Promo, type Reward, type Voucher } from "@/lib/content";
+import { VOUCHER_QR_PREFIX, errorMessage, formatDateId, monthBounds, todayWib, type BirthdayVoucher, type CafeEvent, type Promo, type Reward, type Voucher, voucherValueLabel } from "@/lib/content";
 
 type Profile = { stamps: number; role: string; approved: boolean; avatar_url: string | null };
 /** How members earn stamps (shown under the member card). */
@@ -26,7 +26,7 @@ export default function ProfilePage() {
   // Managed by staff in the admin panel (supabase/content.sql). Empty until loaded / when nothing is published.
   const [promos, setPromos] = useState<Pick<Promo, "id" | "title" | "detail" | "badge" | "valid_until" | "claim_uses">[]>([]);
   const [events, setEvents] = useState<Pick<CafeEvent, "id" | "title" | "detail" | "event_date" | "time_text">[]>([]);
-  const [vouchers, setVouchers] = useState<{ id: number; usesLeft: number; usesTotal: number; expires: string | null; voucher: Pick<Voucher, "id" | "title" | "detail" | "expires_at"> }[]>([]);
+  const [vouchers, setVouchers] = useState<{ id: number; usesLeft: number; usesTotal: number; expires: string | null; voucher: Pick<Voucher, "id" | "title" | "detail" | "expires_at" | "discount_percent" | "value_type" | "value_amount" | "free_product"> }[]>([]);
   const [rewards, setRewards] = useState<(Pick<Reward, "id" | "title" | "detail" | "stamps_cost"> & { image_url?: string | null })[]>([]);
   const [claimedPromoIds, setClaimedPromoIds] = useState<Set<number>>(new Set());
   const [claimingId, setClaimingId] = useState<number | null>(null);
@@ -59,7 +59,7 @@ export default function ProfilePage() {
     const [promoRes, eventRes, voucherRes, rewardRes] = await Promise.all([
       supabase.from("promos").select("id, title, detail, badge, valid_until, claim_uses").eq("is_active", true).or(`valid_until.is.null,valid_until.gte.${today}`).order("created_at", { ascending: false }),
       supabase.from("events").select("id, title, detail, event_date, time_text").eq("is_active", true).gte("event_date", today).lte("event_date", monthBounds(today).end).order("event_date", { ascending: true }),
-      supabase.from("member_vouchers").select("id, status, uses_left, uses_total, expires_at, vouchers(id, title, detail, expires_at, is_active, promo_id)").eq("member_id", userId).order("granted_at", { ascending: false }),
+      supabase.from("member_vouchers").select("id, status, uses_left, uses_total, expires_at, vouchers(id, title, detail, expires_at, is_active, promo_id, discount_percent, value_type, value_amount, free_product)").eq("member_id", userId).order("granted_at", { ascending: false }),
       supabase.from("rewards").select("id, title, detail, stamps_cost, image_url").eq("is_active", true).order("stamps_cost", { ascending: true }).order("id", { ascending: true }),
     ]);
     if (!rewardRes.error) setRewards(rewardRes.data ?? []);
@@ -426,7 +426,7 @@ export default function ProfilePage() {
                       <ul className="aside-list gift-list">
                         {vouchers.map(({ id, voucher, usesLeft, usesTotal, expires }) => (
                           <li key={id} className={`aside-voucher gift-ticket${id === birthday?.member_voucher_id ? " is-birthday" : ""}`}>
-                            <div><strong>{voucher.title}</strong>{id === birthday?.member_voucher_id && <b className="aside-badge">ULANG TAHUN</b>}{voucher.detail && <small>{voucher.detail}</small>}</div>
+                            <div><strong>{voucher.title}</strong>{voucherValueLabel(voucher) && <b className="aside-badge">{voucherValueLabel(voucher)}</b>}{id === birthday?.member_voucher_id && <b className="aside-badge">ULANG TAHUN</b>}{voucher.detail && <small>{voucher.detail}</small>}</div>
                             <span>{usesTotal > 1 && <b>Sisa {usesLeft}/{usesTotal}x</b>}{expires ? `s/d ${formatDateId(expires)}` : "Tanpa batas"}</span>
                             <button type="button" className="aside-claim aside-show" onClick={() => { setVoucherRedeemed(false); setShownVoucher({ id, title: voucher.title, usesLeft, usesTotal }); }}>TUNJUKKAN KE KASIR</button>
                           </li>

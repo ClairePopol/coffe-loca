@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { formatPhone } from "@/lib/phone";
-import { errorMessage, formatDateId, todayWib, type Promo, type Voucher, type VoucherGrant } from "@/lib/content";
+import { errorMessage, formatDateId, todayWib, voucherValueLabel, type Promo, type Voucher, type VoucherGrant, type VoucherValueType } from "@/lib/content";
 
 type MemberLite = { id: string; full_name: string | null; phone: string | null; role: string };
 type Tab = "voucher" | "promo" | "claims";
@@ -20,6 +20,7 @@ const memberName = (member: MemberLite) => member.full_name || (member.phone ? f
  */
 export default function AdminContent({ members, userId }: { members: MemberLite[]; userId: string }) {
   const [tab, setTab] = useState<Tab>("voucher");
+  const [valueType, setValueType] = useState<VoucherValueType | "none">("percent");
   const [status, setStatus] = useState<Status>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -85,8 +86,21 @@ export default function AdminContent({ members, userId }: { members: MemberLite[
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    // value: percent / rupiah amount / free product ("none" keeps the old title-only voucher)
+    const kind = text(data, "value_type") as VoucherValueType | "none";
+    let value: { value_type: VoucherValueType | null; value_amount: number | null; free_product: string | null } = { value_type: null, value_amount: null, free_product: null };
+    if (kind === "percent" || kind === "amount") {
+      const amount = Number(text(data, "value_amount"));
+      const max = kind === "percent" ? 100 : 100_000_000;
+      if (!Number.isInteger(amount) || amount < 1 || amount > max) { setStatus({ tone: "error", text: kind === "percent" ? "Persen diskon harus angka bulat 1 sampai 100." : "Nominal potongan harus angka bulat rupiah (maks. 100.000.000)." }); return; }
+      value = { value_type: kind, value_amount: amount, free_product: null };
+    } else if (kind === "product") {
+      const product = text(data, "free_product");
+      if (!product) { setStatus({ tone: "error", text: "Isi nama produk gratisnya." }); return; }
+      value = { value_type: "product", value_amount: null, free_product: product };
+    }
     const ok = await run(
-      () => getSupabaseClient().from("vouchers").insert({ title: text(data, "title"), detail: optional(text(data, "detail")), expires_at: optional(text(data, "date")), created_by: userId }),
+      () => getSupabaseClient().from("vouchers").insert({ title: text(data, "title"), detail: optional(text(data, "detail")), expires_at: optional(text(data, "date")), created_by: userId, ...value }),
       "Voucher dibuat. Tekan BERI untuk memberikannya ke member.",
       "Voucher gagal dibuat.",
     );
@@ -204,7 +218,17 @@ export default function AdminContent({ members, userId }: { members: MemberLite[
         <div className="admin-tabpanel">
           <p className="admin-content-hint"><b>Rewards &amp; Voucher</b> — buat voucher, lalu kirim ke <b>member</b> pilihanmu (boleh lebih dari satu, ada pilih semua) atau ke <b>member acak</b>.</p>
           <form className="admin-content-form" onSubmit={addVoucher}>
-            <label className="field"><span>NAMA VOUCHER / REWARD</span><input name="title" required maxLength={80} placeholder="Contoh: Gratis 1 Es Kopi Susu" /></label>
+            <label className="field"><span>NAMA VOUCHER / REWARD</span><input name="title" required maxLength={80} placeholder="Contoh: Voucher Opening / Gratis 1 Es Kopi Susu" /></label>
+            <label className="field"><span>JENIS HADIAH</span>
+              <select name="value_type" value={valueType} onChange={(event) => setValueType(event.target.value as VoucherValueType | "none")}>
+                <option value="percent">Diskon persen (%)</option>
+                <option value="amount">Potongan nominal (Rp)</option>
+                <option value="product">Gratis produk</option>
+                <option value="none">Tanpa nilai (hanya teks)</option>
+              </select>
+            </label>
+            {(valueType === "percent" || valueType === "amount") && <label className="field"><span>{valueType === "percent" ? "NILAI DISKON (%)" : "NILAI POTONGAN (RP)"}</span><input key={valueType} name="value_amount" type="number" min={1} max={valueType === "percent" ? 100 : 100000000} step={1} inputMode="numeric" required placeholder={valueType === "percent" ? "mis. 20" : "mis. 10000"} /></label>}
+            {valueType === "product" && <label className="field"><span>PRODUK GRATIS</span><input name="free_product" required maxLength={80} placeholder="mis. 1 Es Kopi Susu" /></label>}
             <label className="field"><span>KETERANGAN (OPSIONAL)</span><textarea name="detail" maxLength={300} rows={2} placeholder="Syarat & ketentuan singkat" /></label>
             <label className="field"><span>BERLAKU SAMPAI (OPSIONAL)</span><input name="date" type="date" /></label>
             <button className="btn-primary" type="submit" disabled={busy}><span>{busy ? "MENYIMPAN..." : "BUAT VOUCHER"}</span><i className="arrow-icon" aria-hidden="true" /></button>
@@ -229,7 +253,7 @@ export default function AdminContent({ members, userId }: { members: MemberLite[
                   <li key={voucher.id} className={voucher.is_active ? "" : "is-off"}>
                     <div className="admin-content-row">
                       <div className="admin-content-info">
-                        <strong>{voucher.title}{voucher.promo_id !== null && <em>DARI PROMO</em>}{voucher.kind && <em>{voucher.kind === "birthday" ? `OTOMATIS · ULANG TAHUN ${voucher.period ?? ""}`.trim() : "OTOMATIS · WELCOME"}</em>}{!voucher.is_active && <em>NONAKTIF</em>}</strong>
+                        <strong>{voucher.title}{voucherValueLabel(voucher) && <em>{voucherValueLabel(voucher)}</em>}{voucher.promo_id !== null && <em>DARI PROMO</em>}{voucher.kind && <em>{voucher.kind === "birthday" ? `OTOMATIS · ULANG TAHUN ${voucher.period ?? ""}`.trim() : "OTOMATIS · WELCOME"}</em>}{!voucher.is_active && <em>NONAKTIF</em>}</strong>
                         {voucher.detail && <small>{voucher.detail}</small>}
                         <span>{voucher.kind ? "Masa berlaku per member" : voucher.expires_at ? `Berlaku sampai ${formatDateId(voucher.expires_at)}` : "Tanpa batas waktu"} · {mine.length} penerima · {usesDone}/{usesAll} pemakaian terpakai</span>
                       </div>
