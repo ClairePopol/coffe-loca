@@ -16,8 +16,8 @@ export const SITE = {
   // Coffee LOCA on GrabFood (opens the Grab app on phones, grab.com on desktop)
   grabFoodUrl: "https://grab.onelink.me/2695613898?pid=inappsharing&c=IDGFSTI00002gpz&is_retargeting=true&af_dp=grab%3A%2F%2Fopen%3FscreenType%3DGRABFOOD%26sourceID%3DA4pcqCZkS4%26merchantIDs%3DIDGFSTI00002gpz&af_force_deeplink=true&af_web_dp=https%3A%2F%2Fwww.grab.com%2Fdownload",
   // Coffee Loca WhatsApp chat link (WHATSAPP in What Is Happening This Month, contact strip on /store, account verification)
-  whatsappLink: "https://wa.link/nyir51",
-  instagram: "https://www.instagram.com/coffee_loca?evlk=MXN0YXg0djhueXZxZQ%3D%3D&utm_source=qr",
-  tiktok: "https://www.tiktok.com/@coffee_loca",
+  whatsappLink: "https://wa.link/31ro6k",
+  instagram: "https://www.instagram.com/locamart.tcg?fqnt=MXI4c2Z1dWtoczc1eA%3D%3D&utm_source=qr",
+  tiktok: "https://www.tiktok.com/@locamart.tcg",
   hours: { open: "07.30", close: "22.30", openMinutes: 7 * 60 + 30, closeMinutes: 22 * 60 + 30 },
 } as const;
