@@ -1063,3 +1063,11 @@
   .store-contact-links { flex:1; }
   .store-contact-links a { flex:1; justify-content:center; padding:10px 4px; }
 }
+
+/* EVENT tab: who signed up (names open the player card) */
+.event-participants { display:grid; gap:6px; margin:10px 0 4px; }
+.event-participants small { color:var(--px-purple); font-family:var(--px-label); font-size:9px; letter-spacing:.1em; }
+.event-participants ul { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+.event-participants button { padding:4px 9px; border:0; color:var(--px-line); background:#fff; box-shadow:var(--px-frame-2); font-family:var(--font); font-size:12px; font-weight:700; cursor:pointer; }
+.event-participants button:hover { color:#fff; background:var(--px-purple); }
+.event-participants-more { padding:4px 4px; color:var(--px-purple); font-size:12px; font-weight:700; }

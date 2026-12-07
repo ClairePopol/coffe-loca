@@ -157,6 +157,22 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
   const toggleEvent = (item: CafeEvent) =>
     run(() => getSupabaseClient().from("events").update({ is_active: !item.is_active }).eq("id", item.id), item.is_active ? "Acara dinonaktifkan — tidak tampil lagi." : "Acara diaktifkan.", "Gagal mengubah status.");
 
+  /** Kick: remove one registrant from an event (also drops their automatic result points / award for it). */
+  async function kickRegistrant(item: CafeEvent, member: Registrant) {
+    const ok = await confirm({ title: `Keluarkan ${member.full_name}?`, message: `Pendaftaran ${member.full_name} di “${item.title}” dihapus. Kalau hasil event sudah disimpan, point dan piala/medali dari event ini ikut dihapus.`, confirmLabel: "YA, KICK", cancelLabel: "BATAL", tone: "danger" });
+    if (!ok) return;
+    setBusy(true); setStatus(null);
+    const { error } = await getSupabaseClient().rpc("kick_event_registrant", { p_event_id: item.id, p_member_id: member.member_id });
+    if (error) setStatus({ tone: "error", text: errorMessage(error, "Peserta gagal dikeluarkan.") });
+    else {
+      setRegistrants((current) => current && new Map(current).set(item.id, (current.get(item.id) ?? []).filter((r) => r.member_id !== member.member_id)));
+      setDraftPodium((d) => { const mine = { ...(d[item.id] ?? {}) }; for (const k of Object.keys(mine)) if (mine[Number(k)] === member.member_id) delete mine[Number(k)]; return { ...d, [item.id]: mine }; });
+      setPodiums((current) => { if (!current) return current; const mine = { ...(current.get(item.id) ?? {}) }; for (const k of Object.keys(mine)) if (mine[Number(k)] === member.member_id) delete mine[Number(k)]; return new Map(current).set(item.id, mine); });
+      setStatus({ tone: "ok", text: `${member.full_name} dikeluarkan dari event.` });
+    }
+    setBusy(false);
+  }
+
   async function removeEvent(item: CafeEvent) {
     const ok = await confirm({ title: `Hapus “${item.title}”?`, message: "Acara ini tidak akan tampil lagi di tab Event (/store) dan profil member.", confirmLabel: "YA, HAPUS", tone: "danger" });
     if (ok) await run(() => getSupabaseClient().from("events").delete().eq("id", item.id), "Acara dihapus.", "Gagal menghapus.");
@@ -223,6 +239,7 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
                           {registrants.get(item.id)!.map((r) => (
                             <li key={r.member_id}>
                               <strong>{r.full_name}</strong><span>{r.contact ? (/^\d+$/.test(r.contact) ? formatPhone(r.contact) : r.contact) : "—"}</span><small>{new Date(r.registered_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })}</small>
+                              <button type="button" className="admin-use-id admin-use-danger" disabled={busy} onClick={() => kickRegistrant(item, r)}>KICK</button>
                             </li>
                           ))}
                         </ol>
