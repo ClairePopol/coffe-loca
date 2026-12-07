@@ -583,3 +583,19 @@
 .admin-member-list b { color:var(--green, #1f8f4e); }
 .admin-member-list b.is-minus { color:var(--red); }
 @media (max-width:600px) { .admin-member-stats { grid-template-columns:repeat(3,1fr); } .admin-member-adjust { grid-template-columns:1fr; } }
+
+/* AdminStore orders: buyer name + WhatsApp number */
+.admin-order-buyer { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.admin-order-wa { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:99px; color:#fff; background:#1fa855; font-size:12px; font-weight:700; letter-spacing:.02em; }
+.admin-order-wa::before { content:"WA"; font-size:9px; font-weight:800; letter-spacing:.08em; opacity:.85; }
+.admin-order-wa:hover { background:#168a45; }
+.admin-order-nowa { color:var(--muted); font-size:12px; font-weight:500; }
+
+/* AdminStore: product photo gallery */
+.admin-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin:6px 0; padding:0; list-style:none; }
+.admin-gallery li { position:relative; overflow:hidden; border:2px solid var(--line); border-radius:10px; background:#fff; }
+.admin-gallery li.is-cover { border-color:var(--red); }
+.admin-gallery img { display:block; width:100%; aspect-ratio:4 / 3; object-fit:cover; }
+.admin-gallery em { position:absolute; top:6px; left:6px; padding:2px 7px; border-radius:99px; color:#fff; background:var(--red); font-size:9px; font-style:normal; font-weight:800; letter-spacing:.08em; }
+.admin-gallery-cover { display:block; width:100%; padding:6px; border:0; border-top:1px solid var(--line); color:var(--ink); background:var(--sand); font:inherit; font-size:10px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
+.admin-gallery-remove { position:absolute; top:6px; right:6px; display:grid; width:24px; height:24px; place-items:center; padding:0; border:0; border-radius:50%; color:#fff; background:rgba(20,20,20,.75); font-size:16px; line-height:1; cursor:pointer; }

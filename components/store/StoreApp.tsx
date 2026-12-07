@@ -1,7 +1,7 @@
 "use client";
 
 import { SITE } from "@/lib/site";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { motion } from "motion/react";
 import StoreScrollHero from "@/components/store/StoreScrollHero";
@@ -403,7 +403,7 @@ export default function StoreApp() {
         <div className="store-overlay" data-lenis-prevent role="dialog" aria-modal="true" aria-label={detail.name} onClick={(e) => { if (e.target === e.currentTarget) setDetail(null); }}>
           <div className="store-sheet">
             <button type="button" className="store-close" onClick={() => setDetail(null)} aria-label="Tutup">×</button>
-            <div className="store-sheet-art">{detail.image_url ? <img src={detail.image_url} alt={detail.name} /> : <PixelSprite name={PLACEHOLDER_SPRITES[detail.id % PLACEHOLDER_SPRITES.length]} className="store-card-placeholder" />}</div>
+            <ProductGallery key={detail.id} product={detail} />
             <small className="store-card-cat">{categoryLabel(detail.category, categories)}{detail.card_info ? ` · ${detail.card_info}` : ""}</small>
             {noticeEl}
             <h2>{detail.name}</h2>
@@ -484,10 +484,10 @@ export default function StoreApp() {
                 <h2>Tinggal konfirmasi.</h2>
                 {noticeEl}
                 <p className="store-desc">Pesananmu sudah masuk ke admin. Kirim pesan ini lewat WhatsApp supaya cepat diproses. Stok dicek dulu, dan belum dikunci sebelum dikonfirmasi.</p>
+                <button type="button" className="btn-outline" onClick={copyMessage}>SALIN PESAN</button>
                 <pre className="store-message">{placed.message}</pre>
                 <a className="btn-red" href={placed.url} target="_blank" rel="noopener noreferrer">KIRIM VIA WHATSAPP</a>
                 {!hasStoreWhatsapp && <p className="field-hint">Chat ke owner akan terbuka. Tempel pesan di atas (tombol salin) karena nomor toko belum diatur.</p>}
-                <button type="button" className="btn-outline" onClick={copyMessage}>SALIN PESAN</button>
               </>
             ) : (
               <>
@@ -550,4 +550,30 @@ export function eventFollowUpUrl(event: Pick<EventItem, "title" | "event_date" |
   if (url) return url;
   const { weekday, day, month } = dateParts(event.event_date);
   return whatsappUrl(`Halo Loca Mart, saya ${name} mau daftar event "${event.title}" (${weekday}, ${day} ${month}${event.time_text ? ` · ${event.time_text}` : ""}).`);
+}
+
+/** Detail sheet photos: the selected photo + thumbnails (tap, or swipe the big photo) when a product has more than one. */
+function ProductGallery({ product }: { product: Product }) {
+  const photos = product.image_urls?.length ? product.image_urls : product.image_url ? [product.image_url] : [];
+  const [index, setIndex] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const go = (delta: number) => setIndex((i) => (i + delta + photos.length) % photos.length);
+  if (photos.length === 0) return <div className="store-sheet-art"><PixelSprite name={PLACEHOLDER_SPRITES[product.id % PLACEHOLDER_SPRITES.length]} className="store-card-placeholder" /></div>;
+  return (
+    <div className="store-gallery">
+      <div className="store-sheet-art" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current === null || photos.length < 2) return; const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); touchX.current = null; }}>
+        <img src={photos[index]} alt={`${product.name} (${index + 1}/${photos.length})`} />
+        {photos.length > 1 && <>
+          <button type="button" className="store-gallery-nav is-prev" onClick={() => go(-1)} aria-label="Foto sebelumnya">‹</button>
+          <button type="button" className="store-gallery-nav is-next" onClick={() => go(1)} aria-label="Foto berikutnya">›</button>
+          <span className="store-gallery-count">{index + 1}/{photos.length}</span>
+        </>}
+      </div>
+      {photos.length > 1 && (
+        <ul className="store-gallery-thumbs">
+          {photos.map((url, i) => <li key={url}><button type="button" className={i === index ? "is-active" : ""} onClick={() => setIndex(i)} aria-label={`Foto ${i + 1}`}><img src={url} alt="" loading="lazy" /></button></li>)}
+        </ul>
+      )}
+    </div>
+  );
 }

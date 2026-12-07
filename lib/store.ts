@@ -38,13 +38,15 @@ export type Product = {
   price: number;
   stock: number;
   image_url: string | null;
+  /** All photos (up to 8); image_url is the first (cover). */
+  image_urls?: string[];
   is_active: boolean;
   created_at: string;
   /** Preorder window (supabase/store-preorder.sql): a product with preorder_closes_at is a preorder item. */
   preorder_opens_at?: string | null;
   preorder_closes_at?: string | null;
 };
-export const PRODUCT_COLUMNS = "id, name, description, category, card_info, price, stock, image_url, is_active, created_at, preorder_opens_at, preorder_closes_at";
+export const PRODUCT_COLUMNS = "id, name, description, category, card_info, price, stock, image_url, is_active, created_at, image_urls, preorder_opens_at, preorder_closes_at";
 export const LOW_STOCK = 3;
 
 export type OrderStatus = "new" | "confirmed" | "ready" | "completed" | "cancelled";

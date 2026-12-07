@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPhone } from "@/lib/phone";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -17,6 +18,7 @@ type Wish = { id: number; note: string; created_at: string; product_id: number |
 type Tab = "orders" | "products" | "categories" | "events" | "members" | "wishlist";
 type Crop = { source: Blob; title: string };
 type Draft = { id: number | null; name: string; category: StoreCategory; card_info: string; price: string; stock: string; description: string; is_active: boolean; image_url: string | null; preorder: boolean; opens: string; closes: string };
+const MAX_PHOTOS = 8;
 const EMPTY: Draft = { id: null, name: "", category: "boardgame", card_info: "", price: "", stock: "1", description: "", is_active: true, image_url: null, preorder: false, opens: "", closes: "" };
 /** ISO timestamp ↔ <input type="datetime-local"> value, in the admin's local time (WIB at the shop). */
 const toLocalInput = (iso: string | null | undefined) => {
@@ -44,7 +46,9 @@ export default function AdminStore({ userId }: { userId: string }) {
   const [orderFilter, setOrderFilter] = useState<OrderStatus | "open" | "all">("open");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
+  // Product photos: up to MAX_PHOTOS, first = cover. `blob` is set for photos picked in this session (uploaded on save).
+  const [gallery, setGallery] = useState<{ url: string; blob: Blob | null }[]>([]);
+  const [queue, setQueue] = useState<File[]>([]);
   const [crop, setCrop] = useState<Crop | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
@@ -66,7 +70,7 @@ export default function AdminStore({ userId }: { userId: string }) {
     setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+  useEffect(() => () => { gallery.forEach((g) => { if (g.blob) URL.revokeObjectURL(g.url); }); }, [gallery]);
 
   const stats = useMemo(() => {
     const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
@@ -100,12 +104,24 @@ export default function AdminStore({ userId }: { userId: string }) {
     await run(() => getSupabaseClient().rpc("set_order_status", { order_id: order.id, new_status: next }), `Pesanan #${order.id}: ${statusLabel(next)}.`, "Status gagal diubah.");
   }
 
-  function pickPhoto(file: File | undefined) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) { setStatus({ tone: "error", text: "File harus berupa gambar (JPG, PNG, WebP)." }); return; }
-    setStatus(null);
-    setCrop({ source: file, title: "Atur foto produk" });
+  /** Pick one or several photos; each goes through the cropper in turn. */
+  function pickPhotos(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (images.length === 0) { setStatus({ tone: "error", text: "File harus berupa gambar (JPG, PNG, WebP)." }); return; }
+    const room = MAX_PHOTOS - gallery.length;
+    if (room <= 0) { setStatus({ tone: "error", text: `Maksimal ${MAX_PHOTOS} foto per produk.` }); return; }
+    const take = images.slice(0, room);
+    setStatus(images.length > room ? { tone: "error", text: `Hanya ${room} foto pertama yang dipakai (maksimal ${MAX_PHOTOS}).` } : null);
+    setQueue(take.slice(1));
+    setCrop({ source: take[0], title: take.length > 1 ? `Atur foto produk (1/${take.length})` : "Atur foto produk" });
   }
+  function cropDone(blob: Blob) {
+    setGallery((g) => [...g, { url: URL.createObjectURL(blob), blob }]);
+    if (queue.length > 0) { setCrop({ source: queue[0], title: "Atur foto produk (berikutnya)" }); setQueue(queue.slice(1)); } else setCrop(null);
+  }
+  const removePhoto = (index: number) => setGallery((g) => { if (g[index]?.blob) URL.revokeObjectURL(g[index].url); return g.filter((_, i) => i !== index); });
+  const makeCover = (index: number) => setGallery((g) => [g[index], ...g.filter((_, i) => i !== index)]);
 
   async function saveProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,12 +136,14 @@ export default function AdminStore({ userId }: { userId: string }) {
     setBusy(true); setStatus(null);
     try {
       const supabase = getSupabaseClient();
-      const image_url = photo ? await uploadStoreBlob(supabase, photo.blob) : draft.image_url;
-      const row = { name: draft.name.trim(), category: draft.category, card_info: draft.card_info.trim() || null, price, stock, description: draft.description.trim() || null, is_active: draft.is_active, image_url, preorder_opens_at, preorder_closes_at };
+      const image_urls: string[] = [];
+      for (const item of gallery) image_urls.push(item.blob ? await uploadStoreBlob(supabase, item.blob) : item.url);
+      const image_url = image_urls[0] ?? null;
+      const row = { name: draft.name.trim(), category: draft.category, card_info: draft.card_info.trim() || null, price, stock, description: draft.description.trim() || null, is_active: draft.is_active, image_url, image_urls, preorder_opens_at, preorder_closes_at };
       const { error } = draft.id ? await supabase.from("store_products").update(row).eq("id", draft.id) : await supabase.from("store_products").insert({ ...row, created_by: userId });
       if (error) throw error;
       setStatus({ tone: "ok", text: draft.id ? "Produk diperbarui." : "Produk ditambahkan." });
-      setDraft(null); setPhoto(null);
+      setDraft(null); setGallery([]);
       await load();
     } catch (error) {
       setStatus({ tone: "error", text: storeError(error, "Produk gagal disimpan.") });
@@ -133,7 +151,7 @@ export default function AdminStore({ userId }: { userId: string }) {
     setBusy(false);
   }
 
-  const startEdit = (p: Product | null) => { setPhoto(null); setStatus(null); setDraft(p ? { id: p.id, name: p.name, category: p.category, card_info: p.card_info ?? "", price: String(p.price), stock: String(p.stock), description: p.description ?? "", is_active: p.is_active, image_url: p.image_url, preorder: Boolean(p.preorder_closes_at), opens: toLocalInput(p.preorder_opens_at), closes: toLocalInput(p.preorder_closes_at) } : { ...EMPTY, category: categories.find((c) => c.is_active)?.id ?? EMPTY.category }); };
+  const startEdit = (p: Product | null) => { setGallery((p?.image_urls?.length ? p.image_urls : p?.image_url ? [p.image_url] : []).map((url) => ({ url, blob: null }))); setQueue([]); setStatus(null); setDraft(p ? { id: p.id, name: p.name, category: p.category, card_info: p.card_info ?? "", price: String(p.price), stock: String(p.stock), description: p.description ?? "", is_active: p.is_active, image_url: p.image_url, preorder: Boolean(p.preorder_closes_at), opens: toLocalInput(p.preorder_opens_at), closes: toLocalInput(p.preorder_closes_at) } : { ...EMPTY, category: categories.find((c) => c.is_active)?.id ?? EMPTY.category }); };
   const adjustStock = (p: Product, delta: number) => run(() => getSupabaseClient().from("store_products").update({ stock: Math.max(0, p.stock + delta) }).eq("id", p.id), "", "Stok gagal diubah.");
   const toggleActive = (p: Product) => run(() => getSupabaseClient().from("store_products").update({ is_active: !p.is_active }).eq("id", p.id), "", "Status gagal diubah.");
   async function removeProduct(p: Product) {
@@ -213,7 +231,12 @@ export default function AdminStore({ userId }: { userId: string }) {
               return (
                 <li key={o.id} className={`is-${o.status}`}>
                   <div className="admin-order-head"><b>#{o.id}</b><span>{when(o.created_at)}</span><em className={`order-pill is-${o.status}`}>{statusLabel(o.status)}</em></div>
-                  <strong>{o.buyer_name || "Member"}{o.buyer_phone ? ` · ${o.buyer_phone}` : ""}</strong>
+                  <strong className="admin-order-buyer">
+                    {o.buyer_name || "Member"}
+                    {o.buyer_phone
+                      ? <a className="admin-order-wa" href={buyerWhatsappUrl(o.buyer_phone, `Halo ${o.buyer_name ?? ""}, soal pesanan Loca Store #${o.id}: `) ?? undefined} target="_blank" rel="noopener noreferrer" title="Chat via WhatsApp">{formatPhone(o.buyer_phone)}</a>
+                      : <span className="admin-order-nowa">belum ada nomor WhatsApp</span>}
+                  </strong>
                   <ul className="admin-order-items">{o.store_order_items.map((i) => <li key={i.id}><span>{i.name} ×{i.qty}</span><span>{formatIDR(i.price * i.qty)}</span></li>)}</ul>
                   {o.note && <small className="admin-order-note">Catatan: {o.note}</small>}
                   <div className="admin-order-foot">
@@ -250,10 +273,20 @@ export default function AdminStore({ userId }: { userId: string }) {
             <label className="field"><span>STOK</span><input type="number" min={0} step={1} inputMode="numeric" required value={draft.stock} onChange={(e) => setDraft({ ...draft, stock: e.target.value })} /></label>
             <label className="field admin-product-wide"><span>DESKRIPSI (OPSIONAL)</span><textarea rows={3} maxLength={500} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></label>
             <div className="field admin-product-wide">
-              <span>FOTO (OPSIONAL)</span>
-              {(photo?.url || draft.image_url) && <img className="admin-product-photo" src={photo?.url ?? draft.image_url ?? ""} alt="Pratinjau foto produk" />}
-              <input type="file" accept="image/*" onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
-              <small className="field-hint">Geser, zoom, dan putar sebelum disimpan. Dipotong 4:3, maks. 800px.</small>
+              <span>FOTO (OPSIONAL, MAKS. {MAX_PHOTOS})</span>
+              {gallery.length > 0 && (
+                <ul className="admin-gallery">
+                  {gallery.map((g, i) => (
+                    <li key={g.url} className={i === 0 ? "is-cover" : ""}>
+                      <img src={g.url} alt={`Foto produk ${i + 1}`} />
+                      {i === 0 ? <em>SAMPUL</em> : <button type="button" className="admin-gallery-cover" onClick={() => makeCover(i)}>JADIKAN SAMPUL</button>}
+                      <button type="button" className="admin-gallery-remove" onClick={() => removePhoto(i)} aria-label={`Hapus foto ${i + 1}`}>×</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {gallery.length < MAX_PHOTOS && <input type="file" accept="image/*" multiple onChange={(e) => { pickPhotos(e.target.files); e.target.value = ""; }} />}
+              <small className="field-hint">Bisa pilih beberapa foto sekaligus. Tiap foto diatur (geser, zoom, putar) sebelum disimpan, dipotong 4:3. Foto pertama jadi sampul.</small>
             </div>
             <div className="admin-product-wide admin-preorder">
               <label className="admin-product-check"><input type="checkbox" checked={draft.preorder} onChange={(e) => setDraft({ ...draft, preorder: e.target.checked })} /> Preorder (masuk tab PREORDER, ada hitung mundur; stok = kuota)</label>
@@ -267,7 +300,7 @@ export default function AdminStore({ userId }: { userId: string }) {
             <label className="admin-product-check"><input type="checkbox" checked={draft.is_active} onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })} /> Tampil di katalog</label>
             <div className="admin-product-actions">
               <button className="btn-primary" type="submit" disabled={busy}><span>{draft.id ? "SIMPAN" : "TAMBAH"}</span><i className="arrow-icon" aria-hidden="true" /></button>
-              <button type="button" className="btn-outline" disabled={busy} onClick={() => { setDraft(null); setPhoto(null); }}>BATAL</button>
+              <button type="button" className="btn-outline" disabled={busy} onClick={() => { setDraft(null); setGallery([]); }}>BATAL</button>
             </div>
           </form>
         )}
@@ -354,7 +387,7 @@ export default function AdminStore({ userId }: { userId: string }) {
         </ul>
       ))}
 
-      {crop && <PhotoCropper file={crop.source} title={crop.title} onCancel={() => setCrop(null)} onDone={(blob) => { setCrop(null); setPhoto((prev) => { if (prev) URL.revokeObjectURL(prev.url); return { blob, url: URL.createObjectURL(blob) }; }); }} />}
+      {crop && <PhotoCropper file={crop.source} title={crop.title} onCancel={() => { setCrop(null); setQueue([]); }} onDone={cropDone} />}
       {confirmDialog}
     </div>
   );
