@@ -40,6 +40,14 @@ export default function QrScanner({ onResult, onClose }: Props) {
 
     (async () => {
       try {
+        // Ask for the camera permission right away (this effect runs from the tap that opened the scanner), instead of
+        // leaving it to html5-qrcode's own start / camera listing — on some phones the prompt only showed up after
+        // pressing "Ganti kamera". The probe stream is closed at once; the scanner then reuses the granted permission.
+        if (navigator.mediaDevices?.getUserMedia) {
+          const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+          probe.getTracks().forEach((track) => track.stop());
+        }
+        if (cancelled) return;
         const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
         if (cancelled) return;
         instance = new Html5Qrcode(READER_ID, { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], verbose: false });
@@ -58,7 +66,7 @@ export default function QrScanner({ onResult, onClose }: Props) {
         if (cancelled) return;
         const message = String(err instanceof Error ? err.message : err);
         setError(/permission|notallowed|denied/i.test(message)
-          ? "Akses kamera ditolak. Izinkan kamera di pengaturan browser, lalu coba lagi."
+          ? "Akses kamera ditolak. Ketuk ikon gembok/kamera di address bar, pilih Izinkan untuk kamera, lalu tekan COBA LAGI."
           : /notfound|no camera|requested device/i.test(message)
             ? "Kamera tidak ditemukan di perangkat ini. Coba scan dari foto."
             : "Kamera tidak bisa dibuka. Pastikan halaman dibuka lewat HTTPS, lalu coba lagi.");
@@ -127,7 +135,7 @@ export default function QrScanner({ onResult, onClose }: Props) {
             <i /><i /><i /><i />
             {phase === "scanning" && <b className="qr-laser" />}
           </div>
-          {phase === "starting" && <div className="qr-overlay-msg"><span className="qr-spinner" />Membuka kamera…</div>}
+          {phase === "starting" && <div className="qr-overlay-msg"><span className="qr-spinner" />Membuka kamera… Izinkan akses kamera kalau browser bertanya.</div>}
           {phase === "success" && <div className="qr-overlay-msg qr-overlay-success"><span className="qr-check" />QR terbaca</div>}
           {phase === "error" && (
             <div className="qr-overlay-msg qr-overlay-error">

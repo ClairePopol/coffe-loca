@@ -499,7 +499,11 @@
 .admin-auto-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .admin-auto-item .field input { background:#fff; }
 .admin-auto-single { max-width:calc(50% - 6px); }
-.admin-auto-preview { margin:0; color:var(--muted-2); font-size:12.5px; line-height:1.5; }
+.admin-auto-preview { display:grid; gap:3px; margin:0; padding:12px 14px; border:1.5px dashed rgba(212,35,42,.35); border-radius:12px; background:var(--red-soft); color:var(--muted-2); font-size:12.5px; line-height:1.5; }
+.admin-auto-preview small { color:var(--red); font-size:9px; font-weight:800; letter-spacing:.14em; }
+.admin-auto-preview b { font-size:15px; }
+.admin-auto-preview em { color:var(--muted); font-size:11.5px; font-style:normal; }
+.admin-auto-single textarea { padding:10px 12px; border:1.5px solid var(--line-strong); border-radius:10px; font:inherit; font-size:14px; resize:vertical; }
 .admin-auto-preview b { color:var(--red-deep); }
 .admin-auto-updated { color:var(--muted); font-size:12px; text-align:center; }
 .admin-switch { display:inline-flex; flex:none; align-items:center; gap:8px; padding:0; border:0; color:var(--muted-2); background:none; font-family:inherit; cursor:pointer; }

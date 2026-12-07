@@ -6,7 +6,7 @@ export type CafeEvent = { id: number; title: string; detail: string | null; even
 export type Voucher = { id: number; title: string; detail: string | null; expires_at: string | null; promo_id: number | null; is_active: boolean; created_at: string; kind?: AutoVoucherKind | null; discount_percent?: number | null; period?: number | null };
 export type AutoVoucherKind = "welcome" | "birthday";
 /** The one-row settings of the automatic vouchers, edited by Admin Umum / Owner (Coffee → Konten). */
-export type VoucherSettings = { welcome_enabled: boolean; welcome_percent: number; welcome_valid_days: number; birthday_enabled: boolean; birthday_percent: number; updated_at: string };
+export type VoucherSettings = { welcome_enabled: boolean; welcome_percent: number; welcome_valid_days: number; birthday_enabled: boolean; birthday_percent: number; welcome_title: string; welcome_detail: string; birthday_title: string; birthday_detail: string; updated_at: string };
 /** What claim_birthday_voucher() returns: this year's birthday voucher of the signed-in member (null outside the birth month). */
 export type BirthdayVoucher = { member_voucher_id: number; title: string; percent: number; expires_at: string | null; uses_left: number; status: "active" | "used" };
 export type VoucherGrant = { id: number; voucher_id: number; member_id: string; granted_by: string | null; status: "active" | "used"; uses_total: number; uses_left: number; expires_at: string | null; granted_at: string; used_at: string | null };

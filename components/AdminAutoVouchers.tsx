@@ -6,10 +6,13 @@ import { errorMessage, type VoucherSettings } from "@/lib/content";
 
 type Status = { tone: "ok" | "error"; text: string } | null;
 // Number fields stay strings while typing (an empty box must not turn into 0).
-type Draft = { welcome_enabled: boolean; welcome_percent: string; welcome_valid_days: string; birthday_enabled: boolean; birthday_percent: string };
+type Draft = { welcome_enabled: boolean; welcome_percent: string; welcome_valid_days: string; birthday_enabled: boolean; birthday_percent: string; welcome_title: string; welcome_detail: string; birthday_title: string; birthday_detail: string };
 
-const COLUMNS = "welcome_enabled, welcome_percent, welcome_valid_days, birthday_enabled, birthday_percent, updated_at";
-const toDraft = (s: VoucherSettings): Draft => ({ welcome_enabled: s.welcome_enabled, welcome_percent: String(s.welcome_percent), welcome_valid_days: String(s.welcome_valid_days), birthday_enabled: s.birthday_enabled, birthday_percent: String(s.birthday_percent) });
+const COLUMNS = "welcome_enabled, welcome_percent, welcome_valid_days, birthday_enabled, birthday_percent, welcome_title, welcome_detail, birthday_title, birthday_detail, updated_at";
+const toDraft = (s: VoucherSettings): Draft => ({ welcome_enabled: s.welcome_enabled, welcome_percent: String(s.welcome_percent), welcome_valid_days: String(s.welcome_valid_days), birthday_enabled: s.birthday_enabled, birthday_percent: String(s.birthday_percent), welcome_title: s.welcome_title, welcome_detail: s.welcome_detail, birthday_title: s.birthday_title, birthday_detail: s.birthday_detail });
+
+/** {persen} → the discount percent, as the member will see it. */
+const fill = (text: string, percent: string) => text.replaceAll("{persen}", percent || "…");
 
 /** Whole number within [min, max], or null. */
 function wholeIn(value: string, min: number, max: number) {
@@ -56,12 +59,13 @@ export default function AdminAutoVouchers() {
     const welcomeDays = wholeIn(draft.welcome_valid_days, 1, 365);
     const birthdayPercent = wholeIn(draft.birthday_percent, 1, 100);
     if (welcomePercent === null || birthdayPercent === null) { setStatus({ tone: "error", text: "Diskon harus angka bulat 1 sampai 100." }); return; }
+    if (!draft.welcome_title.trim() || !draft.birthday_title.trim()) { setStatus({ tone: "error", text: "Nama voucher tidak boleh kosong." }); return; }
     if (welcomeDays === null) { setStatus({ tone: "error", text: "Masa berlaku voucher welcome harus 1 sampai 365 hari." }); return; }
     setSaving(true);
     setStatus(null);
     try {
       const { data, error } = await getSupabaseClient().from("voucher_settings")
-        .update({ welcome_enabled: draft.welcome_enabled, welcome_percent: welcomePercent, welcome_valid_days: welcomeDays, birthday_enabled: draft.birthday_enabled, birthday_percent: birthdayPercent })
+        .update({ welcome_enabled: draft.welcome_enabled, welcome_percent: welcomePercent, welcome_valid_days: welcomeDays, birthday_enabled: draft.birthday_enabled, birthday_percent: birthdayPercent, welcome_title: draft.welcome_title.trim(), welcome_detail: draft.welcome_detail.trim(), birthday_title: draft.birthday_title.trim(), birthday_detail: draft.birthday_detail.trim() })
         .eq("id", true).select(COLUMNS).maybeSingle();
       if (error) throw error;
       // RLS turns a not-allowed update into "0 rows" instead of an error
@@ -95,7 +99,9 @@ export default function AdminAutoVouchers() {
               <label className="field"><span>DISKON (%)</span><input type="number" inputMode="numeric" min={1} max={100} step={1} required value={draft.welcome_percent} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_percent", event.target.value)} /></label>
               <label className="field"><span>BERLAKU (HARI)</span><input type="number" inputMode="numeric" min={1} max={365} step={1} required value={draft.welcome_valid_days} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_valid_days", event.target.value)} /></label>
             </div>
-            <p className="admin-auto-preview">Member menerima <b>Voucher Welcome {draft.welcome_percent || "…"}%</b>, berlaku {draft.welcome_valid_days || "…"} hari.</p>
+            <label className="field admin-auto-single"><span>NAMA VOUCHER (PAKAI {"{persen}"} UNTUK ANGKA DISKON)</span><input value={draft.welcome_title} maxLength={80} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_title", event.target.value)} /></label>
+            <label className="field admin-auto-single"><span>DESKRIPSI (APA YANG DIDAPAT & CARA PAKAI)</span><textarea rows={3} maxLength={240} value={draft.welcome_detail} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_detail", event.target.value)} /></label>
+            <div className="admin-auto-preview"><small>YANG DILIHAT MEMBER</small><b>{fill(draft.welcome_title, draft.welcome_percent)}</b><span>{fill(draft.welcome_detail, draft.welcome_percent)}</span><em>Berlaku {draft.welcome_valid_days || "…"} hari sejak akun diverifikasi.</em></div>
           </section>
 
           <section className={`admin-auto-item${draft.birthday_enabled ? "" : " is-off"}`} aria-labelledby="auto-birthday">
@@ -105,7 +111,9 @@ export default function AdminAutoVouchers() {
               <Switch on={draft.birthday_enabled} label="Voucher ulang tahun" onToggle={() => set("birthday_enabled", !draft.birthday_enabled)} />
             </div>
             <label className="field admin-auto-single"><span>DISKON (%)</span><input type="number" inputMode="numeric" min={1} max={100} step={1} required value={draft.birthday_percent} disabled={!draft.birthday_enabled} onChange={(event) => set("birthday_percent", event.target.value)} /></label>
-            <p className="admin-auto-preview">Member menerima <b>Voucher Ulang Tahun {draft.birthday_percent || "…"}%</b>. Hanya untuk member yang mengisi tanggal lahir saat daftar.</p>
+            <label className="field admin-auto-single"><span>NAMA VOUCHER (PAKAI {"{persen}"} UNTUK ANGKA DISKON)</span><input value={draft.birthday_title} maxLength={80} disabled={!draft.birthday_enabled} onChange={(event) => set("birthday_title", event.target.value)} /></label>
+            <label className="field admin-auto-single"><span>DESKRIPSI (APA YANG DIDAPAT & CARA PAKAI)</span><textarea rows={3} maxLength={240} value={draft.birthday_detail} disabled={!draft.birthday_enabled} onChange={(event) => set("birthday_detail", event.target.value)} /></label>
+            <div className="admin-auto-preview"><small>YANG DILIHAT MEMBER</small><b>{fill(draft.birthday_title, draft.birthday_percent)}</b><span>{fill(draft.birthday_detail, draft.birthday_percent)}</span><em>Hanya untuk member yang mengisi tanggal lahir saat daftar.</em></div>
           </section>
 
           {status && <p className={`notice${status.tone === "error" ? " notice-error" : ""}`} role={status.tone === "error" ? "alert" : "status"}>{status.text}</p>}

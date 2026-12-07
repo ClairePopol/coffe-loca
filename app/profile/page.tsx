@@ -131,6 +131,28 @@ export default function ProfilePage() {
     return () => { active = false; };
   }, [loadPanels]);
 
+  // Stamps the cashier gives show up by themselves: re-read the member's stamp total every few seconds while the page is
+  // visible (and right when the tab/app comes back to the front), so nobody has to refresh to see a new stamp.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    const sync = async () => {
+      if (document.visibilityState !== "visible") return;
+      const { data } = await getSupabaseClient().from("profiles").select("stamps").eq("id", user.id).maybeSingle();
+      if (cancelled || !data) return;
+      setProfile((current) => {
+        const next = data.stamps ?? 0;
+        if (next === current.stamps) return current;
+        if (next > current.stamps) navigator.vibrate?.(80);
+        return { ...current, stamps: next };
+      });
+    };
+    const timer = window.setInterval(sync, 5000);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("focus", sync);
+    return () => { cancelled = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", sync); window.removeEventListener("focus", sync); };
+  }, [user]);
+
   // While a voucher QR is on screen: re-check every 3s so the member sees when the cashier has redeemed it.
   useEffect(() => {
     if (!shownVoucher || voucherRedeemed || !user) return;
