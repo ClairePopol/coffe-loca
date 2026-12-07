@@ -43,11 +43,14 @@ const isMissing = (error: { code?: string; message?: string } | null) =>
 /** Own registrations (with the event) for a signed-in member; for visitors only whether the feature exists:
  *  anon gets "permission denied" when the table is there, "not found" when the SQL hasn't run yet. */
 export async function fetchMyRegistrations(supabase: SupabaseClient, signedIn: boolean): Promise<Registrations> {
-  const { data, error } = signedIn
-    ? await supabase.from("event_registrations").select("event_id, created_at, event:events(id, title, detail, event_date, time_text, fee)").order("created_at", { ascending: true })
+  // Own rows only: staff (Admin Store ke atas) may read everyone's registrations for the admin list, so without this
+  // filter their MY EVENT would show every member's events.
+  const userId = signedIn ? (await supabase.auth.getSession()).data.session?.user.id : undefined;
+  const { data, error } = signedIn && userId
+    ? await supabase.from("event_registrations").select("event_id, created_at, event:events(id, title, detail, event_date, time_text, fee)").eq("member_id", userId).order("created_at", { ascending: true })
     : await supabase.from("event_registrations").select("id").limit(1);
   if (isMissing(error)) return { ready: true, enabled: false, list: [] };
-  return { ready: true, enabled: true, list: signedIn && !error ? ((data ?? []) as unknown as MyRegistration[]) : [] };
+  return { ready: true, enabled: true, list: signedIn && userId && !error ? ((data ?? []) as unknown as MyRegistration[]) : [] };
 }
 
 /** Registered events that haven't passed yet, soonest first. */
