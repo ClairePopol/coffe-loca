@@ -1231,3 +1231,10 @@
 .lb-medals .px-sprite { width:auto; height:16px; }
 
 .player-search-heading { padding:6px 8px 4px; color:var(--px-purple); font-family:var(--px-label); font-size:9px; letter-spacing:.14em; cursor:default; }
+
+/* Produk → bulk import / export Excel */
+.admin-bulk { display:grid; gap:10px; margin:10px 0; }
+.admin-bulk-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.admin-bulk-preview { display:grid; gap:8px; padding:12px 14px; border:1.5px solid var(--line); border-radius:var(--radius); background:#fff; }
+.admin-bulk-preview p { margin:0; }
+.admin-bulk-errors { margin:0; padding:0 0 0 18px; max-height:180px; overflow-y:auto; overscroll-behavior:contain; font-size:13px; color:var(--red); }

@@ -7,6 +7,7 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import PhotoCropper from "@/components/PhotoCropper";
 import AdminStoreHistory from "@/components/AdminStoreHistory";
 import AdminStoreMembers from "@/components/AdminStoreMembers";
+import AdminStoreBulk from "@/components/AdminStoreBulk";
 import AdminEvents from "@/components/AdminEvents";
 import {
   DEFAULT_CATEGORIES, LOW_STOCK, ORDER_COLUMNS, ORDER_STATUS, PRODUCT_COLUMNS, type Category, type Order, type OrderStatus, type Product, type StoreCategory,
@@ -263,6 +264,7 @@ export default function AdminStore({ userId }: { userId: string }) {
             <button type="button" className="btn-primary" onClick={() => startEdit(null)}><span>TAMBAH PRODUK</span><i className="arrow-icon" aria-hidden="true" /></button>
           </div>
         )}
+        {!draft && <AdminStoreBulk products={products} categories={categories} userId={userId} onDone={load} onStatus={setStatus} />}
         {draft && (
           <form className="admin-product-form" onSubmit={saveProduct}>
             <h3>{draft.id ? "Edit produk" : "Produk baru"}</h3>
