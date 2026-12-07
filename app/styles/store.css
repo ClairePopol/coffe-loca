@@ -1064,10 +1064,25 @@
   .store-contact-links a { flex:1; justify-content:center; padding:10px 4px; }
 }
 
-/* EVENT tab: who signed up (names open the player card) */
-.event-participants { display:grid; gap:6px; margin:10px 0 4px; }
-.event-participants small { color:var(--px-purple); font-family:var(--px-label); font-size:9px; letter-spacing:.1em; }
-.event-participants ul { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
-.event-participants button { padding:4px 9px; border:0; color:var(--px-line); background:#fff; box-shadow:var(--px-frame-2); font-family:var(--font); font-size:12px; font-weight:700; cursor:pointer; }
-.event-participants button:hover { color:#fff; background:var(--px-purple); }
-.event-participants-more { padding:4px 4px; color:var(--px-purple); font-size:12px; font-weight:700; }
+/* EVENT tab: participants = one compact row on the card (overlapping faces + count), full list in a popup */
+.event-participants { margin:10px 0 4px; }
+.event-participants-row { display:flex; align-items:center; gap:12px; width:100%; max-width:440px; padding:6px 10px 6px 6px; border:0; color:var(--px-line); background:#fff; box-shadow:var(--px-frame-2); font-family:var(--font); text-align:left; cursor:pointer; transition:transform .12s steps(2),background .12s; }
+.event-participants-row:hover { background:#fff6d8; transform:translateY(-2px); }
+.event-faces { display:inline-flex; flex:none; }
+.event-faces .player-avatar { box-shadow:0 0 0 2px #fff,var(--px-frame-2); }
+.event-faces .player-avatar+.player-avatar { margin-left:-5px; }
+.event-participants .player-avatar.is-small { width:28px; height:28px; font-size:11px; }
+.event-participants-count { flex:1; min-width:0; font-size:12px; font-weight:800; letter-spacing:.04em; white-space:nowrap; }
+.event-participants-count b { font-size:15px; }
+.event-participants-count em { color:var(--px-purple); font-style:normal; }
+.event-participants-all { flex:none; padding:5px 9px; color:#fff; background:var(--px-purple); font-family:var(--px-label); font-size:9px; font-style:normal; letter-spacing:.08em; }
+.event-participants-row:hover .event-participants-all { background:var(--px-red); }
+.participants-sheet { max-width:460px; max-height:84svh; overflow-y:auto; overscroll-behavior:contain; }
+.participants-sheet h2 { margin:6px 0 2px; font-size:22px; }
+.participants-total { margin:0 0 10px; color:var(--muted-2); font-size:13px; }
+.participants-search { width:100%; margin:0 0 10px; padding:10px 12px; border:0; background:#fff; box-shadow:var(--px-frame-2); font:inherit; font-size:14px; }
+.participants-list { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.participants-list button { display:flex; align-items:center; gap:12px; width:100%; padding:7px 10px; border:0; color:var(--px-line); background:var(--sand); font:inherit; font-size:14px; font-weight:700; text-align:left; cursor:pointer; }
+.participants-list button:hover { color:#fff; background:var(--px-purple); }
+.participants-list .player-avatar.is-small { width:30px; height:30px; font-size:11px; }
+.participants-empty { padding:10px; color:var(--muted-2); font-size:13px; }

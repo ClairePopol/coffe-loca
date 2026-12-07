@@ -8,6 +8,7 @@ import PixelKitsune from "@/components/store/PixelKitsune";
 import OfficialArt from "@/components/events/OfficialArt";
 import { PODIUM } from "@/components/store/TrophyCabinet";
 import PlayerPreview from "@/components/store/PlayerPreview";
+import EventParticipants, { type Participant } from "@/components/events/EventParticipants";
 import { EVENT_ART } from "@/lib/eventArt";
 import { CATEGORY_COLUMNS, EVENT_COLUMNS, dateParts, eventsError, feeLabel, safeHttpUrl, type EventCategory, type EventItem } from "@/lib/events";
 
@@ -66,7 +67,6 @@ export default function EventsBoard({ data, registration }: { data: EventsData; 
     return () => { cancelled = true; };
   }, []);
   // Who signed up (event_participants(); public): names open the player card. Missing function → no list.
-  type Participant = { tag: string; full_name: string };
   const [participants, setParticipants] = useState<Map<number, { list: Participant[]; total: number }>>(new Map());
   const [previewTag, setPreviewTag] = useState<string | null>(null);
   const registrationIds = registration?.ids;
@@ -75,9 +75,9 @@ export default function EventsBoard({ data, registration }: { data: EventsData; 
     getSupabaseClient().rpc("event_participants").then(({ data, error }) => {
       if (cancelled || error) return;
       const byEvent = new Map<number, { list: Participant[]; total: number }>();
-      for (const row of (data ?? []) as { event_id: number; tag: string; full_name: string; total: number }[]) {
+      for (const row of (data ?? []) as { event_id: number; tag: string; full_name: string; avatar_url: string | null; total: number }[]) {
         const entry = byEvent.get(row.event_id) ?? { list: [], total: row.total };
-        entry.list.push({ tag: row.tag, full_name: row.full_name });
+        entry.list.push({ tag: row.tag, full_name: row.full_name, avatar_url: row.avatar_url });
         byEvent.set(row.event_id, entry);
       }
       setParticipants(byEvent);
@@ -110,13 +110,7 @@ export default function EventsBoard({ data, registration }: { data: EventsData; 
             </ol>
           )}
           {!isPast && (participants.get(event.id)?.total ?? 0) > 0 && (
-            <div className="event-participants">
-              <small>PESERTA ({participants.get(event.id)!.total})</small>
-              <ul>
-                {participants.get(event.id)!.list.map((who) => <li key={who.tag}><button type="button" onClick={() => setPreviewTag(who.tag)}>{who.full_name}</button></li>)}
-                {participants.get(event.id)!.total > participants.get(event.id)!.list.length && <li className="event-participants-more">+{participants.get(event.id)!.total - participants.get(event.id)!.list.length} lainnya</li>}
-              </ul>
-            </div>
+            <EventParticipants list={participants.get(event.id)!.list} total={participants.get(event.id)!.total} title={event.title} onPick={setPreviewTag} />
           )}
           <span className="event-foot">
             {fee && <b className="event-fee"><PixelSprite name="cash" className="px-cash" />{fee}</b>}
