@@ -1231,14 +1231,3 @@
 .lb-medals .px-sprite { width:auto; height:16px; }
 
 .player-search-heading { padding:6px 8px 4px; color:var(--px-purple); font-family:var(--px-label); font-size:9px; letter-spacing:.14em; cursor:default; }
-
-/* "Apa itu LOCA Point?" */
-.loca-point-info { max-width:760px; margin:0 auto 22px; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame-2); }
-.loca-point-info summary { padding:11px 16px; color:var(--px-yellow); font-family:var(--px-label); font-size:11px; letter-spacing:.1em; list-style:none; cursor:pointer; }
-.loca-point-info summary::-webkit-details-marker { display:none; }
-.loca-point-info summary::after { content:" ▾"; }
-.loca-point-info[open] summary::after { content:" ▴"; }
-.loca-point-info>div { display:grid; gap:10px; padding:2px 16px 16px; font-size:14px; line-height:1.6; }
-.loca-point-info p { margin:0; color:rgba(255,255,255,.85); }
-.loca-point-info ul { display:grid; gap:6px; margin:0; padding-left:18px; color:rgba(255,255,255,.88); }
-.loca-point-info b { color:var(--px-yellow); }

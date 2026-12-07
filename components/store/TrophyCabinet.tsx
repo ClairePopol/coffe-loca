@@ -66,7 +66,6 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
         <span>Bisa ditukar hadiah di Loca Mart · penukaran segera hadir</span>
         <em className="trophy-played"><PixelSprite name="cursor" /> TOTAL EVENT PLAYED <b>{totals?.events_played ?? 0}</b></em>
       </div>
-      <LocaPointInfo />
       <div className="trophy-head">
         <h2 id="trophy-title"><small>LEMARI PIALA</small>Koleksi penghargaan</h2>
         <span className="trophy-counts">
@@ -205,24 +204,5 @@ function EventHistory() {
         </ul>
       )}
     </div>
-  );
-}
-
-/** "Apa itu LOCA Point?": how points are earned and spent (shown under the balance on the profile). */
-export function LocaPointInfo({ className = "" }: { className?: string }) {
-  return (
-    <details className={`loca-point-info ${className}`}>
-      <summary>Apa itu LOCA Point?</summary>
-      <div>
-        <p><b>LOCA Point</b> adalah poin hadiah dari Loca Mart untuk player yang aktif ikut event.</p>
-        <ul>
-          <li><b>Ikut event = dapat LOCA Point</b> (umumnya +1), otomatis untuk semua peserta setelah admin menyimpan hasil event. Jumlahnya diatur admin per event.</li>
-          <li><b>Juara 1 dapat lebih banyak</b> (umumnya +2, tidak ditambah dengan poin ikut). Admin juga bisa memberi bonus LOCA Point tambahan untuk juara.</li>
-          <li>Piala &amp; medali (juara 1 · 2 · 3) hanya <b>koleksi di lemari</b>, tidak menambah LOCA Point.</li>
-          <li>LOCA Point <b>bisa ditukar hadiah</b> di Loca Mart (penukaran segera hadir). Saldo tidak kedaluwarsa.</li>
-        </ul>
-        <p>Salah hitung? Hubungi admin Loca Mart, mereka bisa menambah atau mengoreksi LOCA Point-mu.</p>
-      </div>
-    </details>
   );
 }
