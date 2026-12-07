@@ -34,8 +34,8 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
   const [draftPodium, setDraftPodium] = useState<Record<number, Record<number, string>>>({});
   // optional bonus LOCA Point per place (on top of the automatic 1 / 2), `${event}` → { place → amount as typed }
   const [bonuses, setBonuses] = useState<Record<number, Record<number, string>>>({});
-  // LOCA Point rule per event as typed in the result panel: peserta (default 1) and juara 1 (default 2)
-  const [rule, setRule] = useState<Record<number, { part?: string; first?: string }>>({});
+  // LOCA Point every participant gets for an event, as typed in the result panel (default 1); juara 1 always gets 2
+  const [rule, setRule] = useState<Record<number, { part?: string }>>({});
   const [savedBonus, setSavedBonus] = useState<Map<number, Record<number, number>>>(new Map());
   const [resultBusy, setResultBusy] = useState<number | null>(null);
   const [openRegs, setOpenRegs] = useState<number | null>(null);
@@ -92,15 +92,15 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
     const item = events.find((e) => e.id === eventId);
     const typedRule = rule[eventId] ?? {};
     const part = Math.trunc(Number(typedRule.part ?? item?.participation_points ?? 1)) || 1;
-    const firstPts = Math.trunc(Number(typedRule.first ?? item?.first_place_points ?? 2)) || 2;
-    if (part < 1 || part > 100 || firstPts < 1 || firstPts > 100) { setResultBusy(null); setStatus({ tone: "error", text: "LOCA Point peserta dan juara 1 harus 1 sampai 100." }); return; }
+    const firstPts = 2;
+    if (part < 1 || part > 100) { setResultBusy(null); setStatus({ tone: "error", text: "LOCA Point peserta harus 1 sampai 100." }); return; }
     const bonus = (place: number) => Math.max(0, Math.min(1000, Math.trunc(Number(typed[place] ?? savedBonus.get(eventId)?.[place] ?? 0)) || 0));
     const { error } = await getSupabaseClient().rpc("finalize_event_results", { p_event_id: eventId, p_first: pick[1] || null, p_second: pick[2] || null, p_third: pick[3] || null, p_bonus1: bonus(1), p_bonus2: bonus(2), p_bonus3: bonus(3), p_participation: part, p_first_points: firstPts });
     if (error) setStatus({ tone: "error", text: errorMessage(error, "Hasil event gagal disimpan.") });
     else {
       setPodiums((now) => new Map(now ?? []).set(eventId, Object.fromEntries(Object.entries(pick).filter(([, id]) => id))));
       setSavedBonus((now) => new Map(now).set(eventId, { 1: bonus(1), 2: bonus(2), 3: bonus(3) }));
-      setEvents((list) => list.map((e) => (e.id === eventId ? { ...e, participation_points: part, first_place_points: firstPts } : e)));
+      setEvents((list) => list.map((e) => (e.id === eventId ? { ...e, participation_points: part } : e)));
       setStatus({ tone: "ok", text: `Hasil event disimpan. Semua peserta dapat ${part} LOCA Point, juara 1 dapat ${firstPts} LOCA Point (+ bonus kalau diisi).` });
     }
     setResultBusy(null);
@@ -291,10 +291,9 @@ export default function AdminEvents({ userId, onCount }: { userId: string; onCou
                     return (
                       <div className="admin-result">
                         <strong>HASIL EVENT</strong>
-                        <p>Atur LOCA Point event ini, lalu pilih juara (1 orang per juara). Kotak <b>+ BONUS</b> di kanan juara = LOCA Point tambahan untuk juara itu (opsional).</p>
+                        <p>Atur LOCA Point untuk peserta, lalu pilih juara (1 orang per juara, juara 1 dapat <b>2 LOCA Point</b>). Kotak <b>+ BONUS</b> di kanan juara = LOCA Point tambahan untuk juara itu (opsional).</p>
                         <div className="admin-result-rule">
                           <label className="field"><span>PESERTA DAPAT (LOCA POINT)</span><input type="number" min={1} max={100} step={1} inputMode="numeric" value={rule[item.id]?.part ?? String(item.participation_points ?? 1)} onChange={(e) => setRule((r) => ({ ...r, [item.id]: { ...(r[item.id] ?? {}), part: e.target.value } }))} /></label>
-                          <label className="field"><span>JUARA 1 DAPAT (LOCA POINT)</span><input type="number" min={1} max={100} step={1} inputMode="numeric" value={rule[item.id]?.first ?? String(item.first_place_points ?? 2)} onChange={(e) => setRule((r) => ({ ...r, [item.id]: { ...(r[item.id] ?? {}), first: e.target.value } }))} /></label>
                         </div>
                         {([1, 2, 3] as const).map((place) => (
                           <div key={place} className="admin-result-row">
