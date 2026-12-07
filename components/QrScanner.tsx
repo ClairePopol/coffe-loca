@@ -8,6 +8,25 @@ type Phase = "starting" | "scanning" | "success" | "error";
 
 const READER_ID = "loca-qr-reader";
 
+/** Index of the main rear camera in the list html5-qrcode returns (by label; labels exist once permission is granted).
+ *  `facingMode: "environment"` alone picks the wrong lens (or the front camera) on some phones, which is why the scanner
+ *  used to show the wrong camera until "Ganti kamera" was pressed. Returns -1 when the labels say nothing. */
+function pickRearCamera(list: { id: string; label: string }[]) {
+  const score = (label: string) => {
+    const l = label.toLowerCase();
+    if (/front|depan|user|selfie|facetime/.test(l)) return -100;
+    let value = 0;
+    if (/back|rear|belakang|environment|world/.test(l)) value += 10;
+    if (/ultra|wide|tele|macro|depth|zoom|infrared|ir\b/.test(l)) value -= 6;
+    if (/camera2 0|camera 0|\b0\b/.test(l)) value += 2;   // Android: the main back camera is usually index 0
+    return value;
+  };
+  let best = -1;
+  let bestScore = 0;
+  list.forEach((camera, index) => { const value = score(camera.label); if (value > bestScore) { best = index; bestScore = value; } });
+  return best;
+}
+
 export default function QrScanner({ onResult, onClose }: Props) {
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const doneRef = useRef(false);
@@ -17,6 +36,7 @@ export default function QrScanner({ onResult, onClose }: Props) {
   const [error, setError] = useState("");
   const [cameras, setCameras] = useState<{ id: string; label: string }[]>([]);
   const [cameraIndex, setCameraIndex] = useState<number | null>(null);
+  const activeIndex = useRef(0);
   const [torchSupported, setTorchSupported] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -43,31 +63,30 @@ export default function QrScanner({ onResult, onClose }: Props) {
         // Ask for the camera permission right away (this effect runs from the tap that opened the scanner), instead of
         // leaving it to html5-qrcode's own start / camera listing — on some phones the prompt only showed up after
         // pressing "Ganti kamera". The probe stream is closed at once; the scanner then reuses the granted permission.
-        // Only when the permission is not granted yet: with it already granted the probe would open the camera twice
-        // (probe, then the scanner), which made the black "starting" screen last longer for nothing.
-        if (navigator.mediaDevices?.getUserMedia) {
-          let granted = false;
-          try { granted = (await navigator.permissions.query({ name: "camera" as PermissionName })).state === "granted"; } catch { /* Safari: no camera entry */ }
-          if (!granted) {
-            const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-            probe.getTracks().forEach((track) => track.stop());
-          }
-        }
         if (cancelled) return;
         const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
         if (cancelled) return;
         instance = new Html5Qrcode(READER_ID, { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], verbose: false });
         scannerRef.current = instance;
-        const camera = cameraIndex !== null && cameras[cameraIndex] ? cameras[cameraIndex].id : { facingMode: "environment" };
+        // Listing the cameras also asks for the camera permission right now (not only after "Ganti kamera").
+        let list = cameras;
+        if (list.length === 0) {
+          list = await Html5Qrcode.getCameras();
+          if (cancelled) return;
+          setCameras(list);
+        }
+        let camera: string | { facingMode: string } = { facingMode: "environment" };
+        if (cameraIndex !== null && list[cameraIndex]) { activeIndex.current = cameraIndex; camera = list[cameraIndex].id; }
+        else {
+          const rear = pickRearCamera(list);
+          if (rear >= 0) { activeIndex.current = rear; camera = list[rear].id; }
+        }
         await instance.start(camera, { fps: 12, aspectRatio: 1 }, (text) => finish(text), () => undefined);
         if (cancelled) { await instance.stop().catch(() => undefined); return; }
         setPhase("scanning");
         try {
           setTorchSupported(Boolean(instance.getRunningTrackCameraCapabilities().torchFeature().isSupported()));
         } catch { setTorchSupported(false); }
-        if (cameras.length === 0) {
-          Html5Qrcode.getCameras().then((list) => { if (!cancelled) setCameras(list); }).catch(() => undefined);
-        }
       } catch (err) {
         if (cancelled) return;
         const message = String(err instanceof Error ? err.message : err);
@@ -107,7 +126,7 @@ export default function QrScanner({ onResult, onClose }: Props) {
 
   function switchCamera() {
     if (cameras.length < 2) return;
-    setCameraIndex((index) => ((index ?? 0) + 1) % cameras.length);
+    setCameraIndex((index) => (((index ?? activeIndex.current) + 1) % cameras.length));
   }
 
   async function scanFromPhoto(event: ChangeEvent<HTMLInputElement>) {
