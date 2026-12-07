@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LEGENDS, LEGEND_SETS, legendByCode, legendImage, legendShortName, type Legend } from "@/lib/riftbound";
 import { useScrollLock } from "@/lib/useScrollLock";
 import PixelSprite from "@/components/store/PixelSprite";
+import { useConfirm } from "@/components/ConfirmDialog";
 
 /** /store/counter: a scratch-pad counter for two Riftbound players during a game. Nobody needs an account and nothing
  *  is sent anywhere: names, champions, score and XP live in this browser only (localStorage). Each side's background is
@@ -33,8 +34,12 @@ export default function RiftboundCounter() {
   const [state, setState] = useState<State>(fresh);
   const [loaded, setLoaded] = useState(false);
   const [picking, setPicking] = useState<0 | 1 | null>(null);
-  const [first, setFirst] = useState<string>("");
-  const [confirmReset, setConfirmReset] = useState(false);
+  // who goes first: `roll` animates the draw (names flash alternately and slow down), `firstIdx` keeps the result
+  const [roll, setRoll] = useState<{ lit: 0 | 1; done: boolean } | null>(null);
+  const [firstIdx, setFirstIdx] = useState<0 | 1 | null>(null);
+  const rollTimer = useRef<number | undefined>(undefined);
+  const [confirm, confirmDialog] = useConfirm();
+  useEffect(() => () => window.clearTimeout(rollTimer.current), []);
 
   useEffect(() => { setState(loadState()); setLoaded(true); }, []);
   useEffect(() => { if (loaded) localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }, [state, loaded]);
@@ -59,14 +64,38 @@ export default function RiftboundCounter() {
   }, []);
   const bump = (index: 0 | 1, key: "score" | "xp", delta: number) => patch(index, { [key]: Math.max(0, Math.min(99, state.players[index][key] + delta)) });
 
-  function reset(keepNames: boolean) {
-    setState((current) => ({ ...fresh(), target: current.target, flipTop: current.flipTop, players: current.players.map((p, i) => ({ ...fresh().players[i], ...(keepNames ? { name: p.name, champion: p.champion } : {}) })) as [Side, Side] }));
-    setFirst(""); setConfirmReset(false);
+  async function askReset() {
+    const ok = await confirm({ title: "Yakin mau reset score dan XP?", message: "Skor dan XP kedua player kembali ke 0. Nama dan champion tetap.", confirmLabel: "YA, RESET", cancelLabel: "BATAL", tone: "danger" });
+    if (!ok) return;
+    setState((current) => ({ ...current, players: current.players.map((p) => ({ ...p, score: 0, xp: 0 })) as [Side, Side] }));
+    setFirstIdx(null);
   }
-  function flip() {
-    const pick = Math.random() < 0.5 ? 0 : 1;
-    setFirst(`${state.players[pick].name || `Player ${pick + 1}`} jalan duluan`);
+
+  /** ACAK GILIRAN: the two sides light up alternately, slowing down like a roulette, and stop on the one that goes first. */
+  function draw() {
+    window.clearTimeout(rollTimer.current);
+    const pick: 0 | 1 = Math.random() < 0.5 ? 0 : 1;
+    const steps = 16 + Math.floor(Math.random() * 6);
+    const startLit = ((pick - steps) % 2 + 2) % 2 as 0 | 1;
+    setFirstIdx(null);
+    setRoll({ lit: startLit, done: false });
+    let n = 0;
+    let delay = 70;
+    const tick = () => {
+      n += 1;
+      const lit = ((startLit + n) % 2) as 0 | 1;
+      if (n >= steps) {
+        setRoll({ lit, done: true });
+        setFirstIdx(lit);
+        return;
+      }
+      setRoll({ lit, done: false });
+      delay *= 1.13;
+      rollTimer.current = window.setTimeout(tick, delay);
+    };
+    rollTimer.current = window.setTimeout(tick, delay);
   }
+  const closeRoll = () => { window.clearTimeout(rollTimer.current); setRoll(null); };
 
   const winner = state.players[0].score >= state.target && state.players[0].score > state.players[1].score ? 0 : state.players[1].score >= state.target && state.players[1].score > state.players[0].score ? 1 : null;
 
@@ -76,14 +105,11 @@ export default function RiftboundCounter() {
         <span className="rbc-title"><PixelSprite name="cursor" /> COUNTER RIFTBOUND</span>
         <span className="rbc-actions">
           <label className="rbc-target">MENANG DI <input type="number" min={1} max={30} inputMode="numeric" value={state.target} onChange={(e) => setState((s) => ({ ...s, target: Math.max(1, Math.min(30, Math.trunc(Number(e.target.value)) || 1)) }))} aria-label="Skor untuk menang" /></label>
-          <button type="button" onClick={flip}>ACAK GILIRAN</button>
+          <button type="button" onClick={draw}>ACAK GILIRAN</button>
           <button type="button" className={state.flipTop ? "is-on" : ""} aria-pressed={state.flipTop} onClick={() => setState((s) => ({ ...s, flipTop: !s.flipTop }))} title="Putar Player 1 menghadap lawan di seberang meja">MODE MEJA</button>
-          {confirmReset
-            ? <><button type="button" className="is-danger" onClick={() => reset(true)}>YA, RESET SKOR</button><button type="button" onClick={() => setConfirmReset(false)}>BATAL</button></>
-            : <button type="button" onClick={() => setConfirmReset(true)}>RESET</button>}
+          <button type="button" onClick={askReset}>RESET</button>
         </span>
       </div>
-      {first && <p className="rbc-first" role="status">{first}</p>}
 
       <div className={`rbc-board${state.flipTop ? " is-table" : ""}`}>
         {([0, 1] as const).map((index) => {
@@ -100,6 +126,7 @@ export default function RiftboundCounter() {
                   <input className="rbc-name" value={side.name} maxLength={24} onChange={(e) => patch(index, { name: e.target.value })} onFocus={(e) => e.currentTarget.select()} aria-label={`Nama player ${index + 1}`} />
                   <button type="button" className="rbc-champ" onClick={() => setPicking(index)}>{legend ? legendShortName(legend) : "PILIH CHAMPION"}<i aria-hidden="true">▾</i></button>
                 </div>
+                {firstIdx === index && !won && <p className="rbc-first-badge"><PixelSprite name="cursor" /> JALAN DULUAN</p>}
                 {won && <p className="rbc-win">{side.name || `Player ${index + 1}`} MENANG!</p>}
                 <div className="rbc-score">
                   <button type="button" className="rbc-btn" onClick={() => bump(index, "score", -1)} aria-label={`Kurangi skor ${side.name}`}>−</button>
@@ -117,6 +144,20 @@ export default function RiftboundCounter() {
         })}
         <span className="rbc-vs" aria-hidden="true">VS</span>
       </div>
+      {confirmDialog}
+      {roll && (
+        <div className="store-overlay rbc-roll-overlay" role="dialog" aria-modal="true" aria-label="Acak giliran" onClick={(event) => { if (event.target === event.currentTarget && roll.done) closeRoll(); }}>
+          <div className="store-sheet rbc-roll">
+            <span className="eyebrow"><i /> {roll.done ? "HASIL" : "MENGACAK GILIRAN…"}</span>
+            <div className="rbc-roll-names" aria-live="polite">
+              {([0, 1] as const).map((i) => <span key={i} className={`rbc-roll-name${roll.lit === i ? " is-lit" : ""}${roll.done && roll.lit === i ? " is-final" : ""}`}>{state.players[i].name || `Player ${i + 1}`}</span>)}
+            </div>
+            <span className={`rbc-coin${roll.done ? " is-done" : ""}`} aria-hidden="true"><PixelSprite name="coin" /></span>
+            <p className="rbc-roll-result">{roll.done ? `${state.players[roll.lit].name || `Player ${roll.lit + 1}`} jalan duluan!` : "\u00a0"}</p>
+            <button type="button" className="btn-red" onClick={closeRoll} disabled={!roll.done}>{roll.done ? "MULAI MAIN" : "…"}</button>
+          </div>
+        </div>
+      )}
       {picking !== null && <ChampionPicker onClose={() => setPicking(null)} current={state.players[picking].champion} onPick={(code) => { patch(picking, { champion: code }); setPicking(null); }} />}
     </section>
   );
