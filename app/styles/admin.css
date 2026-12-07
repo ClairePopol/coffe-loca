@@ -567,7 +567,7 @@
 .admin-member-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .admin-member-top strong { display:block; font-size:18px; }
 .admin-member-top small { color:var(--muted-2); }
-.admin-member-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; }
+.admin-member-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0; }
 .admin-member-stats div { padding:10px; border-radius:var(--radius); background:#fff; text-align:center; }
 .admin-member-stats dt { color:var(--muted-2); font-size:9px; font-weight:800; letter-spacing:.1em; }
 .admin-member-stats dd { margin:4px 0 0; font-size:22px; font-weight:800; }
@@ -582,4 +582,4 @@
 .admin-member-list small { color:var(--muted-2); font-size:12px; }
 .admin-member-list b { color:var(--green, #1f8f4e); }
 .admin-member-list b.is-minus { color:var(--red); }
-@media (max-width:600px) { .admin-member-stats { grid-template-columns:repeat(2,1fr); } .admin-member-adjust { grid-template-columns:1fr; } }
+@media (max-width:600px) { .admin-member-stats { grid-template-columns:repeat(3,1fr); } .admin-member-adjust { grid-template-columns:1fr; } }

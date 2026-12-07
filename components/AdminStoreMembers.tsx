@@ -9,7 +9,7 @@ import { formatPhone } from "@/lib/phone";
 /** Admin Store ke atas → Member: find a member, see their LOCA MART balance, awards and point history, add / deduct
  *  points (a note is required; the change stays in their history) and take a medal / trophy back
  *  (supabase/store-event-results.sql: store_member_search / store_member_detail / give_store_points / delete_store_award). */
-type Hit = { member_id: string; full_name: string; contact: string; balance: number; first_place: number; second_place: number; third_place: number };
+type Hit = { member_id: string; full_name: string; contact: string; balance: number; first_place: number; second_place: number; third_place: number; events_played: number };
 type Detail = { awards: { id: number; place: 1 | 2 | 3; event_title: string | null; event_date: string | null }[]; logs: { id: number; points: number; reason: string; note: string | null; created_at: string }[]; carried: number };
 const PLACE = { 1: "Piala emas · Juara 1", 2: "Medali emas · Juara 2", 3: "Medali perak · Juara 3" } as const;
 const dateId = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
@@ -97,6 +97,7 @@ export default function AdminStoreMembers() {
           </div>
           <dl className="admin-member-stats">
             <div><dt>POINT</dt><dd>{picked.balance}</dd></div>
+            <div><dt>EVENT PLAYED</dt><dd>{picked.events_played}</dd></div>
             <div><dt>PIALA EMAS</dt><dd>{picked.first_place}</dd></div>
             <div><dt>MEDALI EMAS</dt><dd>{picked.second_place}</dd></div>
             <div><dt>MEDALI PERAK</dt><dd>{picked.third_place}</dd></div>

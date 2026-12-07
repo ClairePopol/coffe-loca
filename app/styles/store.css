@@ -1086,3 +1086,25 @@
 .participants-list button:hover { color:#fff; background:var(--px-purple); }
 .participants-list .player-avatar.is-small { width:30px; height:30px; font-size:11px; }
 .participants-empty { padding:10px; color:var(--muted-2); font-size:13px; }
+
+/* Total Event Played (own profile score box + player card) */
+.trophy-played { display:inline-flex; align-items:center; gap:8px; margin-top:6px; padding:5px 12px; color:var(--px-line); background:var(--px-cyan); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:10px; font-style:normal; letter-spacing:.08em; }
+.trophy-played .px-sprite,.player-played .px-sprite { width:7px; height:10px; }
+.trophy-played b { font-family:var(--font); font-size:16px; font-weight:800; }
+.player-played { display:flex; align-items:center; justify-content:center; gap:8px; margin:14px 0 0; padding:7px 12px; color:var(--px-line); background:var(--px-cyan); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:10px; letter-spacing:.08em; }
+.player-played b { font-family:var(--font); font-size:17px; font-weight:800; }
+
+/* Phones: event card = date as a compact badge on top (full-width text), one-line participants row that never clips */
+@media (max-width:760px) {
+  .store-pixel .event-card { grid-template-columns:minmax(0,1fr); gap:10px; padding:12px; }
+  .store-pixel .event-date { flex-direction:row; align-items:stretch; align-self:start; justify-content:flex-start; min-height:0; width:max-content; padding:0; }
+  .store-pixel .event-date span { order:0; width:auto; margin:0; padding:7px 10px; display:grid; place-items:center; }
+  .store-pixel .event-date b { padding:0 14px; display:grid; place-items:center; font-size:22px; }
+  .event-participants-row { max-width:none; gap:8px; }
+  .event-faces .player-avatar:nth-child(n+4) { display:none; }
+  .event-participants-count { font-size:11px; }
+  .event-participants-count em { display:none; }
+  .event-participants-all { padding:5px 7px; font-size:8px; }
+  .store-pixel .event-foot { flex-wrap:wrap; }
+  .trophy-played { font-size:9px; }
+}

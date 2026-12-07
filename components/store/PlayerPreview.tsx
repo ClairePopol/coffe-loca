@@ -46,6 +46,7 @@ export default function PlayerPreview({ tag, onClose }: { tag: string; onClose: 
                 <small>Member sejak {new Date(card.since).toLocaleDateString("id-ID", { month: "long", year: "numeric" })}</small>
               </div>
             </div>
+            <p className="player-played"><PixelSprite name="cursor" /> TOTAL EVENT PLAYED <b>{card.events_played ?? 0}</b></p>
             <div className="player-counts">
               {([1, 2, 3] as const).map((place) => (
                 <span key={place} className={`is-p${place}`}><PixelSprite name={PODIUM[place].sprite} /><b>{[card.first_place, card.second_place, card.third_place][place - 1]}</b><small>JUARA {place}</small></span>

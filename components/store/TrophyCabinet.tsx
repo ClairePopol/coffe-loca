@@ -14,7 +14,7 @@ import { useScrollLock } from "@/lib/useScrollLock";
 /** event_title / event_date are the award's own copy, so it keeps its info after the event itself is deleted. */
 type Award = { id: number; place: 1 | 2 | 3; created_at: string; event_title: string | null; event_date: string | null; events: { title: string; event_date: string } | null };
 type HistoryRow = { kind: "point" | "award"; points: number | null; place: 1 | 2 | 3 | null; note: string | null; event_title: string | null; event_date: string | null; created_at: string };
-export type PointTotals = { balance: number; first_place: number; second_place: number; third_place: number };
+export type PointTotals = { balance: number; first_place: number; second_place: number; third_place: number; events_played: number };
 
 const SHELF_SIZE = 12;
 const PAGE_SIZE = 200;
@@ -46,7 +46,7 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
       ]);
       if (cancelled) return;
       if (sum.error || latest.error) { setMissing(true); return; }
-      const next = (sum.data as PointTotals | null) ?? { balance: 0, first_place: 0, second_place: 0, third_place: 0 };
+      const next = (sum.data as PointTotals | null) ?? { balance: 0, first_place: 0, second_place: 0, third_place: 0, events_played: 0 };
       setTotals(next);
       onTotals?.(next);
       setShelf((latest.data ?? []) as unknown as Award[]);
@@ -64,6 +64,7 @@ export default function TrophyCabinet({ memberId, onTotals }: { memberId: string
         <small>POINT KAMU</small>
         <b aria-live="polite">{totals ? String(totals.balance).padStart(3, "0") : "···"}</b>
         <span>Bisa ditukar hadiah · penukaran segera hadir</span>
+        <em className="trophy-played"><PixelSprite name="cursor" /> TOTAL EVENT PLAYED <b>{totals?.events_played ?? 0}</b></em>
       </div>
       <div className="trophy-head">
         <h2 id="trophy-title"><small>LEMARI PIALA</small>Koleksi penghargaan</h2>

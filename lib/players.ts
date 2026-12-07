@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 /** Public LOCA MART player cards (supabase/store-players.sql). Players are addressed by `tag` (random, public) — never by
  *  account id, which the Coffee member QR encodes. */
 export type PlayerHit = { tag: string; full_name: string; avatar_url: string | null; first_place: number; second_place: number; third_place: number };
-export type PlayerCard = PlayerHit & { since: string; awards: { place: 1 | 2 | 3; event_title: string | null; event_date: string | null; created_at: string }[] };
+export type PlayerCard = PlayerHit & { since: string; events_played: number; awards: { place: 1 | 2 | 3; event_title: string | null; event_date: string | null; created_at: string }[] };
 export type LeaderRow = PlayerHit & { rank: number; total: number };
 export type LeaderBy = "first" | "second" | "third" | "total";
 
