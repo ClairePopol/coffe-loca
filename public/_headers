@@ -46,3 +46,7 @@
 # Hero background video + poster: the file name changes whenever the video does
 /hero/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Pages are always re-checked, so a tab never keeps pointing at chunk files an older deploy has since removed
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

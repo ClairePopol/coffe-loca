@@ -484,8 +484,8 @@ export default function StoreApp() {
                 <h2>Tinggal konfirmasi.</h2>
                 {noticeEl}
                 <p className="store-desc">Pesananmu sudah masuk ke admin. Kirim pesan ini lewat WhatsApp supaya cepat diproses. Stok dicek dulu, dan belum dikunci sebelum dikonfirmasi.</p>
-                <button type="button" className="btn-outline" onClick={copyMessage}>SALIN PESAN</button>
                 <pre className="store-message">{placed.message}</pre>
+                <button type="button" className="btn-outline" onClick={copyMessage}>SALIN PESAN</button>
                 <a className="btn-red" href={placed.url} target="_blank" rel="noopener noreferrer">KIRIM VIA WHATSAPP</a>
                 {!hasStoreWhatsapp && <p className="field-hint">Chat ke owner akan terbuka. Tempel pesan di atas (tombol salin) karena nomor toko belum diatur.</p>}
               </>
