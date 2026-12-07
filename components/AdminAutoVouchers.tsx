@@ -2,17 +2,36 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
-import { errorMessage, type VoucherSettings } from "@/lib/content";
+import { errorMessage, type VoucherSettings, type VoucherValueType } from "@/lib/content";
 
 type Status = { tone: "ok" | "error"; text: string } | null;
 // Number fields stay strings while typing (an empty box must not turn into 0).
-type Draft = { welcome_enabled: boolean; welcome_percent: string; welcome_valid_days: string; birthday_enabled: boolean; birthday_percent: string; welcome_title: string; welcome_detail: string; birthday_title: string; birthday_detail: string };
+type Draft = { welcome_type: VoucherValueType; welcome_amount: string; welcome_product: string; birthday_type: VoucherValueType; birthday_amount: string; birthday_product: string; welcome_enabled: boolean; welcome_percent: string; welcome_valid_days: string; birthday_enabled: boolean; birthday_percent: string; welcome_title: string; welcome_detail: string; birthday_title: string; birthday_detail: string };
 
-const COLUMNS = "welcome_enabled, welcome_percent, welcome_valid_days, birthday_enabled, birthday_percent, welcome_title, welcome_detail, birthday_title, birthday_detail, updated_at";
-const toDraft = (s: VoucherSettings): Draft => ({ welcome_enabled: s.welcome_enabled, welcome_percent: String(s.welcome_percent), welcome_valid_days: String(s.welcome_valid_days), birthday_enabled: s.birthday_enabled, birthday_percent: String(s.birthday_percent), welcome_title: s.welcome_title, welcome_detail: s.welcome_detail, birthday_title: s.birthday_title, birthday_detail: s.birthday_detail });
+const COLUMNS = "welcome_type, welcome_amount, welcome_product, birthday_type, birthday_amount, birthday_product, welcome_enabled, welcome_percent, welcome_valid_days, birthday_enabled, birthday_percent, welcome_title, welcome_detail, birthday_title, birthday_detail, updated_at";
+const toDraft = (s: VoucherSettings): Draft => ({ welcome_type: s.welcome_type ?? "percent", welcome_amount: s.welcome_amount === null || s.welcome_amount === undefined ? "" : String(s.welcome_amount), welcome_product: s.welcome_product ?? "", birthday_type: s.birthday_type ?? "percent", birthday_amount: s.birthday_amount === null || s.birthday_amount === undefined ? "" : String(s.birthday_amount), birthday_product: s.birthday_product ?? "", welcome_enabled: s.welcome_enabled, welcome_percent: String(s.welcome_percent), welcome_valid_days: String(s.welcome_valid_days), birthday_enabled: s.birthday_enabled, birthday_percent: String(s.birthday_percent), welcome_title: s.welcome_title, welcome_detail: s.welcome_detail, birthday_title: s.birthday_title, birthday_detail: s.birthday_detail });
 
-/** {persen} → the discount percent, as the member will see it. */
-const fill = (text: string, percent: string) => text.replaceAll("{persen}", percent || "…");
+/** {persen} → the percent number, {nilai} → the value as the member reads it ("10%", "Rp 10.000", the free product). */
+const rupiah = (amount: string) => (amount ? `Rp ${Number(amount).toLocaleString("id-ID")}` : "…");
+function valueText(type: VoucherValueType, percent: string, amount: string, product: string) {
+  return type === "percent" ? `${percent || "…"}%` : type === "amount" ? rupiah(amount) : product.trim() || "…";
+}
+const fill = (text: string, percent: string, nilai: string) => text.replaceAll("{persen}", percent || "…").replaceAll("{nilai}", nilai);
+
+/** Suggested texts per value type; switching the type swaps them in only while the admin hasn't customised the old ones. */
+const DEFAULT_TEXT = {
+  welcome: {
+    percent: ["Voucher Welcome {persen}%", "Selamat datang di Coffee Loca! Diskon {persen}% untuk 1x transaksi. Tunjukkan QR voucher ini ke kasir."],
+    amount: ["Voucher Welcome {nilai}", "Selamat datang di Coffee Loca! Potongan {nilai} untuk 1x transaksi. Tunjukkan QR voucher ini ke kasir."],
+    product: ["Welcome: Gratis {nilai}", "Selamat datang di Coffee Loca! Dapatkan {nilai} gratis. Tunjukkan QR voucher ini ke kasir."],
+  },
+  birthday: {
+    percent: ["Voucher Ulang Tahun {persen}%", "Selamat ulang tahun! Diskon {persen}% untuk 1x transaksi, hadiah dari Coffee Loca. Tunjukkan QR voucher ini ke kasir."],
+    amount: ["Voucher Ulang Tahun {nilai}", "Selamat ulang tahun! Potongan {nilai} untuk 1x transaksi, hadiah dari Coffee Loca. Tunjukkan QR voucher ini ke kasir."],
+    product: ["Ulang Tahun: Gratis {nilai}", "Selamat ulang tahun! Dapatkan {nilai} gratis, hadiah dari Coffee Loca. Tunjukkan QR voucher ini ke kasir."],
+  },
+} as const;
+const TYPES: [VoucherValueType, string][] = [["percent", "Diskon persen (%)"], ["amount", "Potongan nominal (Rp)"], ["product", "Gratis produk"]];
 
 /** Whole number within [min, max], or null. */
 function wholeIn(value: string, min: number, max: number) {
@@ -50,6 +69,17 @@ export default function AdminAutoVouchers() {
   useEffect(() => { load(); }, [load]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => { setDraft((current) => (current ? { ...current, [key]: value } : current)); setStatus(null); };
+  /** Change a voucher's value type; swap in that type's suggested texts if the current ones are still the old type's suggestion. */
+  function setType(kind: "welcome" | "birthday", next: VoucherValueType) {
+    setDraft((current) => {
+      if (!current) return current;
+      const prev = current[`${kind}_type`];
+      const [prevTitle, prevDetail] = DEFAULT_TEXT[kind][prev];
+      const [nextTitle, nextDetail] = DEFAULT_TEXT[kind][next];
+      return { ...current, [`${kind}_type`]: next, [`${kind}_title`]: current[`${kind}_title`] === prevTitle ? nextTitle : current[`${kind}_title`], [`${kind}_detail`]: current[`${kind}_detail`] === prevDetail ? nextDetail : current[`${kind}_detail`] };
+    });
+    setStatus(null);
+  }
   const dirty = Boolean(saved && draft && JSON.stringify(toDraft(saved)) !== JSON.stringify(draft));
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -58,14 +88,18 @@ export default function AdminAutoVouchers() {
     const welcomePercent = wholeIn(draft.welcome_percent, 1, 100);
     const welcomeDays = wholeIn(draft.welcome_valid_days, 1, 365);
     const birthdayPercent = wholeIn(draft.birthday_percent, 1, 100);
+    const welcomeAmount = wholeIn(draft.welcome_amount, 1, 100_000_000);
+    const birthdayAmount = wholeIn(draft.birthday_amount, 1, 100_000_000);
     if (welcomePercent === null || birthdayPercent === null) { setStatus({ tone: "error", text: "Diskon harus angka bulat 1 sampai 100." }); return; }
+    if ((draft.welcome_type === "amount" && welcomeAmount === null) || (draft.birthday_type === "amount" && birthdayAmount === null)) { setStatus({ tone: "error", text: "Nominal potongan harus angka rupiah bulat (maks. 100.000.000)." }); return; }
+    if ((draft.welcome_type === "product" && !draft.welcome_product.trim()) || (draft.birthday_type === "product" && !draft.birthday_product.trim())) { setStatus({ tone: "error", text: "Isi nama produk gratisnya." }); return; }
     if (!draft.welcome_title.trim() || !draft.birthday_title.trim()) { setStatus({ tone: "error", text: "Nama voucher tidak boleh kosong." }); return; }
     if (welcomeDays === null) { setStatus({ tone: "error", text: "Masa berlaku voucher welcome harus 1 sampai 365 hari." }); return; }
     setSaving(true);
     setStatus(null);
     try {
       const { data, error } = await getSupabaseClient().from("voucher_settings")
-        .update({ welcome_enabled: draft.welcome_enabled, welcome_percent: welcomePercent, welcome_valid_days: welcomeDays, birthday_enabled: draft.birthday_enabled, birthday_percent: birthdayPercent, welcome_title: draft.welcome_title.trim(), welcome_detail: draft.welcome_detail.trim(), birthday_title: draft.birthday_title.trim(), birthday_detail: draft.birthday_detail.trim() })
+        .update({ welcome_type: draft.welcome_type, welcome_amount: draft.welcome_type === "amount" ? welcomeAmount : null, welcome_product: draft.welcome_type === "product" ? draft.welcome_product.trim() : null, birthday_type: draft.birthday_type, birthday_amount: draft.birthday_type === "amount" ? birthdayAmount : null, birthday_product: draft.birthday_type === "product" ? draft.birthday_product.trim() : null, welcome_enabled: draft.welcome_enabled, welcome_percent: welcomePercent, welcome_valid_days: welcomeDays, birthday_enabled: draft.birthday_enabled, birthday_percent: birthdayPercent, welcome_title: draft.welcome_title.trim(), welcome_detail: draft.welcome_detail.trim(), birthday_title: draft.birthday_title.trim(), birthday_detail: draft.birthday_detail.trim() })
         .eq("id", true).select(COLUMNS).maybeSingle();
       if (error) throw error;
       // RLS turns a not-allowed update into "0 rows" instead of an error
@@ -78,6 +112,16 @@ export default function AdminAutoVouchers() {
     } finally {
       setSaving(false);
     }
+  }
+
+  /** The value input that matches the picked type (percent / rupiah / product name). */
+  function valueField(kind: "welcome" | "birthday") {
+    if (!draft) return null;
+    const type = draft[`${kind}_type`];
+    const off = !draft[`${kind}_enabled`];
+    if (type === "percent") return <label className="field"><span>DISKON (%)</span><input type="number" inputMode="numeric" min={1} max={100} step={1} required value={draft[`${kind}_percent`]} disabled={off} onChange={(event) => set(`${kind}_percent`, event.target.value)} /></label>;
+    if (type === "amount") return <label className="field"><span>POTONGAN (RP)</span><input type="number" inputMode="numeric" min={1} max={100000000} step={1} required placeholder="mis. 10000" value={draft[`${kind}_amount`]} disabled={off} onChange={(event) => set(`${kind}_amount`, event.target.value)} /></label>;
+    return <label className="field"><span>PRODUK GRATIS</span><input required maxLength={80} placeholder="mis. 1 Es Kopi Susu" value={draft[`${kind}_product`]} disabled={off} onChange={(event) => set(`${kind}_product`, event.target.value)} /></label>;
   }
 
   return (
@@ -96,12 +140,13 @@ export default function AdminAutoVouchers() {
               <Switch on={draft.welcome_enabled} label="Voucher welcome" onToggle={() => set("welcome_enabled", !draft.welcome_enabled)} />
             </div>
             <div className="admin-content-two">
-              <label className="field"><span>DISKON (%)</span><input type="number" inputMode="numeric" min={1} max={100} step={1} required value={draft.welcome_percent} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_percent", event.target.value)} /></label>
+              <label className="field"><span>JENIS HADIAH</span><select value={draft.welcome_type} disabled={!draft.welcome_enabled} onChange={(event) => setType("welcome", event.target.value as VoucherValueType)}>{TYPES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+              {valueField("welcome")}
               <label className="field"><span>BERLAKU (HARI)</span><input type="number" inputMode="numeric" min={1} max={365} step={1} required value={draft.welcome_valid_days} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_valid_days", event.target.value)} /></label>
             </div>
-            <label className="field admin-auto-single"><span>NAMA VOUCHER (PAKAI {"{persen}"} UNTUK ANGKA DISKON)</span><input value={draft.welcome_title} maxLength={80} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_title", event.target.value)} /></label>
+            <label className="field admin-auto-single"><span>NAMA VOUCHER (PAKAI {"{nilai}"} UNTUK NILAI HADIAHNYA)</span><input value={draft.welcome_title} maxLength={80} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_title", event.target.value)} /></label>
             <label className="field admin-auto-single"><span>DESKRIPSI (APA YANG DIDAPAT & CARA PAKAI)</span><textarea rows={3} maxLength={240} value={draft.welcome_detail} disabled={!draft.welcome_enabled} onChange={(event) => set("welcome_detail", event.target.value)} /></label>
-            <div className="admin-auto-preview"><small>YANG DILIHAT MEMBER</small><b>{fill(draft.welcome_title, draft.welcome_percent)}</b><span>{fill(draft.welcome_detail, draft.welcome_percent)}</span><em>Berlaku {draft.welcome_valid_days || "…"} hari sejak akun diverifikasi.</em></div>
+            <div className="admin-auto-preview"><small>YANG DILIHAT MEMBER</small><b>{fill(draft.welcome_title, draft.welcome_percent, valueText(draft.welcome_type, draft.welcome_percent, draft.welcome_amount, draft.welcome_product))}</b><span>{fill(draft.welcome_detail, draft.welcome_percent, valueText(draft.welcome_type, draft.welcome_percent, draft.welcome_amount, draft.welcome_product))}</span><em>Berlaku {draft.welcome_valid_days || "…"} hari sejak akun diverifikasi.</em></div>
           </section>
 
           <section className={`admin-auto-item${draft.birthday_enabled ? "" : " is-off"}`} aria-labelledby="auto-birthday">
@@ -110,10 +155,13 @@ export default function AdminAutoVouchers() {
               <div><strong id="auto-birthday">Voucher Ulang Tahun</strong><small>Sekali setahun, saat member membuka profil di bulan ulang tahunnya. Berlaku sampai akhir bulan itu (minimal 7 hari).</small></div>
               <Switch on={draft.birthday_enabled} label="Voucher ulang tahun" onToggle={() => set("birthday_enabled", !draft.birthday_enabled)} />
             </div>
-            <label className="field admin-auto-single"><span>DISKON (%)</span><input type="number" inputMode="numeric" min={1} max={100} step={1} required value={draft.birthday_percent} disabled={!draft.birthday_enabled} onChange={(event) => set("birthday_percent", event.target.value)} /></label>
-            <label className="field admin-auto-single"><span>NAMA VOUCHER (PAKAI {"{persen}"} UNTUK ANGKA DISKON)</span><input value={draft.birthday_title} maxLength={80} disabled={!draft.birthday_enabled} onChange={(event) => set("birthday_title", event.target.value)} /></label>
+            <div className="admin-content-two">
+              <label className="field"><span>JENIS HADIAH</span><select value={draft.birthday_type} disabled={!draft.birthday_enabled} onChange={(event) => setType("birthday", event.target.value as VoucherValueType)}>{TYPES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+              {valueField("birthday")}
+            </div>
+            <label className="field admin-auto-single"><span>NAMA VOUCHER (PAKAI {"{nilai}"} UNTUK NILAI HADIAHNYA)</span><input value={draft.birthday_title} maxLength={80} disabled={!draft.birthday_enabled} onChange={(event) => set("birthday_title", event.target.value)} /></label>
             <label className="field admin-auto-single"><span>DESKRIPSI (APA YANG DIDAPAT & CARA PAKAI)</span><textarea rows={3} maxLength={240} value={draft.birthday_detail} disabled={!draft.birthday_enabled} onChange={(event) => set("birthday_detail", event.target.value)} /></label>
-            <div className="admin-auto-preview"><small>YANG DILIHAT MEMBER</small><b>{fill(draft.birthday_title, draft.birthday_percent)}</b><span>{fill(draft.birthday_detail, draft.birthday_percent)}</span><em>Hanya untuk member yang mengisi tanggal lahir saat daftar.</em></div>
+            <div className="admin-auto-preview"><small>YANG DILIHAT MEMBER</small><b>{fill(draft.birthday_title, draft.birthday_percent, valueText(draft.birthday_type, draft.birthday_percent, draft.birthday_amount, draft.birthday_product))}</b><span>{fill(draft.birthday_detail, draft.birthday_percent, valueText(draft.birthday_type, draft.birthday_percent, draft.birthday_amount, draft.birthday_product))}</span><em>Hanya untuk member yang mengisi tanggal lahir saat daftar.</em></div>
           </section>
 
           {status && <p className={`notice${status.tone === "error" ? " notice-error" : ""}`} role={status.tone === "error" ? "alert" : "status"}>{status.text}</p>}
