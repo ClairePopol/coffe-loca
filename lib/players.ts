@@ -18,8 +18,10 @@ export async function fetchPlayerCard(supabase: SupabaseClient, tag: string): Pr
   return error || !data ? null : (data as PlayerCard);
 }
 
-export async function fetchLeaderboard(supabase: SupabaseClient, by: LeaderBy): Promise<LeaderRow[]> {
-  const { data, error } = await supabase.rpc("store_leaderboard", { p_by: by });
+export type LeaderPeriod = "month" | "all";
+/** period "month" = awards of the current month (Asia/Jakarta, by event date), "all" = all time. */
+export async function fetchLeaderboard(supabase: SupabaseClient, by: LeaderBy, period: LeaderPeriod = "all"): Promise<LeaderRow[]> {
+  const { data, error } = await supabase.rpc("store_leaderboard", { p_by: by, p_period: period });
   if (error) throw error;
   return (data ?? []) as LeaderRow[];
 }

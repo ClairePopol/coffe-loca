@@ -95,7 +95,7 @@ export default function StoreProfile() {
       title={<>Halo,<br /><em>{name.split(" ")[0]}.</em></>}
       hud={<>
         <span className="px-hud-item"><small>LIFE</small><b className="px-hearts"><PixelSprite name="heart" /><PixelSprite name="heart" /><PixelSprite name="heart" /></b></span>
-        <span className="px-hud-item"><small>POINT</small><b><PixelSprite name="star" />{totals ? String(totals.balance).padStart(3, "0") : "---"}</b></span>
+        <span className="px-hud-item"><small>LOCA POINT</small><b><PixelSprite name="star" />{totals ? String(totals.balance).padStart(3, "0") : "---"}</b></span>
         <span className="px-hud-item"><small>TOTAL PESANAN</small><b>{String(orders.length).padStart(3, "0")}</b></span>
         <span className="px-hud-item"><small>TITIPAN</small><b>{String(wishes.length).padStart(2, "0")}</b></span>
       </>}

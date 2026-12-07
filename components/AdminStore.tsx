@@ -211,7 +211,7 @@ export default function AdminStore({ userId }: { userId: string }) {
         <div><dt>Omzet bulan ini</dt><dd>{formatIDR(stats.revenue)}</dd></div>
       </dl>
       <div className="admin-store-tabs" role="tablist">
-        {([["orders", `Pesanan (${stats.open})`], ["products", `Produk (${products.length})`], ["categories", `Jenis produk (${categories.length})`], ["events", eventCount === null ? "Acara" : `Acara (${eventCount})`], ["members", "Point member"], ["wishlist", `Titipan (${wishes.length})`]] as [Tab, string][]).map(([id, label]) => (
+        {([["orders", `Pesanan (${stats.open})`], ["products", `Produk (${products.length})`], ["categories", `Jenis produk (${categories.length})`], ["events", eventCount === null ? "Acara" : `Acara (${eventCount})`], ["members", "LOCA Point"], ["wishlist", `Titipan (${wishes.length})`]] as [Tab, string][]).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setStatus(null); }}>{label}</button>
         ))}
       </div>

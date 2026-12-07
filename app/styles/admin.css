@@ -603,3 +603,11 @@
 .admin-gallery em { position:absolute; top:6px; left:6px; padding:2px 7px; border-radius:99px; color:#fff; background:var(--red); font-size:9px; font-style:normal; font-weight:800; letter-spacing:.08em; }
 .admin-gallery-cover { display:block; width:100%; padding:6px; border:0; border-top:1px solid var(--line); color:var(--ink); background:var(--sand); font:inherit; font-size:10px; font-weight:800; letter-spacing:.06em; cursor:pointer; }
 .admin-gallery-remove { position:absolute; top:6px; right:6px; display:grid; width:24px; height:24px; place-items:center; padding:0; border:0; border-radius:50%; color:#fff; background:rgba(20,20,20,.75); font-size:16px; line-height:1; cursor:pointer; }
+
+.admin-result-row { display:grid; grid-template-columns:minmax(0,1fr) 92px; align-items:end; gap:10px; }
+.admin-result-bonus input { text-align:center; }
+
+.admin-content-form.is-editing { padding:14px; border:2px solid var(--red); border-radius:var(--radius-lg); background:var(--red-soft); }
+.admin-editing-note { margin:0; color:var(--red-deep); font-size:13px; }
+
+.admin-result-rule { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }

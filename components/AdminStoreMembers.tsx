@@ -58,18 +58,18 @@ export default function AdminStoreMembers() {
     event.preventDefault();
     if (!picked) return;
     const points = Math.trunc(Number(amount));
-    if (!Number.isFinite(points) || points === 0) { setStatus({ tone: "error", text: "Isi jumlah point (bukan 0). Pakai minus untuk mengurangi." }); return; }
+    if (!Number.isFinite(points) || points === 0) { setStatus({ tone: "error", text: "Isi jumlah LOCA Point (bukan 0). Pakai minus untuk mengurangi." }); return; }
     if (!note.trim()) { setStatus({ tone: "error", text: "Isi keterangan, misalnya \"Tukar sleeve\" atau \"Koreksi salah input\"." }); return; }
     setBusy(true); setStatus(null);
     const { error } = await getSupabaseClient().rpc("give_store_points", { p_member_id: picked.member_id, p_points: points, p_note: note.trim() });
-    if (error) setStatus({ tone: "error", text: errorMessage(error, "Point gagal diubah.") });
-    else { setAmount(""); setNote(""); setStatus({ tone: "ok", text: `${points > 0 ? "+" : ""}${points} point untuk ${picked.full_name}.` }); await refresh(picked); }
+    if (error) setStatus({ tone: "error", text: errorMessage(error, "LOCA Point gagal diubah.") });
+    else { setAmount(""); setNote(""); setStatus({ tone: "ok", text: `${points > 0 ? "+" : ""}${points} LOCA Point untuk ${picked.full_name}.` }); await refresh(picked); }
     setBusy(false);
   }
 
   async function removeAward(award: Detail["awards"][number]) {
     if (!picked) return;
-    const ok = await confirm({ title: "Hapus penghargaan?", message: `${PLACE[award.place]} · ${award.event_title ?? "event"} akan dihapus dari lemari ${picked.full_name}. Point-nya tidak berubah.`, confirmLabel: "HAPUS", cancelLabel: "BATAL", tone: "danger" });
+    const ok = await confirm({ title: "Hapus penghargaan?", message: `${PLACE[award.place]} · ${award.event_title ?? "event"} akan dihapus dari lemari ${picked.full_name}. LOCA Point-nya tidak berubah.`, confirmLabel: "HAPUS", cancelLabel: "BATAL", tone: "danger" });
     if (!ok) return;
     setBusy(true); setStatus(null);
     const { error } = await getSupabaseClient().rpc("delete_store_award", { p_award_id: award.id });
@@ -96,14 +96,14 @@ export default function AdminStoreMembers() {
             <button type="button" className="admin-use-id" onClick={() => { setPicked(null); setDetail(null); setStatus(null); }}>GANTI MEMBER</button>
           </div>
           <dl className="admin-member-stats">
-            <div><dt>POINT</dt><dd>{picked.balance}</dd></div>
+            <div><dt>LOCA POINT</dt><dd>{picked.balance}</dd></div>
             <div><dt>EVENT PLAYED</dt><dd>{picked.events_played}</dd></div>
             <div><dt>PIALA EMAS</dt><dd>{picked.first_place}</dd></div>
             <div><dt>MEDALI EMAS</dt><dd>{picked.second_place}</dd></div>
             <div><dt>MEDALI PERAK</dt><dd>{picked.third_place}</dd></div>
           </dl>
           <form className="admin-member-adjust" onSubmit={adjust}>
-            <strong>Tambah / kurangi point</strong>
+            <strong>Tambah / kurangi LOCA Point</strong>
             <input type="number" step={1} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="mis. -3 atau 5" aria-label="Jumlah point" />
             <input value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan (wajib)" aria-label="Keterangan" />
             <button className="btn-primary" type="submit" disabled={busy}><span>SIMPAN</span></button>
@@ -118,15 +118,15 @@ export default function AdminStoreMembers() {
                   ))}
                 </ul>
               )}
-              <h3>Riwayat point</h3>
+              <h3>Riwayat LOCA Point</h3>
               {detail.logs.length === 0 ? <p className="admin-empty">Belum ada.</p> : (
                 <ul className="admin-member-list is-scroll" data-lenis-prevent>
                   {detail.logs.map((l) => (
-                    <li key={l.id}><span><strong>{l.note ?? "Point"}</strong><small>{dateId(l.created_at)}</small></span><b className={l.points < 0 ? "is-minus" : ""}>{l.points > 0 ? `+${l.points}` : l.points}</b></li>
+                    <li key={l.id}><span><strong>{l.note ?? "LOCA Point"}</strong><small>{dateId(l.created_at)}</small></span><b className={l.points < 0 ? "is-minus" : ""}>{l.points > 0 ? `+${l.points}` : l.points}</b></li>
                   ))}
                 </ul>
               )}
-              {detail.carried !== 0 && <p className="admin-empty">Termasuk {detail.carried} point dari riwayat lama.</p>}
+              {detail.carried !== 0 && <p className="admin-empty">Termasuk {detail.carried} LOCA Point dari riwayat lama.</p>}
             </>
           )}
         </div>

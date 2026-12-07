@@ -22,12 +22,21 @@ export default function Leaderboard() {
   const [rows, setRows] = useState<LeaderRow[] | null>(null);
   const [error, setError] = useState("");
   const [tag, setTag] = useState<string | null>(null);
+  // "Top 3 winner this month": ranked like a medal table (gold trophies, then gold medals, then silver medals)
+  const [month, setMonth] = useState<LeaderRow[] | null>(null);
   const tab = TABS.find((t) => t.id === by)!;
+  const monthLabel = new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).toUpperCase();
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchLeaderboard(getSupabaseClient(), "first", "month").then((data) => { if (!cancelled) setMonth(data.slice(0, 3)); }).catch(() => { if (!cancelled) setMonth([]); });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     setRows(null); setError("");
-    fetchLeaderboard(getSupabaseClient(), by)
+    fetchLeaderboard(getSupabaseClient(), by, "all")
       .then((data) => { if (!cancelled) setRows(data); })
       .catch(() => { if (!cancelled) setError("Leaderboard gagal dimuat. Coba lagi sebentar."); });
     return () => { cancelled = true; };
@@ -39,9 +48,32 @@ export default function Leaderboard() {
   return (
     <>
       <StoreHero pixel id="lb-title" kicker="LEADERBOARD" side="HALL OF FAME LOCA MART" title={<>Siapa juara<br /><em>terbanyak?</em></>}>
-        <p>Piala emas = juara 1 · medali emas = juara 2 · medali perak = juara 3 dari weekly event Loca Mart. Ketuk nama player untuk lihat lemarinya.</p>
+        <p>Piala emas = juara 1 · medali emas = juara 2 · medali perak = juara 3 dari weekly event Loca Mart. Ketuk nama player untuk lihat lemarinya. Ikut event dapat LOCA Point, juara 1 dapat lebih banyak.</p>
       </StoreHero>
       <section className="store-content store-shop leaderboard" aria-labelledby="lb-title">
+        <div className="lb-month">
+          <h2 className="lb-section-title"><small>{monthLabel}</small>Top 3 Winner Bulan Ini</h2>
+          {month === null ? <p className="store-empty">Memuat…</p>
+            : month.length === 0 ? <p className="store-empty">Belum ada juara bulan ini. Ikut event dan jadi yang pertama! <a href="/store#event">Lihat event →</a></p>
+            : (
+              <ol className="lb-podium" aria-label="Top 3 bulan ini">
+                {[month[1], month[0], month[2]].map((row, i) => row && (
+                  <li key={row.tag} className={`lb-step is-rank${row.rank}`} style={{ order: i }}>
+                    <button type="button" onClick={() => setTag(row.tag)} aria-label={`Lihat profil ${row.full_name}`}>
+                      {avatar(row)}
+                      <strong>{row.full_name}</strong>
+                      <span className="lb-medals">
+                        {([1, 2, 3] as const).map((place) => <em key={place}><PixelSprite name={PODIUM[place].sprite} />{[row.first_place, row.second_place, row.third_place][place - 1]}</em>)}
+                      </span>
+                    </button>
+                    <span className="lb-block">{row.rank}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+        </div>
+
+        <h2 className="lb-section-title"><small>SEMUA WAKTU</small>All Time</h2>
         <div className="store-cats store-tabs leaderboard-tabs" role="tablist" aria-label="Urutkan berdasarkan">
           {TABS.map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={by === t.id} className={by === t.id ? "is-active" : ""} onClick={() => setBy(t.id)}>

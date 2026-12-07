@@ -1,7 +1,7 @@
 /** Types + helpers for the profile content that staff manage in the admin panel (supabase/content.sql). */
 
 export type Promo = { id: number; title: string; detail: string | null; badge: string | null; valid_until: string | null; claim_uses: number; is_active: boolean; created_at: string };
-export type CafeEvent = { id: number; title: string; detail: string | null; event_date: string; time_text: string | null; is_active: boolean; created_at: string; category_id?: number | null; fee?: number | null; registration_url?: string | null };
+export type CafeEvent = { id: number; title: string; detail: string | null; event_date: string; time_text: string | null; is_active: boolean; created_at: string; category_id?: number | null; fee?: number | null; registration_url?: string | null; participation_points?: number; first_place_points?: number };
 /** kind / discount_percent / period: set on the automatic welcome & birthday vouchers (supabase/auto-vouchers.sql), null on staff-made ones. */
 export type Voucher = { id: number; title: string; detail: string | null; expires_at: string | null; promo_id: number | null; is_active: boolean; created_at: string; kind?: AutoVoucherKind | null; discount_percent?: number | null; period?: number | null };
 export type AutoVoucherKind = "welcome" | "birthday";
