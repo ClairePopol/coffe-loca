@@ -520,7 +520,7 @@
 
 /* Admin → Store → Acara: members who registered in the app (event-registrations.sql) */
 .admin-registrants { display:grid; gap:6px; margin:10px 0 0; padding:10px 12px 10px 32px; border-radius:10px; background:var(--sand); font-size:13px; }
-.admin-registrants li { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; align-items:center; gap:12px; }
+.admin-registrants li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; }
 .admin-registrants strong { overflow:hidden; color:var(--ink); font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
 .admin-registrants span { color:var(--muted-2); }
 .admin-registrants small { color:var(--muted); font-size:12px; }
@@ -538,20 +538,12 @@
 .admin-reg-via label { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; font-weight:600; cursor:pointer; }
 .admin-reg-via small { color:var(--muted); font-size:12px; font-weight:500; }
 
-/* AdminEvents: LOCA MART medal / trophy (collection) + free point amount per registrant */
-.admin-points { display:flex; flex-wrap:wrap; align-items:center; gap:8px; grid-column:1 / -1; }
-.admin-points-awards { display:inline-flex; gap:6px; }
-.admin-points button { padding:5px 9px; border:1.5px solid var(--line-strong); border-radius:99px; color:var(--ink); background:#fff; font-family:var(--font); font-size:10px; font-weight:800; letter-spacing:.08em; cursor:pointer; }
-.admin-points button.is-on { border-color:var(--ink); color:#fff; background:var(--ink); }
-.admin-points button.is-on.is-p1 { border-color:#c98a00; color:#3a2600; background:#ffcf3f; }
-.admin-points button.is-on.is-p2 { border-color:#c98a00; color:#3a2600; background:#ffe48a; }
-.admin-points button.is-on.is-p3 { border-color:#8a94a6; color:#1d2430; background:#d4dbe6; }
-.admin-points .admin-points-clear { padding:5px 8px; color:var(--muted-2); }
-.admin-points-give { display:inline-flex; align-items:center; gap:6px; margin-left:auto; }
-.admin-points-give input { width:78px; padding:5px 8px; border:1.5px solid var(--line-strong); border-radius:8px; font:inherit; font-size:13px; }
-.admin-points-give button { border-color:var(--red); color:#fff; background:var(--red); }
-.admin-points-give small { color:var(--green, #1f8f4e); font-weight:800; }
-@media (max-width:600px) { .admin-points-give { margin-left:0; } }
+/* AdminEvents: event result (podium) panel */
+.admin-result { display:grid; gap:10px; margin:12px 0 0; padding:14px 16px; border-radius:var(--radius); background:var(--sand); }
+.admin-result>strong { font-size:11px; letter-spacing:.14em; }
+.admin-result>p { margin:0; color:var(--muted-2); font-size:13px; }
+.admin-result .field { margin:0; }
+.admin-result small { color:var(--muted); font-size:12px; }
 
 /* AdminStore → Acara: how long the member event history is kept */
 .admin-history-setting { display:grid; grid-template-columns:minmax(0,1fr) 96px auto auto; align-items:center; gap:10px 12px; margin:0 0 18px; padding:14px 16px; border-radius:var(--radius); background:var(--sand); }
@@ -563,3 +555,31 @@
 .admin-history-setting p b { color:var(--green, #1f8f4e); }
 .admin-history-setting p b.is-error { color:var(--red); }
 @media (max-width:600px) { .admin-history-setting { grid-template-columns:1fr 90px auto; } .admin-history-setting>div { grid-column:1 / -1; } }
+
+/* AdminStore → Point member */
+.admin-members { display:grid; gap:14px; }
+.admin-member-hits { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.admin-member-hits button { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; width:100%; padding:11px 14px; border:1.5px solid var(--line); border-radius:var(--radius); color:var(--ink); background:#fff; font:inherit; text-align:left; cursor:pointer; }
+.admin-member-hits button:hover { border-color:var(--ink); }
+.admin-member-hits span { color:var(--muted-2); font-size:13px; }
+.admin-member-hits b { color:var(--red); }
+.admin-member-card { display:grid; gap:14px; padding:16px; border-radius:var(--radius-lg); background:var(--sand); }
+.admin-member-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.admin-member-top strong { display:block; font-size:18px; }
+.admin-member-top small { color:var(--muted-2); }
+.admin-member-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; }
+.admin-member-stats div { padding:10px; border-radius:var(--radius); background:#fff; text-align:center; }
+.admin-member-stats dt { color:var(--muted-2); font-size:9px; font-weight:800; letter-spacing:.1em; }
+.admin-member-stats dd { margin:4px 0 0; font-size:22px; font-weight:800; }
+.admin-member-adjust { display:grid; grid-template-columns:110px minmax(0,1fr) auto; align-items:end; gap:8px; }
+.admin-member-adjust strong { grid-column:1 / -1; font-size:13px; }
+.admin-member-adjust input { padding:10px 12px; border:1.5px solid var(--line-strong); border-radius:10px; font:inherit; font-size:14px; }
+.admin-member-card h3 { margin:6px 0 0; font-size:14px; }
+.admin-member-list { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.admin-member-list.is-scroll { max-height:260px; overflow-y:auto; overscroll-behavior:contain; }
+.admin-member-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 12px; border-radius:10px; background:#fff; }
+.admin-member-list strong { display:block; font-size:14px; }
+.admin-member-list small { color:var(--muted-2); font-size:12px; }
+.admin-member-list b { color:var(--green, #1f8f4e); }
+.admin-member-list b.is-minus { color:var(--red); }
+@media (max-width:600px) { .admin-member-stats { grid-template-columns:repeat(2,1fr); } .admin-member-adjust { grid-template-columns:1fr; } }

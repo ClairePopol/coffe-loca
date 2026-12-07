@@ -5,6 +5,7 @@ import { getSupabaseClient } from "@/lib/supabase";
 import { useConfirm } from "@/components/ConfirmDialog";
 import PhotoCropper from "@/components/PhotoCropper";
 import AdminStoreHistory from "@/components/AdminStoreHistory";
+import AdminStoreMembers from "@/components/AdminStoreMembers";
 import AdminEvents from "@/components/AdminEvents";
 import {
   DEFAULT_CATEGORIES, LOW_STOCK, ORDER_COLUMNS, ORDER_STATUS, PRODUCT_COLUMNS, type Category, type Order, type OrderStatus, type Product, type StoreCategory,
@@ -13,7 +14,7 @@ import {
 
 type Status = { tone: "ok" | "error"; text: string } | null;
 type Wish = { id: number; note: string; created_at: string; product_id: number | null; product_name: string | null; buyer_name: string | null; buyer_phone: string | null };
-type Tab = "orders" | "products" | "categories" | "events" | "wishlist";
+type Tab = "orders" | "products" | "categories" | "events" | "members" | "wishlist";
 type Crop = { source: Blob; title: string };
 type Draft = { id: number | null; name: string; category: StoreCategory; card_info: string; price: string; stock: string; description: string; is_active: boolean; image_url: string | null; preorder: boolean; opens: string; closes: string };
 const EMPTY: Draft = { id: null, name: "", category: "boardgame", card_info: "", price: "", stock: "1", description: "", is_active: true, image_url: null, preorder: false, opens: "", closes: "" };
@@ -192,7 +193,7 @@ export default function AdminStore({ userId }: { userId: string }) {
         <div><dt>Omzet bulan ini</dt><dd>{formatIDR(stats.revenue)}</dd></div>
       </dl>
       <div className="admin-store-tabs" role="tablist">
-        {([["orders", `Pesanan (${stats.open})`], ["products", `Produk (${products.length})`], ["categories", `Jenis produk (${categories.length})`], ["events", eventCount === null ? "Acara" : `Acara (${eventCount})`], ["wishlist", `Titipan (${wishes.length})`]] as [Tab, string][]).map(([id, label]) => (
+        {([["orders", `Pesanan (${stats.open})`], ["products", `Produk (${products.length})`], ["categories", `Jenis produk (${categories.length})`], ["events", eventCount === null ? "Acara" : `Acara (${eventCount})`], ["members", "Point member"], ["wishlist", `Titipan (${wishes.length})`]] as [Tab, string][]).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setStatus(null); }}>{label}</button>
         ))}
       </div>
@@ -331,6 +332,7 @@ export default function AdminStore({ userId }: { userId: string }) {
         </div>
       ))}
 
+      {tab === "members" && <AdminStoreMembers />}
       {tab === "events" && <><AdminStoreHistory /><AdminEvents userId={userId} onCount={setEventCount} /></>}
 
       {!loading && tab === "wishlist" && (wishes.length === 0 ? <p className="admin-empty">Belum ada titipan dari member.</p> : (
