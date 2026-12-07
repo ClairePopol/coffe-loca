@@ -563,6 +563,7 @@
 /* AdminStore → Point member */
 .admin-members { display:grid; gap:14px; }
 .admin-member-hits { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.admin-member-hits.is-scroll { max-height:420px; overflow-y:auto; overscroll-behavior:contain; }
 .admin-member-hits button { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; width:100%; padding:11px 14px; border:1.5px solid var(--line); border-radius:var(--radius); color:var(--ink); background:#fff; font:inherit; text-align:left; cursor:pointer; }
 .admin-member-hits button:hover { border-color:var(--ink); }
 .admin-member-hits span { color:var(--muted-2); font-size:13px; }

@@ -27,16 +27,16 @@ export default function AdminStoreMembers() {
 
   useEffect(() => {
     const q = query.trim();
-    if (q.length < 2) { setHits([]); return; }
+    if (q.length === 1) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       const { data, error } = await getSupabaseClient().rpc("store_member_search", { p_query: q });
       if (cancelled) return;
       if (error) setStatus({ tone: "error", text: errorMessage(error, "Pencarian member gagal.") });
       else setHits((data ?? []) as Hit[]);
-    }, 250);
+    }, q ? 250 : 0);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [query]);
+  }, [query, picked]);
 
   async function open(hit: Hit) {
     setPicked(hit); setDetail(null); setStatus(null);
@@ -80,10 +80,11 @@ export default function AdminStoreMembers() {
 
   return (
     <div className="admin-members">
-      <label className="field"><span>CARI MEMBER (NAMA / NOMOR HP)</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ketik minimal 2 huruf…" /></label>
+      <label className="field"><span>CARI MEMBER (NAMA / NOMOR HP)</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Kosongkan untuk melihat semua member" /></label>
       {status && <p className={`notice${status.tone === "error" ? " notice-error" : ""}`} role={status.tone === "error" ? "alert" : "status"}>{status.text}</p>}
+      {!picked && <p className="admin-empty">{hits.length} member{query.trim() ? " ditemukan" : " · diurutkan dari LOCA Point terbanyak"}</p>}
       {hits.length > 0 && !picked && (
-        <ul className="admin-member-hits">
+        <ul className="admin-member-hits is-scroll" data-lenis-prevent>
           {hits.map((hit) => (
             <li key={hit.member_id}><button type="button" onClick={() => open(hit)}><strong>{hit.full_name}</strong><span>{hit.contact ? (/^\d+$/.test(hit.contact) ? formatPhone(hit.contact) : hit.contact) : "—"}</span><b>{hit.balance} pt</b></button></li>
           ))}
