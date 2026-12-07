@@ -265,7 +265,7 @@
 .store-pixel {
   --px-bg:#1b1433; --px-bg-2:#241a47; --px-panel:#fff6e0; --px-panel-2:#f3e4bf; --px-line:#140d24;
   --px-red:#e5262d; --px-red-d:#a8161c; --px-yellow:#ffcf3f; --px-green:#43d17a; --px-cyan:#5ad1ff; --px-purple:#3a2c78;
-  --px-font:"Pixelify Sans",var(--font); --px-display:"Eight Bit Dragon","Pixelify Sans",monospace; --px-label:"Silkscreen","Pixelify Sans",monospace;
+  --px-font:"Loca Digits","Pixelify Sans",var(--font); --px-display:"Loca Digits","Eight Bit Dragon","Pixelify Sans",monospace; --px-label:"Loca Digits","Silkscreen","Pixelify Sans",monospace;
   --px-frame:0 -4px 0 0 var(--px-line),0 4px 0 0 var(--px-line),-4px 0 0 0 var(--px-line),4px 0 0 0 var(--px-line);
   --px-frame-2:0 -2px 0 0 var(--px-line),0 2px 0 0 var(--px-line),-2px 0 0 0 var(--px-line),2px 0 0 0 var(--px-line);
   --px-bevel:inset 4px 4px 0 rgba(255,255,255,.22),inset -4px -4px 0 rgba(0,0,0,.28);
