@@ -611,3 +611,13 @@
 .admin-editing-note { margin:0; color:var(--red-deep); font-size:13px; }
 
 .admin-result-rule { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+
+/* Scanner while the camera starts: not a plain black square (looked broken) but a lit panel with what is happening */
+.qr-viewport.is-starting { background:radial-gradient(circle at 50% 40%,#3a1517,#0b0b0b 70%); }
+.qr-overlay-starting { background:transparent; text-align:center; }
+.qr-overlay-starting svg { width:44px; height:44px; fill:none; stroke:rgba(255,255,255,.85); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; animation:qrPulse 1.4s ease-in-out infinite; }
+.qr-overlay-starting b { font-size:15px; }
+.qr-overlay-starting small { max-width:220px; color:rgba(255,255,255,.7); font-size:12px; line-height:1.5; }
+.qr-overlay-starting em { color:#fff; font-style:normal; font-weight:800; }
+@keyframes qrPulse { 50% { opacity:.4; transform:scale(.94); } }
+@media (prefers-reduced-motion:reduce) { .qr-overlay-starting svg { animation:none; } }

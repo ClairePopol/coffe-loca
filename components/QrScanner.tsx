@@ -43,9 +43,15 @@ export default function QrScanner({ onResult, onClose }: Props) {
         // Ask for the camera permission right away (this effect runs from the tap that opened the scanner), instead of
         // leaving it to html5-qrcode's own start / camera listing — on some phones the prompt only showed up after
         // pressing "Ganti kamera". The probe stream is closed at once; the scanner then reuses the granted permission.
+        // Only when the permission is not granted yet: with it already granted the probe would open the camera twice
+        // (probe, then the scanner), which made the black "starting" screen last longer for nothing.
         if (navigator.mediaDevices?.getUserMedia) {
-          const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-          probe.getTracks().forEach((track) => track.stop());
+          let granted = false;
+          try { granted = (await navigator.permissions.query({ name: "camera" as PermissionName })).state === "granted"; } catch { /* Safari: no camera entry */ }
+          if (!granted) {
+            const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+            probe.getTracks().forEach((track) => track.stop());
+          }
         }
         if (cancelled) return;
         const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
@@ -135,7 +141,14 @@ export default function QrScanner({ onResult, onClose }: Props) {
             <i /><i /><i /><i />
             {phase === "scanning" && <b className="qr-laser" />}
           </div>
-          {phase === "starting" && <div className="qr-overlay-msg"><span className="qr-spinner" />Membuka kamera… Izinkan akses kamera kalau browser bertanya.</div>}
+          {phase === "starting" && (
+            <div className="qr-overlay-msg qr-overlay-starting">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></svg>
+              <span className="qr-spinner" />
+              <b>Menyalakan kamera…</b>
+              <small>Kalau browser bertanya, pilih <em>Izinkan</em> untuk kamera.</small>
+            </div>
+          )}
           {phase === "success" && <div className="qr-overlay-msg qr-overlay-success"><span className="qr-check" />QR terbaca</div>}
           {phase === "error" && (
             <div className="qr-overlay-msg qr-overlay-error">
