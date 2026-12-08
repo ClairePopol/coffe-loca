@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function LibraryPage() {
   return (
-    <main className="page-shell store-page store-pixel">
+    <main className="page-shell store-page store-pixel lib-page">
       <StoreHeader />
       <CardLibrary />
     </main>

@@ -1239,41 +1239,147 @@
 .admin-bulk-preview p { margin:0; }
 .admin-bulk-errors { margin:0; padding:0 0 0 18px; max-height:180px; overflow-y:auto; overscroll-behavior:contain; font-size:13px; color:var(--red); }
 
-/* /store/library: Riftbound card catalogue */
-.lib-wrap { width:min(1180px,calc(100% - 32px)); margin:0 auto; padding:120px 0 80px; color:#fff; }
-.lib-head h1 { margin:0; font-size:clamp(28px,5vw,48px); font-weight:800; letter-spacing:-.03em; }
-.lib-head p { margin:6px 0 18px; opacity:.75; }
-.lib-filters { display:grid; grid-template-columns:2fr repeat(4,1fr); gap:10px; margin-bottom:22px; }
-.lib-filters input,.lib-filters select { min-width:0; height:42px; padding:0 12px; border:1.5px solid rgba(255,255,255,.3); border-radius:10px; color:#fff; background:rgba(20,20,20,.6); font:inherit; font-size:14px; }
-.lib-filters select option { color:#111; }
-.lib-note { padding:40px 0; text-align:center; opacity:.8; }
-.lib-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; margin:0; padding:0; list-style:none; }
-.lib-grid button { display:flex; width:100%; flex-direction:column; gap:3px; padding:0; border:0; color:inherit; background:none; text-align:left; cursor:pointer; }
-.lib-grid img { width:100%; height:auto; aspect-ratio:5/7; border-radius:10px; background:rgba(255,255,255,.08); object-fit:cover; transition:transform .25s; }
-.lib-grid button:hover img { transform:translateY(-3px); }
-.lib-grid span { font-size:13px; font-weight:700; line-height:1.25; }
-.lib-grid small { font-size:11px; opacity:.65; }
-.lib-more { display:block; margin:28px auto 0; padding:12px 28px; border:0; border-radius:999px; color:#fff; background:var(--red,#d4232a); font:inherit; font-weight:800; letter-spacing:.08em; cursor:pointer; }
-.lib-credit { margin:36px 0 0; font-size:12px; text-align:center; opacity:.6; }
-.lib-layer { position:fixed; z-index:400; inset:0; display:grid; place-items:center; padding:16px; background:rgba(0,0,0,.75); }
-.lib-modal { position:relative; display:flex; gap:22px; width:min(760px,100%); max-height:calc(100svh - 32px); padding:20px; overflow:auto; border-radius:16px; color:#fff; background:#1b1b1b; }
+/* ==========================================================================
+   /store/library — Riftbound card catalogue (pixel theme)
+   ========================================================================== */
+.lib { gap:0; }
+.lib .px-section-title { margin-bottom:18px; }
 
-.lib-info { display:flex; min-width:0; flex-direction:column; gap:8px; }
-.lib-info h2 { margin:0; font-size:22px; }
-.lib-meta { margin:0; font-size:13px; opacity:.75; }
-.lib-text { margin:6px 0; font-size:14px; line-height:1.5; white-space:pre-line; }
-.lib-close { position:absolute; top:8px; right:12px; border:0; color:#fff; background:none; font-size:28px; cursor:pointer; }
-@media (max-width:760px) {
-  .lib-wrap { padding-top:100px; }
-  .lib-filters { grid-template-columns:1fr 1fr; } .lib-filters input { grid-column:1/-1; }
-  .lib-grid { grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; }
-  .lib-modal { flex-direction:column; } .lib-art { width:70%; align-self:center; }
+/* set picker: pixel chips, scrolls sideways on phones */
+.lib-sets { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin:0 0 30px; padding:4px; }
+.lib-sets button { display:inline-flex; align-items:center; gap:8px; margin:4px; padding:9px 13px; border:0; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame),var(--px-drop); font-family:var(--px-font); font-size:15px; font-weight:700; white-space:nowrap; cursor:pointer; transition:transform .12s steps(2),background .12s steps(2); }
+.lib-sets button small { padding:3px 5px; color:var(--px-line); background:var(--px-yellow); font-family:var(--px-label); font-size:9px; font-weight:400; }
+.lib-sets button:hover { transform:translateY(-3px); }
+.lib-sets button.is-active { background:var(--px-red); }
+.lib-sets button.is-active small { color:var(--px-red-d); background:#fff; }
+
+/* search + selects */
+.lib-toolbar { display:grid; grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr)); gap:18px; margin:0 4px 18px; }
+.lib-toolbar .field>span { margin-bottom:10px; }
+.lib-toolbar .field input,.lib-toolbar .field select { display:block; width:100%; min-width:0; padding:0 14px; outline:none; }
+.lib-toolbar .field select { appearance:none; -webkit-appearance:none; padding-right:34px; cursor:pointer; background-image:linear-gradient(45deg,transparent 50%,var(--px-line) 50%),linear-gradient(135deg,var(--px-line) 50%,transparent 50%); background-position:calc(100% - 19px) 21px,calc(100% - 13px) 21px; background-size:6px 6px; background-repeat:no-repeat; }
+.lib-toolbar .field select option { color:var(--px-line); background:#fff; }
+
+/* domain + foil toggles */
+.lib-domains { display:flex; flex-wrap:wrap; gap:12px; margin:8px 4px 26px; }
+.lib-domain { --dom:#fff; display:inline-flex; align-items:center; gap:8px; margin:2px; padding:7px 12px 7px 8px; border:0; color:rgba(255,255,255,.8); background:rgba(11,8,32,.7); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:11px; letter-spacing:.06em; cursor:pointer; transition:transform .12s steps(2),background .12s steps(2),color .12s; }
+.lib-domain img { width:22px; height:22px; }
+.lib-domain .px-sprite { width:18px; height:18px; }
+.lib-domain:hover { color:#fff; transform:translateY(-2px); }
+.lib-domain.is-active { color:#fff; background:var(--dom); box-shadow:var(--px-bevel),var(--px-frame-2); }
+.d-fury { --dom:#cb222d; } .d-calm { --dom:#15aa71; } .d-mind { --dom:#24769a; } .d-body { --dom:#e2710c; } .d-chaos { --dom:#6b4891; } .d-order { --dom:#b89600; }
+.lib-foil-toggle { --dom:linear-gradient(115deg,#ff5fa2,#ffcf3f 35%,#5ad1ff 70%,#a77bff); margin-left:auto; color:var(--px-yellow); }
+.lib-foil-toggle.is-active { color:var(--px-line); }
+
+.lib-status { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:34px; margin:0 4px 18px; padding-bottom:14px; border-bottom:4px solid rgba(255,255,255,.1); }
+.lib-status p { margin:0; color:rgba(255,255,255,.7); font-size:15px; }
+.lib-status b { color:var(--px-yellow); font-size:18px; }
+.lib-status button,.lib-link { padding:6px 10px; border:0; color:var(--px-yellow); background:none; box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:10px; letter-spacing:.06em; cursor:pointer; }
+.lib-link { margin-left:8px; }
+
+/* grid of cards */
+.lib-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(172px,1fr)); gap:26px 20px; margin:0; padding:6px 4px; list-style:none; }
+.lib-grid li { min-width:0; animation:libIn .4s steps(4) backwards; animation-delay:calc(min(var(--i,0),16) * 30ms); }
+.lib-card { --rar:#9b93b5; display:flex; width:100%; flex-direction:column; gap:6px; padding:0; border:0; color:#fff; background:none; text-align:left; cursor:pointer; }
+.lib-card-art { position:relative; display:block; aspect-ratio:5/7; overflow:hidden; border-radius:4.5%/3.2%; background:linear-gradient(135deg,#2c2257,#1a1338); box-shadow:0 0 0 3px var(--px-line),6px 6px 0 0 rgba(0,0,0,.4); transition:transform .18s steps(3),box-shadow .18s steps(3); }
+.lib-card-art img { display:block; width:100%; height:100%; object-fit:cover; }
+.lib-card:hover .lib-card-art,.lib-card:focus-visible .lib-card-art { transform:translateY(-6px); box-shadow:0 0 0 3px var(--rar),10px 12px 0 0 rgba(0,0,0,.45); }
+.lib-card:focus-visible { outline:none; }
+.lib-card-name { overflow:hidden; font-size:14px; font-weight:700; line-height:1.25; text-overflow:ellipsis; white-space:nowrap; }
+.lib-card-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; font-family:var(--px-label); font-size:9px; letter-spacing:.05em; }
+.lib-card-meta b { color:var(--rar); font-weight:400; }
+.lib-card-meta span { color:rgba(255,255,255,.5); }
+.r-common { --rar:#b9b4c8; } .r-uncommon { --rar:#43d17a; } .r-rare { --rar:#5ad1ff; } .r-epic { --rar:#c08bff; } .r-showcase { --rar:#ffcf3f; }
+.lib-card.is-skeleton .lib-card-art { animation:libPulse 1.2s steps(3) infinite alternate; }
+
+/* foil: rainbow holo + glint. Still at rest, moves on hover (cheap: only the hovered card animates) */
+.lib-holo { position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:
+  linear-gradient(115deg,transparent 22%,rgba(255,255,255,.55) 30%,transparent 38%),
+  linear-gradient(125deg,rgba(255,80,170,.32),rgba(255,214,90,.28) 25%,rgba(90,230,200,.28) 50%,rgba(90,170,255,.32) 75%,rgba(190,110,255,.32));
+  background-size:260% 100%,300% 300%; background-position:120% 0,0% 50%; mix-blend-mode:color-dodge; opacity:.55; transition:opacity .2s; }
+.lib-card.is-foil:hover .lib-holo,.lib-card.is-foil:focus-visible .lib-holo { opacity:.9; animation:libHolo 1.6s ease-in-out infinite alternate; }
+.lib-card.is-foil .lib-card-art { box-shadow:0 0 0 3px var(--px-line),6px 6px 0 0 rgba(0,0,0,.4),0 0 18px rgba(255,207,63,.22); }
+.lib-foil-tag { position:absolute; top:7px; right:7px; padding:3px 5px; color:var(--px-line); background:linear-gradient(115deg,#ffd5ec,#fff3b8 40%,#c8f3ff 75%,#e5d4ff); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:8px; letter-spacing:.08em; }
+
+.lib-more-wrap { display:flex; justify-content:center; margin-top:40px; }
+.lib-more { display:inline-flex; align-items:center; gap:10px; margin:4px; padding:12px 20px; border:0; color:#fff; background:var(--px-red); box-shadow:var(--px-bevel),var(--px-frame),var(--px-drop); font-family:var(--px-label); font-size:13px; letter-spacing:.08em; cursor:pointer; transition:transform .12s steps(2); }
+.lib-more small { color:rgba(255,255,255,.75); font-size:9px; }
+.lib-more:hover { transform:translateY(-3px); }
+.lib-credit { margin:56px 0 0; color:rgba(255,255,255,.45); font-size:12px; text-align:center; }
+
+/* detail modal: cream pixel panel, big tilting card */
+.lib-layer { position:fixed; z-index:400; inset:0; display:grid; place-items:center; padding:20px; background:rgba(11,8,32,.82); animation:libFade .2s both; }
+.lib-modal { position:relative; display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:30px; width:min(860px,100%); max-height:calc(100svh - 40px); padding:28px; overflow:auto; overscroll-behavior:contain; color:var(--px-line); background:var(--px-panel); box-shadow:var(--px-frame),12px 12px 0 0 rgba(0,0,0,.45); font-family:var(--font); animation:libPopIn .28s steps(4) both; }
+.lib-close { position:absolute; top:10px; right:10px; z-index:2; display:grid; width:38px; height:38px; place-items:center; border:0; color:#fff; background:var(--px-red); box-shadow:var(--px-bevel),var(--px-frame-2); font-size:16px; cursor:pointer; }
+.lib-big { align-self:start; perspective:900px; touch-action:pan-y; }
+.lib-big-inner { position:relative; aspect-ratio:5/7; overflow:hidden; border-radius:4.5%/3.2%; box-shadow:0 0 0 4px var(--px-line),10px 10px 0 0 rgba(0,0,0,.3); transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .12s ease-out; will-change:transform; }
+.lib-big-inner img { display:block; width:100%; height:100%; object-fit:cover; }
+.lib-big .lib-holo { opacity:.7; background:
+  radial-gradient(circle at var(--hx,30%) var(--hy,20%),rgba(255,255,255,.6),transparent 38%),
+  linear-gradient(125deg,rgba(255,80,170,.35),rgba(255,214,90,.3) 25%,rgba(90,230,200,.3) 50%,rgba(90,170,255,.35) 75%,rgba(190,110,255,.35));
+  background-size:100% 100%,300% 300%; background-position:0 0,var(--hx,0%) var(--hy,50%); }
+.lib-big.is-foil .lib-big-inner { box-shadow:0 0 0 4px var(--px-line),10px 10px 0 0 rgba(0,0,0,.3),0 0 34px rgba(255,207,63,.45); }
+.lib-info { display:flex; min-width:0; flex-direction:column; gap:14px; padding-top:4px; }
+.lib-kicker { margin:0; padding-right:44px; color:#6b5f8f; font-family:var(--px-label); font-size:10px; letter-spacing:.08em; }
+.lib-info h2 { margin:-4px 0 0; padding-right:44px; color:var(--px-line); font-size:clamp(24px,3vw,32px); font-weight:800; letter-spacing:-.02em; line-height:1.08; }
+.lib-chips { display:flex; flex-wrap:wrap; gap:10px; }
+.lib-chip { display:inline-flex; align-items:center; gap:6px; margin:2px; padding:5px 9px; color:var(--px-line); background:var(--px-panel-2); box-shadow:var(--px-frame-2); font-family:var(--px-label); font-size:10px; letter-spacing:.05em; }
+.lib-chip img { width:18px; height:18px; }
+.lib-chip .px-sprite { width:14px; height:14px; }
+.lib-chip.lib-rar { color:var(--px-line); background:var(--rar); }
+.lib-chip.r-common { background:#d9d5e3; }
+.lib-chip.is-foil { background:linear-gradient(115deg,#ffd5ec,#fff3b8 40%,#c8f3ff 75%,#e5d4ff); }
+.lib-chip.lib-dom { color:#fff; background:var(--dom); }
+.lib-stats { display:flex; gap:12px; }
+.lib-stats span { display:grid; min-width:78px; justify-items:center; gap:4px; margin:2px; padding:8px 10px; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame-2); }
+.lib-stats small { color:var(--px-cyan); font-family:var(--px-label); font-size:9px; letter-spacing:.06em; }
+.lib-stats b { color:var(--px-yellow); font-size:24px; font-weight:800; line-height:1; }
+.lib-text { margin:0; padding:14px 16px; color:var(--px-line); background:#fff; box-shadow:var(--px-frame-2); font-size:15px; line-height:1.65; white-space:pre-line; }
+.lib-kw { display:inline-block; margin:0 2px; padding:0 6px; color:#fff; background:var(--px-line); font-family:var(--px-label); font-size:10px; font-weight:400; letter-spacing:.05em; line-height:20px; vertical-align:1px; }
+.lib-cost { display:inline-grid; width:20px; height:20px; margin:0 2px; place-items:center; border-radius:50%; color:#fff; background:#6b5f8f; font-size:12px; font-style:normal; font-weight:800; vertical-align:-3px; }
+.lib-dom-ico { display:inline-block; width:20px; height:20px; margin:0 2px; vertical-align:-4px; }
+.lib-tags { margin:0; color:#6b5f8f; font-size:13px; font-weight:600; }
+.lib-artist { margin:0; color:#8a7fa6; font-size:12px; }
+.lib-nav { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:16px; border-top:3px dashed rgba(20,13,36,.18); }
+.lib-nav button { padding:8px 11px; border:0; color:#fff; background:var(--px-purple); box-shadow:var(--px-bevel),var(--px-frame-2); font-family:var(--px-label); font-size:10px; letter-spacing:.05em; cursor:pointer; }
+.lib-nav button:disabled { opacity:.35; cursor:default; }
+.lib-nav span { color:#6b5f8f; font-family:var(--px-label); font-size:10px; }
+
+@keyframes libIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+@keyframes libPulse { from { opacity:.45; } to { opacity:.9; } }
+@keyframes libHolo { from { background-position:120% 0,0% 50%; } to { background-position:-30% 0,100% 50%; } }
+@keyframes libFade { from { opacity:0; } }
+@keyframes libPopIn { from { opacity:0; transform:scale(.92); } }
+
+@media (max-width:900px) {
+  .lib-toolbar { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .lib-search { grid-column:1/-1; }
+  .lib-modal { grid-template-columns:minmax(0,1fr); gap:20px; padding:22px 18px; }
+  .lib-big { width:min(280px,72%); justify-self:center; }
 }
-/* foil-only cards get a moving shine */
-.lib-grid .is-foil,.lib-art.is-foil { position:relative; overflow:hidden; border-radius:10px; }
-.lib-grid .is-foil::after,.lib-art.is-foil::after { position:absolute; inset:0; content:""; border-radius:inherit; pointer-events:none; background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%); background-size:250% 100%; mix-blend-mode:overlay; animation:libShine 3.8s ease-in-out infinite; }
-.lib-grid .is-foil { aspect-ratio:auto; }
-.lib-art { align-self:flex-start; width:min(300px,45%); } .lib-art img { display:block; width:100%; height:auto; border-radius:12px; }
-@keyframes libShine { from { background-position:150% 0; } to { background-position:-50% 0; } }
-@media (prefers-reduced-motion:reduce) { .lib-grid .is-foil::after,.lib-art.is-foil::after { animation:none; } }
-.lib-grid .is-foil::after { bottom:auto; height:auto; aspect-ratio:5/7; }
+@media (max-width:600px) {
+  .lib-sets { flex-wrap:nowrap; justify-content:flex-start; margin:0 -6vw 24px; padding:4px 6vw 12px; overflow-x:auto; scrollbar-width:none; }
+  .lib-sets::-webkit-scrollbar { display:none; }
+  .lib-toolbar { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  .lib-toolbar .field:last-child { grid-column:1/-1; }
+  .lib-domains { gap:8px; }
+  .lib-domain { padding:6px 9px 6px 6px; font-size:10px; }
+  .lib-domain img { width:18px; height:18px; }
+  .lib-foil-toggle { margin-left:0; }
+  .lib-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 14px; }
+  /* phones: skip the tall trainer scene so the cards come sooner */
+  .lib-page .store-hero-pixel .px-stage { display:none; }
+  .lib-page .store-hero-pixel .px-hud { margin:30px 0 90px; }
+  .lib-page .store-hero-pixel .px-hud-item { min-width:0; flex:1; }
+  .lib-layer { padding:10px; }
+  .lib-modal { max-height:calc(100svh - 20px); }
+  .lib-stats span { min-width:64px; }
+  .lib-nav button { padding:8px 8px; font-size:9px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .lib-grid li,.lib-layer,.lib-modal,.lib-card.is-skeleton .lib-card-art { animation:none; }
+  .lib-card.is-foil:hover .lib-holo { animation:none; }
+  .lib-big-inner { transform:none; }
+}
+/* domain icons share the domain colour, so give them a white disc on coloured backgrounds */
+.lib-domain.is-active img,.lib-chip.lib-dom img { box-sizing:border-box; padding:2px; border-radius:50%; background:#fff; }
