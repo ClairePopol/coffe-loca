@@ -18,6 +18,7 @@
 .aside-list li:last-child { padding-bottom:0; }
 .aside-list strong { color:var(--ink); font-size:15px; font-weight:700; line-height:1.35; }
 .aside-list small { display:block; margin-top:3px; color:var(--muted-2); font-size:13px; line-height:1.5; }
+.aside-list small,.aside-list em,.gift-list small { white-space:pre-line; overflow-wrap:anywhere; }
 .aside-list em { display:block; margin-top:5px; color:var(--red); font-size:12px; font-style:normal; font-weight:700; letter-spacing:.04em; }
 .aside-voucher,.aside-promo { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:14px; }
 .aside-voucher>span { flex:none; color:var(--red); font-size:12px; font-weight:600; }
