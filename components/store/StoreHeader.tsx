@@ -16,6 +16,7 @@ const menuItems = [
   { title: "Event", href: "/store#event", number: "03", note: "TURNAMEN & KEGIATAN LOCA" },
   { title: "Leaderboard", href: "/store/leaderboard", number: "04", note: "PIALA & MEDALI TERBANYAK" },
   { title: "Counter Riftbound", href: "/store/counter", number: "05", note: "HITUNG SKOR & XP SAAT MAIN" },
+  { title: "Library Card", href: "/store/library", number: "06", note: "KATALOG KARTU RIFTBOUND" },
 ];
 
 export type Brand = { second: string; tagline: string; href: string; label: string; menuTop: string; next: string; logo?: string };
