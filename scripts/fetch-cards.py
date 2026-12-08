@@ -47,7 +47,7 @@ if __name__ == "__main__":
         c = x["card"]
         rows.append({"c": x["variantNumber"], "n": c["name"], "s": x["set"]["name"], "t": c["type"], "r": x["rarity"], "v": x.get("variantLabel") or "Standard",
                      "d": [d["name"] for d in c.get("colors", [])], "e": c.get("energy"), "m": c.get("might"), "p": c.get("power"),
-                     "g": c.get("tags") or [], "x": c.get("description") or "", "a": x.get("artist") or ""})
+                     "g": c.get("tags") or [], "x": c.get("description") or "", "a": x.get("artist") or "", "f": {"foil_only": 1, "both": 2}.get(x.get("foilMode"), 0)})
     import os; os.makedirs("public/data", exist_ok=True)
     json.dump(rows, open("public/data/cards.json", "w"), separators=(",", ":"), ensure_ascii=False)
     print("wrote", len(rows), "cards", file=sys.stderr)

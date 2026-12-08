@@ -6,7 +6,7 @@ import { useScrollLock } from "@/lib/useScrollLock";
 /** /store/library: static catalogue of Riftbound cards. Data is one JSON file (public/data/cards.json, built by
  *  scripts/fetch-cards.py); search/filter run in the browser, so Supabase is never touched. Art is hotlinked from
  *  piltoverarchive.com's CDN, lazy-loaded, and only a page of cards is rendered at a time. */
-type Card = { c: string; n: string; s: string; t: string; r: string; v: string; d: string[]; e: number | null; m: number | null; p: number | null; g: string[]; x: string; a: string };
+type Card = { c: string; n: string; s: string; t: string; r: string; v: string; d: string[]; e: number | null; m: number | null; p: number | null; g: string[]; x: string; a: string; f?: number }; // f: 1 = foil only, 2 = foil & non-foil
 const PAGE = 48;
 const img = (code: string) => `https://cdn.piltoverarchive.com/cards/${code}.webp`;
 const uniq = (cards: Card[], pick: (c: Card) => string[]) => [...new Set(cards.flatMap(pick))].sort();
@@ -71,7 +71,7 @@ export default function CardLibrary() {
       <ul className="lib-grid">
         {list.slice(0, shown).map((c) => (
           <li key={c.c}>
-            <button type="button" onClick={() => setOpen(c)} aria-label={`${c.n}, ${c.c}`}>
+            <button type="button" className={c.f === 1 ? "is-foil" : undefined} onClick={() => setOpen(c)} aria-label={`${c.n}, ${c.c}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img(c.c)} alt={c.n} loading="lazy" decoding="async" width={300} height={420} onError={(e) => { e.currentTarget.style.opacity = "0"; }} />
               <span>{c.n}</span><small>{c.c} · {c.r}</small>
@@ -87,10 +87,10 @@ export default function CardLibrary() {
           <div className="lib-modal" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="lib-close" onClick={() => setOpen(null)} aria-label="Tutup">×</button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img(open.c)} alt={open.n} decoding="async" />
+            <span className={`lib-art${open.f === 1 ? " is-foil" : ""}`}><img src={img(open.c)} alt={open.n} decoding="async" /></span>
             <div className="lib-info">
               <h2>{open.n}</h2>
-              <p className="lib-meta">{open.c} · {open.s} · {open.r}{open.v !== "Standard" ? ` · ${open.v}` : ""}</p>
+              <p className="lib-meta">{open.c} · {open.s} · {open.r}{open.v !== "Standard" ? ` · ${open.v}` : ""}{open.f === 1 ? " · ✨ Foil" : open.f === 2 ? " · Foil tersedia" : ""}</p>
               <p className="lib-meta">{[open.t, open.d.join(" / "), open.g.join(", ")].filter(Boolean).join(" · ")}</p>
               <p className="lib-meta">{[open.e != null && `Energy ${open.e}`, open.m != null && `Might ${open.m}`, open.p ? `Power ${open.p}` : ""].filter(Boolean).join(" · ")}</p>
               {open.x && <p className="lib-text">{open.x}</p>}

@@ -1257,7 +1257,7 @@
 .lib-credit { margin:36px 0 0; font-size:12px; text-align:center; opacity:.6; }
 .lib-layer { position:fixed; z-index:400; inset:0; display:grid; place-items:center; padding:16px; background:rgba(0,0,0,.75); }
 .lib-modal { position:relative; display:flex; gap:22px; width:min(760px,100%); max-height:calc(100svh - 32px); padding:20px; overflow:auto; border-radius:16px; color:#fff; background:#1b1b1b; }
-.lib-modal > img { width:min(300px,45%); height:auto; align-self:flex-start; border-radius:12px; }
+
 .lib-info { display:flex; min-width:0; flex-direction:column; gap:8px; }
 .lib-info h2 { margin:0; font-size:22px; }
 .lib-meta { margin:0; font-size:13px; opacity:.75; }
@@ -1267,5 +1267,13 @@
   .lib-wrap { padding-top:100px; }
   .lib-filters { grid-template-columns:1fr 1fr; } .lib-filters input { grid-column:1/-1; }
   .lib-grid { grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; }
-  .lib-modal { flex-direction:column; } .lib-modal > img { width:70%; align-self:center; }
+  .lib-modal { flex-direction:column; } .lib-art { width:70%; align-self:center; }
 }
+/* foil-only cards get a moving shine */
+.lib-grid .is-foil,.lib-art.is-foil { position:relative; overflow:hidden; border-radius:10px; }
+.lib-grid .is-foil::after,.lib-art.is-foil::after { position:absolute; inset:0; content:""; border-radius:inherit; pointer-events:none; background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%); background-size:250% 100%; mix-blend-mode:overlay; animation:libShine 3.8s ease-in-out infinite; }
+.lib-grid .is-foil { aspect-ratio:auto; }
+.lib-art { align-self:flex-start; width:min(300px,45%); } .lib-art img { display:block; width:100%; height:auto; border-radius:12px; }
+@keyframes libShine { from { background-position:150% 0; } to { background-position:-50% 0; } }
+@media (prefers-reduced-motion:reduce) { .lib-grid .is-foil::after,.lib-art.is-foil::after { animation:none; } }
+.lib-grid .is-foil::after { bottom:auto; height:auto; aspect-ratio:5/7; }
