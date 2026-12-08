@@ -1023,7 +1023,7 @@ function MonthSection() {
   const socials = [
     { label: "INSTAGRAM", note: "IKUTI KAMI", href: SITE.instagram },
     { label: "TIKTOK", note: "TONTON KESERUANNYA", href: SITE.tiktok },
-    { label: "WHATSAPP", note: "CHAT KAMI", href: SITE.whatsappLink },
+    { label: "WHATSAPP", note: "CHAT KAMI", href: "https://wa.link/nyir51" },
     { label: "GRABFOOD", note: "PESAN ANTAR", href: SITE.grabFoodUrl },
   ];
 

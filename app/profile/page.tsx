@@ -407,7 +407,7 @@ export default function ProfilePage() {
             <GiftIcon />
             {giftCount > 0 && <b className="gift-count" aria-hidden="true">{giftCount}</b>}
           </button>
-          {giftCount > 0 && !giftSeen && <span className="gift-hint" aria-hidden="true">Ada {giftCount} hadiah buat kamu!</span>}
+          {giftCount > 0 && !giftSeen && <span className="gift-hint" aria-hidden="true">Ada {giftCount} voucher buat kamu!</span>}
 
           {giftOpen && (
             <div className="gift-layer" onClick={() => setGiftOpen(false)}>
